@@ -44,6 +44,30 @@ export function HeroDefs() {
       <filter id="nk-haze" x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation="6" />
       </filter>
+      {/* Bloom: a blurred copy of a light source laid under the sharp one,
+          so lamps and the sun glow instead of sitting flat on the sky. */}
+      <filter id="nk-bloom" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="12" result="glow" />
+        <feMerge>
+          <feMergeNode in="glow" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      {/* God rays are blurred hard so their edges read as light, not paper. */}
+      <filter id="nk-ray-blur" x="-30%" y="-10%" width="160%" height="120%">
+        <feGaussianBlur stdDeviation="9" />
+      </filter>
+      {/* Low mist between the hall and the foreground. */}
+      <linearGradient id="nk-mist" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#d48aa8" stopOpacity="0" />
+        <stop offset="0.5" stopColor="#c27ba6" stopOpacity="0.32" />
+        <stop offset="1" stopColor="#6a3a7e" stopOpacity="0" />
+      </linearGradient>
+      {/* Sun-facing slopes of the mountains. */}
+      <linearGradient id="nk-slope-lit" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f2a08a" stopOpacity="0.55" />
+        <stop offset="1" stopColor="#b45a8a" stopOpacity="0" />
+      </linearGradient>
       <path id="nk-petal" d="M0 0 C6 -9 15 -5 13 6 C9 13 0 11 0 0 Z" />
       {/* Atmosphere: soft-edged clouds and a coral haze band between planes. */}
       <radialGradient id="nk-cloud" cx="0.5" cy="0.5" r="0.5">

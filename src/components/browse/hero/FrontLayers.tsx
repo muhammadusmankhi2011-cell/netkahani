@@ -1,8 +1,28 @@
 /** Near layers of the dusk scene: these will move fastest in the Milestone 1b parallax. */
 
+// Crowns of the near tree line, reused for their rim light.
+const CROWNS: Array<[number, number, number]> = [
+  [130, 690, 46], [190, 676, 56], [262, 694, 44], [330, 700, 38],
+  [1250, 700, 40], [1320, 684, 54], [1400, 696, 46], [1480, 690, 52],
+];
+
 export function TreesLayer() {
   return (
-    <g id="trees" fill="#2b1340">
+    <g id="trees">
+      <TreeShapes />
+      <g fill="none" stroke="#ffb877" strokeWidth="2" strokeLinecap="round" opacity="0.4">
+        {CROWNS.map(([cx, cy, r]) => (
+          <path key={cx} d={`M${cx + r * 0.2} ${cy - r * 0.98} A${r} ${r} 0 0 1 ${cx + r * 0.9} ${cy - r * 0.42}`} />
+        ))}
+        <path d="M1199 738 Q1207 650 1194 584" strokeWidth="1.5" />
+      </g>
+    </g>
+  );
+}
+
+function TreeShapes() {
+  return (
+    <g fill="#2b1340">
       <circle cx="130" cy="690" r="46" /><circle cx="190" cy="676" r="56" />
       <circle cx="262" cy="694" r="44" /><circle cx="330" cy="700" r="38" />
       <rect x="0" y="700" width="420" height="40" />
@@ -103,7 +123,7 @@ export function PillarsLayer() {
   return (
     <>
       {/* Edge vignette (was an SVG rect; CSS keeps it pinned to the screen). */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(11_7_22/0.75),transparent_30%,transparent_75%,rgb(11_7_22/0.55))]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(11_7_22/0.4),transparent_22%,transparent_78%,rgb(11_7_22/0.45))]" />
       <Pillar side="left" />
       <Pillar side="right" />
     </>
@@ -134,7 +154,8 @@ function Lantern({ x, drop, phase }: { x: number; drop: number; phase: string })
 export function LanternsLayer() {
   return (
     <g id="lanterns">
-      <Lantern x={206} drop={0} phase="0s" />
+      {/* The left lantern hangs right of the headline, never behind it. */}
+      <Lantern x={760} drop={-70} phase="0s" />
       <Lantern x={1392} drop={40} phase="-2.3s" />
     </g>
   );

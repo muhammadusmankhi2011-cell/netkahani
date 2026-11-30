@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { BackTreesLayer, MistLayer } from "./AtmosphereLayers";
 import { CloudsLayer, HazeLayer, MountainsLayer, SkyLayer, SkylineLayer, SunLayer } from "./BackLayers";
 import { DriftingPetals } from "./DriftingPetals";
 import { ForegroundLayer } from "./ForegroundLayer";
@@ -12,8 +14,12 @@ import { SceneSvg } from "./SceneSvg";
  * near planes run ahead, which reads as depth. The hall, wall and pool share
  * one plane so the reflection stays under the hall. The pillars are the
  * frame and stay put.
+ *
+ * `shade` is slotted in after the hall and before the pillars, lanterns and
+ * foreground: the text shade darkens the sky behind the headline but never
+ * the frame, the lanterns or the balustrade, so the left third stays crisp.
  */
-export function HeroArt() {
+export function HeroArt({ shade }: { shade?: ReactNode }) {
   return (
     <>
       {/* Gradients and shapes used by every plane. Hidden but not display:none,
@@ -31,20 +37,24 @@ export function HeroArt() {
         <SceneSvg><MountainsLayer /><HazeLayer /></SceneSvg>
       </ParallaxLayer>
       <ParallaxLayer shift={16}>
-        <SceneSvg><SkylineLayer /><TreesLayer /><WallLayer /><PoolLayer /></SceneSvg>
+        <SceneSvg><BackTreesLayer /><SkylineLayer /><TreesLayer /><WallLayer /><PoolLayer /></SceneSvg>
       </ParallaxLayer>
+      {shade}
       <ParallaxLayer shift={0}>
         <PillarsLayer />
       </ParallaxLayer>
       <ParallaxLayer shift={-8}>
-        <SceneSvg><LanternsLayer /><PetalsLayer /></SceneSvg>
+        <SceneSvg><MistLayer /><LanternsLayer /><PetalsLayer /></SceneSvg>
       </ParallaxLayer>
       <ParallaxLayer shift={-16}>
-        <SceneSvg><ForegroundLayer /></SceneSvg>
+        <ForegroundLayer />
       </ParallaxLayer>
       <ParallaxLayer shift={-26}>
         <DriftingPetals />
       </ParallaxLayer>
+      {/* Film grain over everything: one static tile, no blend mode, so it
+          costs nothing per frame. It softens the vector edges toward paint. */}
+      <div className="nk-grain pointer-events-none absolute inset-0" />
     </>
   );
 }

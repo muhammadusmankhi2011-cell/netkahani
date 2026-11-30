@@ -32,27 +32,13 @@ export function Hero({ featured }: { featured: Title }) {
           overflow-hidden: planes are drawn past the frame so they can move. */}
       <div
         aria-hidden="true"
-        className="relative -z-20 h-[min(58svh,480px)] min-h-[300px] overflow-hidden sm:h-[min(62svh,560px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
+        className="relative -z-20 h-[min(60svh,520px)] min-h-[360px] overflow-hidden sm:h-[min(66svh,620px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
       >
-        <HeroArt />
+        <HeroArt shade={<HeroShades />} />
         <ScrollVeil />
-        {/* -bottom-px: the block's height is fractional, so the fade reaches
-            one pixel past it to hide the seam where the pool meets midnight. */}
-        <div className="absolute inset-x-0 -bottom-px h-2/5 bg-linear-to-b from-transparent via-midnight/80 via-70% to-midnight lg:hidden" />
       </div>
-      {/* Left shade: keeps text above 4.5:1 over the coral sky and fades the
-          left minaret behind the headline so the two never visually touch. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 hidden bg-linear-to-r from-midnight/90 via-midnight/65 via-35% to-transparent to-65% lg:block"
-      />
-      {/* Bottom fade into the browse area (the start of the scroll journey). */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 -z-10 hidden h-64 bg-linear-to-b from-transparent via-midnight/70 via-60% to-midnight lg:block"
-      />
 
-      <ScrollFade className="gutter relative -mt-16 w-full pb-20 sm:-mt-20 lg:mt-0 lg:pb-16">
+      <ScrollFade className="gutter relative -mt-4 w-full pb-20 sm:-mt-8 lg:mt-0 lg:pb-16">
         <div className="max-w-xl">
           <div className={rise} style={delay(0)}>
             {/* Decorative: the Urdu for "story", the brand's accent word. */}
@@ -91,5 +77,27 @@ export function Hero({ featured }: { featured: Title }) {
         </div>
       </ScrollFade>
     </ParallaxSection>
+  );
+}
+
+/**
+ * Shades that keep the text readable. They sit inside the scene, above the
+ * sky and hall but below the frame, lanterns and foreground (see HeroArt),
+ * so they darken only what is behind the words.
+ */
+function HeroShades() {
+  return (
+    <>
+      {/* Phones/tablets: the pool fades to midnight where the text begins.
+          -bottom-px: the block's height is fractional, so the fade reaches
+          one pixel past it to hide the seam. */}
+      <div className="absolute inset-x-0 -bottom-px h-2/5 bg-linear-to-b from-transparent via-midnight/80 via-70% to-midnight lg:hidden" />
+      {/* Desktop: an oval shade centred on the text block, not a full-height
+          band, so the left lantern, pillar and balustrade stay clear. Keeps
+          body text above 4.5:1 over the rose and coral sky. */}
+      <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_54%_58%_at_18%_50%,rgb(11_16_32/0.9),rgb(11_16_32/0.72)_45%,transparent)] lg:block" />
+      {/* Desktop: the pool sinks into the browse area (start of the journey). */}
+      <div className="absolute inset-x-0 bottom-0 hidden h-56 bg-linear-to-b from-transparent via-midnight/70 via-60% to-midnight lg:block" />
+    </>
   );
 }
