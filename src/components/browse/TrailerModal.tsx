@@ -46,7 +46,7 @@ export function TrailerModal({ title, trailer, buttonClassName, unavailableClass
             <XIcon aria-hidden="true" />
           </Button>
         </DialogClose>
-        <div className="relative aspect-video overflow-hidden rounded-lg border border-gold/40 bg-midnight">
+        <div className="relative aspect-video overflow-hidden rounded-lg border border-ink/15 bg-midnight">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?rel=0&modestbranding=1`}
             title={`${title} trailer`}

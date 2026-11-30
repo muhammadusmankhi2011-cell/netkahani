@@ -20,6 +20,9 @@ const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
  */
 export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer | null }) {
   const genre = featured.genres[0]?.toLowerCase() ?? "story";
+  // "a 2026 sci-fi", "an action", "a story": the year can be missing in TMDB data.
+  const kind = featured.year !== null ? `${featured.year} ${genre}` : genre;
+  const article = /^[aeiou]/.test(kind) ? "an" : "a";
   const detailHref = `/title/${featured.id}?type=${featured.mediaType}`;
 
   return (
@@ -58,7 +61,7 @@ export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer 
             Discover what to watch next, one trailer at a time.
           </p>
           <p className={`${rise} mt-6 text-sm text-ink-muted`} style={delay(270)}>
-            Featured tonight: <span className="font-medium text-ink">{featured.title}</span>, a {featured.year} {genre}.
+            Featured tonight: <span className="font-medium text-ink">{featured.title}</span>, {article} {kind}.
           </p>
           <div className={`${rise} mt-4 flex gap-3`} style={delay(360)}>
             <TrailerModal

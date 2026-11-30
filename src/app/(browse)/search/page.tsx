@@ -1,10 +1,16 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { SearchIcon } from "lucide-react";
 import { TitleGrid } from "@/components/browse/TitleGrid";
 import { Button } from "@/components/ui/button";
 import { searchTitles } from "@/lib/tmdb";
 
 type SearchPageProps = { searchParams: Promise<{ q?: string | string[] }> };
+
+export const metadata: Metadata = {
+  title: "Search",
+  description: "Search films and series and watch their official trailers.",
+};
 
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (

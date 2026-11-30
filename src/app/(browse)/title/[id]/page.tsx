@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { TrailerModal } from "@/components/browse/TrailerModal";
@@ -17,6 +18,20 @@ type TitlePageProps = {
 function mediaTypeFrom(value: string | string[] | undefined): MediaType | undefined {
   const type = Array.isArray(value) ? value[0] : value;
   return type === "movie" || type === "tv" ? type : undefined;
+}
+
+// The tab title names the film. Reads params like the page body does, so it
+// streams in with the page (Cache Components: both are request-time).
+export async function generateMetadata({ params, searchParams }: TitlePageProps): Promise<Metadata> {
+  const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) return { title: "Title not found" };
+  const title = await getTitleDetailsById(id, mediaTypeFrom(query.type));
+  if (!title) return { title: "Title not found" };
+  return {
+    title: title.title,
+    description: title.overview ? title.overview.slice(0, 160) : `Watch the official trailer for ${title.title}.`,
+  };
 }
 
 export default function TitlePage({ params, searchParams }: TitlePageProps) {
@@ -44,19 +59,26 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
       <div className="gutter mx-auto max-w-6xl">
         <FramedPanel as="article" tone="maroon" glow>
           <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[minmax(13rem,18rem)_1fr] md:items-start lg:gap-12">
-            <div className="relative mx-auto aspect-2/3 w-full max-w-[18rem] overflow-hidden rounded-xl border border-gold/50 bg-surface shadow-[0_18px_50px_rgb(0_0_0/0.45)] md:mx-0">
+            <div className="relative mx-auto aspect-2/3 w-full max-w-[18rem] overflow-hidden rounded-xl border border-ink/20 bg-surface shadow-[0_18px_50px_rgb(0_0_0/0.45)] md:mx-0">
               <TitlePoster title={title} alt={`Poster for ${title.title}`} sizes="(max-width: 768px) 70vw, 18rem" priority />
             </div>
             <div className="max-w-3xl">
-              <p className="text-sm font-medium text-gold-soft">{title.mediaType === "movie" ? "Film" : "Series"}</p>
+              <p className="text-sm font-medium text-ink-muted">{title.mediaType === "movie" ? "Film" : "Series"}</p>
               <h1 className="mt-2 font-display text-hero font-semibold tracking-[-0.02em] text-balance text-ink">{title.title}</h1>
               <p className="mt-4 text-sm leading-relaxed text-ink-muted">
                 {title.year ?? "Year unknown"}
                 {title.runtime !== null && ` · ${title.runtime} min`}
                 {title.genres.length > 0 && ` · ${title.genres.join(", ")}`}
               </p>
-              <p className="mt-3 inline-flex rounded-full border border-gold/40 bg-midnight/60 px-3 py-1 text-sm font-medium text-gold-soft">
-                {title.voteAverage.toFixed(1)} <span className="ml-1 text-ink-muted">/ 10</span>
+              {/* TMDB reports 0 for titles nobody has rated yet; "0.0 / 10" would read as a terrible score. */}
+              <p className="mt-3 inline-flex rounded-full border border-ink/20 bg-midnight/60 px-3 py-1 text-sm font-medium text-ink">
+                {title.voteAverage > 0 ? (
+                  <>
+                    {title.voteAverage.toFixed(1)} <span className="ml-1 text-ink-muted">/ 10</span>
+                  </>
+                ) : (
+                  <span className="text-ink-muted">Not yet rated</span>
+                )}
               </p>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-ink/90">{title.overview || "No synopsis is available for this title."}</p>
               <div id="trailer" className="mt-7">

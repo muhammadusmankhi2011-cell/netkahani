@@ -17,16 +17,18 @@ const API_ROOT = "https://api.themoviedb.org/3";
 const CACHE_SECONDS = 60 * 60;
 let hasWarnedAboutTmdb = false;
 
-function warnOnce() {
+// Logs the endpoint and reason once, never the full URL: the URL carries the
+// API key (and search queries are the user's own words).
+function warnOnce(path: string, reason: string) {
   if (hasWarnedAboutTmdb) return;
   hasWarnedAboutTmdb = true;
-  console.warn("TMDB data is unavailable; NetKahani is showing local fallback titles where possible.");
+  console.warn(`TMDB request failed (${path.split("?")[0]}: ${reason}); NetKahani is showing local fallback titles where possible.`);
 }
 
 async function request<T>(path: string): Promise<T | null> {
   const key = process.env.TMDB_API_KEY;
   if (!key) {
-    warnOnce();
+    warnOnce(path, "TMDB_API_KEY is not set");
     return null;
   }
 
@@ -35,12 +37,12 @@ async function request<T>(path: string): Promise<T | null> {
       next: { revalidate: CACHE_SECONDS },
     });
     if (!response.ok) {
-      warnOnce();
+      warnOnce(path, `HTTP ${response.status}`);
       return null;
     }
     return await response.json() as T;
-  } catch {
-    warnOnce();
+  } catch (error) {
+    warnOnce(path, error instanceof Error ? error.name : "network error");
     return null;
   }
 }
@@ -86,7 +88,7 @@ export function getTitlesByGenre(genreId: number, mediaType: MediaType = "movie"
     10751: "family",
   }[genreId] ?? "trending";
   const endpoint = mediaType === "movie" ? "movie" : "tv";
-  return getList(`/${endpoint}/discover?with_genres=${genreId}&sort_by=popularity.desc`, mediaType, mockRow(fallbackId));
+  return getList(`/discover/${endpoint}?with_genres=${genreId}&sort_by=popularity.desc`, mediaType, mockRow(fallbackId));
 }
 
 /** Finds a title and its trailer metadata. Mock IDs can still resolve from the static seed data. */

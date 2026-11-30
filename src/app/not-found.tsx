@@ -10,8 +10,8 @@ import { Navbar } from "@/components/layout/Navbar";
 export const metadata: Metadata = { title: "Page not found" };
 
 /**
- * Shown for any address that doesn't exist, including title pages until
- * Milestone 2 builds them. An empty state in the brand's own voice: a framed
+ * Shown for any address that doesn't exist, including unknown title ids.
+ * An empty state in the brand's own voice: a framed
  * cinema screen (illustration is allowed in empty states, CLAUDE.md) and one
  * clear way back.
  */
@@ -29,7 +29,7 @@ export default function NotFound() {
           <div className="text-center md:text-left">
             <h1 className="font-display text-section font-semibold text-balance">This story isn’t written yet</h1>
             <p className="mt-4 max-w-md leading-relaxed text-pretty text-ink-muted">
-              The page you followed doesn’t exist. Title pages arrive with live film data; until then, tonight’s stories are on the home page.
+              The page you followed doesn’t exist. Tonight’s stories, and every trailer, start from the home page.
             </p>
             <Button asChild className="mt-8">
               <Link href="/">
