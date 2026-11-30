@@ -154,8 +154,9 @@ function Lantern({ x, drop, phase }: { x: number; drop: number; phase: string })
 export function LanternsLayer() {
   return (
     <g id="lanterns">
-      {/* The left lantern hangs right of the headline, never behind it. */}
-      <Lantern x={760} drop={-70} phase="0s" />
+      {/* The left lantern hangs right of the headline (desktop) and below the
+          navbar (phones), so it never touches text. */}
+      <Lantern x={760} drop={-20} phase="0s" />
       <Lantern x={1392} drop={40} phase="-2.3s" />
     </g>
   );
