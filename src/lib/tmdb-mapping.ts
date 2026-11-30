@@ -31,6 +31,7 @@ export function mapTitle(item: TmdbListItem, mediaType: MediaType): Title {
     title: item.title ?? item.name ?? "Untitled",
     overview: item.overview ?? "",
     year: yearFromDate(mediaType === "movie" ? item.release_date : item.first_air_date),
+    releaseDate: (mediaType === "movie" ? item.release_date : item.first_air_date) || null,
     genres,
     posterPath: item.poster_path ?? null,
     backdropPath: item.backdrop_path ?? null,

@@ -1,8 +1,4 @@
-/**
- * Minimal Title type for the Milestone 1 UI (created by Claude).
- * Codex owns src/types/ from Milestone 2: extend or replace this to match
- * src/lib/tmdb.ts, keeping these field names if possible so the UI keeps working.
- */
+/** One film or series as the UI uses it, mapped from TMDB in src/lib/tmdb-mapping.ts. */
 export type MediaType = "movie" | "tv";
 
 export type Title = {
@@ -14,6 +10,8 @@ export type Title = {
   overview: string;
   /** Release (or first air) year; null when unknown. */
   year: number | null;
+  /** Full release (or first air) date, "YYYY-MM-DD"; used by Coming soon. */
+  releaseDate?: string | null;
   genres: string[];
   /** TMDB poster path such as "/abc123.jpg"; null when there is no poster. */
   posterPath: string | null;

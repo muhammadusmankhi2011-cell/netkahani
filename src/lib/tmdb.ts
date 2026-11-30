@@ -3,7 +3,8 @@ import "server-only";
 import { FEATURED_TITLE, MOCK_ROWS, MOCK_TITLES, TONIGHTS_PICKS, type MockRow } from "@/data/mock-titles";
 import type { MediaType, Title } from "@/types/title";
 import type { TitleDetails, TmdbVideo } from "@/types/tmdb";
-import { BROWSE_GENRES } from "./genres";
+import { GENRES } from "./genres";
+import { request } from "./tmdb-client";
 import { withFallback } from "./tmdb-fallback";
 import { mapTitle, mapVideo } from "./tmdb-mapping";
 import type { TmdbListItem, TmdbListResponse, TmdbVideoResponse } from "./tmdb-types";
@@ -12,40 +13,6 @@ import { getBestTrailer } from "@/lib/trailer";
 
 export { getBestTrailer };
 export { tmdbImageUrl } from "./tmdb-image";
-
-const API_ROOT = "https://api.themoviedb.org/3";
-const CACHE_SECONDS = 60 * 60;
-let hasWarnedAboutTmdb = false;
-
-// Logs the endpoint and reason once, never the full URL: the URL carries the
-// API key (and search queries are the user's own words).
-function warnOnce(path: string, reason: string) {
-  if (hasWarnedAboutTmdb) return;
-  hasWarnedAboutTmdb = true;
-  console.warn(`TMDB request failed (${path.split("?")[0]}: ${reason}); NetKahani is showing local fallback titles where possible.`);
-}
-
-async function request<T>(path: string): Promise<T | null> {
-  const key = process.env.TMDB_API_KEY;
-  if (!key) {
-    warnOnce(path, "TMDB_API_KEY is not set");
-    return null;
-  }
-
-  try {
-    const response = await fetch(`${API_ROOT}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}&language=en-US`, {
-      next: { revalidate: CACHE_SECONDS },
-    });
-    if (!response.ok) {
-      warnOnce(path, `HTTP ${response.status}`);
-      return null;
-    }
-    return await response.json() as T;
-  } catch (error) {
-    warnOnce(path, error instanceof Error ? error.name : "network error");
-    return null;
-  }
-}
 
 function mockRow(id: string): Title[] {
   return MOCK_ROWS.find((row) => row.id === id)?.titles ?? [];
@@ -150,6 +117,9 @@ export async function getTonightsPicks(): Promise<Title[]> {
 }
 
 /** Same row shape as MOCK_ROWS so the home view can swap data imports directly. */
+// The six genre shelves on the home page (Part 3 of the depth pass replaces these rows).
+const BROWSE_GENRES = GENRES.filter((genre) => [28, 35, 18, 27, 878, 16].includes(genre.id));
+
 export async function getHomeRows(): Promise<MockRow[]> {
   const [trending, popular, topRated, ...genres] = await Promise.all([
     getTrending(), getPopular(), getTopRated(), ...BROWSE_GENRES.map((genre) => getTitlesByGenre(genre.id)),

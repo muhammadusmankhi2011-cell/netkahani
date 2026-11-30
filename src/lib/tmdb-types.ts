@@ -19,6 +19,6 @@ export type TmdbListItem = {
   videos?: { results?: TmdbVideoResponseItem[] };
 };
 
-export type TmdbListResponse = { results?: TmdbListItem[] };
+export type TmdbListResponse = { results?: TmdbListItem[]; page?: number; total_pages?: number };
 export type TmdbVideoResponseItem = Omit<TmdbVideo, "publishedAt"> & { published_at: string };
 export type TmdbVideoResponse = { results?: TmdbVideoResponseItem[] };

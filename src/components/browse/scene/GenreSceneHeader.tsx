@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { SceneId } from "@/lib/genres";
 import { MountainsDawnArt } from "./MountainsDawnArt";
 
 /**
@@ -13,11 +14,17 @@ import { MountainsDawnArt } from "./MountainsDawnArt";
  * phones and under reduced motion (CSS in globals.css).
  */
 
-const SCENES = {
+// Every scene id needs art here. Scenes not drawn yet borrow the mountains.
+const SCENES: Record<SceneId, () => React.JSX.Element> = {
   "mountains-dawn": MountainsDawnArt,
-} as const;
+  "truck-highway": MountainsDawnArt,
+  "chai-dhaba": MountainsDawnArt,
+  "cinema-hall": MountainsDawnArt,
+  "rooftop-kites": MountainsDawnArt,
+  "rain-neon": MountainsDawnArt,
+};
 
-export type GenreScene = keyof typeof SCENES;
+export type GenreScene = SceneId;
 
 type GenreSceneHeaderProps = {
   scene: GenreScene;

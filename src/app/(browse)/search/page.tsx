@@ -1,64 +1,77 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { SearchIcon } from "lucide-react";
+import { SearchShell } from "@/components/browse/SearchShell";
 import { TitleGrid } from "@/components/browse/TitleGrid";
-import { Button } from "@/components/ui/button";
+import { GENRES } from "@/lib/genres";
 import { searchTitles } from "@/lib/tmdb";
-
-type SearchPageProps = { searchParams: Promise<{ q?: string | string[] }> };
 
 export const metadata: Metadata = {
   title: "Search",
   description: "Search films and series and watch their official trailers.",
 };
 
+type SearchPageProps = { searchParams: Promise<{ q?: string | string[] }> };
+
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
-    <section className="gutter mx-auto max-w-6xl pt-28 pb-20 sm:pt-32">
+    <section className="gutter mx-auto max-w-7xl pt-28 pb-20 sm:pt-32">
       <h1 className="font-display text-hero font-semibold text-balance text-ink">Search trailers</h1>
-      <Suspense fallback={<SearchForm />}>
-        <SearchResults searchParams={searchParams} />
+      <Suspense fallback={<SearchShell initialQuery="">{null}</SearchShell>}>
+        <SearchWithResults searchParams={searchParams} />
       </Suspense>
     </section>
   );
 }
 
-async function SearchResults({ searchParams }: SearchPageProps) {
+async function SearchWithResults({ searchParams }: SearchPageProps) {
   const params = await searchParams;
-  const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
-  const query = rawQuery?.trim() ?? "";
+  const query = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim() ?? "";
   const titles = query ? await searchTitles(query) : [];
 
   return (
-    <>
-      <SearchForm query={query} />
-      {query && (
+    <SearchShell initialQuery={query}>
+      {!query ? (
+        <EmptyState />
+      ) : titles.length > 0 ? (
         <div className="mt-10">
-          <h2 className="font-display text-row-title font-semibold text-ink">Results for “{query}”</h2>
-          {titles.length > 0 ? <div className="mt-6"><TitleGrid titles={titles} /></div> : <p className="mt-5 text-ink-muted">No titles matched that search.</p>}
+          <h2 className="font-display text-row-title font-semibold text-ink">
+            {titles.length} {titles.length === 1 ? "result" : "results"} for “{query}”
+          </h2>
+          <div className="mt-6"><TitleGrid titles={titles} /></div>
+        </div>
+      ) : (
+        <div className="mt-10">
+          <h2 className="font-display text-row-title font-semibold text-ink">No titles matched “{query}”</h2>
+          <p className="mt-2 text-ink-muted">Check the spelling, try fewer words, or browse a genre instead.</p>
+          <GenreShortcuts />
         </div>
       )}
-    </>
+    </SearchShell>
   );
 }
 
-function SearchForm({ query = "" }: { query?: string }) {
+function EmptyState() {
   return (
-    <form action="/search" className="mt-7 flex max-w-2xl gap-3">
-      <label htmlFor="search-query" className="sr-only">Search films and series</label>
-      <input
-        id="search-query"
-        name="q"
-        type="search"
-        defaultValue={query}
-        autoComplete="off"
-        placeholder="Search films and series… e.g. Inception"
-        className="min-h-11 min-w-0 flex-1 rounded-xl border border-ink/25 bg-surface px-4 text-ink placeholder:text-ink-muted focus-visible:border-gold"
-      />
-      <Button type="submit" className="shrink-0">
-        <SearchIcon aria-hidden="true" />
-        Search
-      </Button>
-    </form>
+    <div className="mt-10">
+      <p className="text-ink-muted">Start typing a film or series name. Results appear as you type.</p>
+      <GenreShortcuts />
+    </div>
+  );
+}
+
+function GenreShortcuts() {
+  return (
+    <nav aria-label="Browse a genre instead" className="mt-6">
+      <ul className="flex flex-wrap gap-2">
+        {GENRES.slice(0, 10).map((genre) => (
+          <li key={genre.slug}>
+            <Link href={`/genres/${genre.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-ink/20 px-4 text-sm text-ink/85 transition-colors duration-200 hover:border-ink/50">
+              {genre.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
