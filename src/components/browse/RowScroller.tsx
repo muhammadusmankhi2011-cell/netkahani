@@ -82,7 +82,10 @@ export function RowScroller({ label, children }: { label: string; children: Reac
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity };
     if (!(event.key in keys)) return;
-    const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>(":scope > li > a"));
+    // One link per card: the poster link inside each list item.
+    const links = Array.from(event.currentTarget.querySelectorAll<HTMLLIElement>(":scope > li"))
+      .map((li) => li.querySelector<HTMLAnchorElement>("a[href]"))
+      .filter((link): link is HTMLAnchorElement => link !== null);
     const current = links.indexOf(document.activeElement as HTMLAnchorElement);
     if (current === -1) return;
     const step = keys[event.key];

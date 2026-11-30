@@ -1,4 +1,6 @@
 import type { Title } from "@/types/title";
+import { PlayQueue } from "./player/PlayQueue";
+import { toPlayItem } from "./player/types";
 import { RowScroller } from "./RowScroller";
 import { TitleCard } from "./TitleCard";
 
@@ -24,13 +26,15 @@ export function Row({ id, heading, titles }: RowProps) {
       <h2 id={headingId} className="gutter font-display text-row-title font-semibold text-ink">
         {heading}
       </h2>
-      <RowScroller label={heading}>
-        {titles.map((title) => (
-          <li key={title.id} className="snap-start">
-            <TitleCard title={title} />
-          </li>
-        ))}
-      </RowScroller>
+      <PlayQueue items={titles.map((title) => toPlayItem(title))}>
+        <RowScroller label={heading}>
+          {titles.map((title, index) => (
+            <li key={title.id} className="snap-start">
+              <TitleCard title={title} index={index} />
+            </li>
+          ))}
+        </RowScroller>
+      </PlayQueue>
     </section>
   );
 }

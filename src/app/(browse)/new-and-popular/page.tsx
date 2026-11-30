@@ -40,7 +40,7 @@ async function Panel({ tab }: { tab: NewTab }) {
   if (tab === "upcoming") return <UpcomingList items={await getUpcomingWithTrailers()} />;
   const page = tab === "top-rated" ? await getTopRatedPage() : await getPopularPage();
   if (page.titles.length === 0) return <p className="text-ink-muted">This list didn’t load. Refresh the page to try again.</p>;
-  return <TitleGrid titles={page.titles} />;
+  return <TitleGrid titles={page.titles} badge={tab === "top-rated" ? "rating" : undefined} />;
 }
 
 function PanelSkeleton() {

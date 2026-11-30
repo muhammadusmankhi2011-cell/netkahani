@@ -7,6 +7,7 @@ import { InfoIcon, RotateCcwIcon, StarIcon } from "lucide-react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 import type { Title } from "@/types/title";
 import { OrnateFrame } from "../frame/OrnateFrame";
+import { PlayTrailerButton } from "../player/PlayTrailerButton";
 import { TitlePoster } from "../TitlePoster";
 import { CardBackArt } from "./CardBackArt";
 import { FlipLight } from "./FlipLight";
@@ -98,15 +99,17 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
               gold is kept for the frame and the main button). */}
           <span aria-hidden="true" className="mt-4 block h-px w-10 bg-dusk-rose/80" />
           <p className="mt-4 line-clamp-3 text-[0.9375rem] leading-relaxed text-pretty text-ink/90 sm:line-clamp-6 sm:text-base">{title.overview}</p>
-          {/* One row: the main action fills it, Flip back is a square icon
-              button (named for screen readers), so the story gets the room. */}
+          {/* One row: Play trailer fills it; More info and Flip back are square
+              icon buttons (named for screen readers), so the story gets the room. */}
           <div className="mt-auto flex gap-2 pt-4">
+            <PlayTrailerButton index={index} className="h-11 flex-1 px-4 text-sm" />
             <Link
               href={detailHref}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-midnight transition-transform duration-200 ease-(--ease-out-soft) hover:-translate-y-px active:translate-y-px"
+              aria-label={`More info about ${title.title}`}
+              title="More info"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-ink/25 text-ink opacity-80 transition-[opacity,transform] duration-200 ease-(--ease-out-soft) hover:-translate-y-px hover:opacity-100 active:translate-y-px"
             >
               <InfoIcon className="size-4" aria-hidden="true" />
-              More info
             </Link>
             <button
               ref={backRef}

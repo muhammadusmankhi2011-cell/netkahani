@@ -1,4 +1,6 @@
 import type { Title } from "@/types/title";
+import { PlayQueue } from "../player/PlayQueue";
+import { toPlayItem } from "../player/types";
 import { TonightsPicks } from "./TonightsPicks";
 
 /**
@@ -17,7 +19,10 @@ export function PicksSection({ titles }: { titles: Title[] }) {
         </p>
       </div>
       <div className="mt-6 md:mt-8">
-        <TonightsPicks titles={titles} />
+        {/* Play trailer on a flipped card can step through all five picks. */}
+        <PlayQueue items={titles.map((title) => toPlayItem(title))}>
+          <TonightsPicks titles={titles} />
+        </PlayQueue>
       </div>
     </section>
   );

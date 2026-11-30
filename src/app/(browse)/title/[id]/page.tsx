@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { TrailerModal } from "@/components/browse/TrailerModal";
+import { PlayTrailerButton } from "@/components/browse/player/PlayTrailerButton";
+import { toPlayItem } from "@/components/browse/player/types";
 import { TitlePoster } from "@/components/browse/TitlePoster";
 import { FramedPanel } from "@/components/browse/frame/FramedPanel";
 import { DuskBackdrop } from "@/components/browse/scene/DuskBackdrop";
@@ -82,7 +83,7 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
               </p>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-ink/90">{title.overview || "No synopsis is available for this title."}</p>
               <div id="trailer" className="mt-7">
-                <TrailerModal title={title.title} trailer={trailer} unavailableClassName="text-sm font-medium text-ink-muted" />
+                <PlayTrailerButton queue={[toPlayItem(title, trailer)]} index={0} />
               </div>
               <section aria-labelledby="cast-heading" className="mt-10 border-t border-ink/15 pt-6">
                 <h2 id="cast-heading" className="font-display text-2xl font-semibold text-ink">Top cast</h2>

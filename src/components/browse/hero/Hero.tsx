@@ -3,7 +3,8 @@ import { InfoIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Title } from "@/types/title";
 import type { Trailer } from "@/types/tmdb";
-import { TrailerModal } from "../TrailerModal";
+import { PlayTrailerButton } from "../player/PlayTrailerButton";
+import { toPlayItem } from "../player/types";
 import { HeroArt } from "./HeroArt";
 import { ParallaxSection, ScrollFade } from "./HeroParallax";
 
@@ -64,10 +65,10 @@ export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer 
             Featured tonight: <span className="font-medium text-ink">{featured.title}</span>, {article} {kind}.
           </p>
           <div className={`${rise} mt-4 flex gap-3`} style={delay(360)}>
-            <TrailerModal
-              title={featured.title}
-              trailer={trailer}
-              buttonClassName="flex-1 sm:flex-none"
+            <PlayTrailerButton
+              queue={[toPlayItem(featured, trailer)]}
+              index={0}
+              className="flex-1 sm:flex-none"
               unavailableClassName="flex flex-1 items-center text-sm font-medium text-ink-muted sm:flex-none"
             />
             <Button asChild variant="secondary" className="flex-1 sm:flex-none">

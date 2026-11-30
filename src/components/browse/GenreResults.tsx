@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { GenreSort } from "@/lib/genres";
 import type { Title } from "@/types/title";
 import { Button } from "@/components/ui/button";
+import { PlayQueue } from "./player/PlayQueue";
+import { toPlayItem } from "./player/types";
 import { TitleCard } from "./TitleCard";
 
 type GenreResultsProps = {
@@ -54,19 +56,21 @@ export function GenreResults({ genreId, genreLabel, sort, initial, initialHasMor
 
   return (
     <>
-      <ul className={`mt-8 ${GRID}`}>
-        {titles.map((title) => (
-          <li key={`${title.mediaType}-${title.id}`}>
-            <TitleCard title={title} />
-          </li>
-        ))}
-        {status === "loading" &&
-          Array.from({ length: 6 }, (_, i) => (
-            <li key={`skeleton-${i}`} aria-hidden="true">
-              <div className="aspect-2/3 animate-pulse rounded-xl bg-surface" />
+      <PlayQueue items={titles.map((title) => toPlayItem(title))}>
+        <ul className={`mt-8 ${GRID}`}>
+          {titles.map((title, index) => (
+            <li key={`${title.mediaType}-${title.id}`}>
+              <TitleCard title={title} index={index} badge={sort === "top-rated" ? "rating" : undefined} />
             </li>
           ))}
-      </ul>
+          {status === "loading" &&
+            Array.from({ length: 6 }, (_, i) => (
+              <li key={`skeleton-${i}`} aria-hidden="true">
+                <div className="aspect-2/3 animate-pulse rounded-xl bg-surface" />
+              </li>
+            ))}
+        </ul>
+      </PlayQueue>
       <p aria-live="polite" className="sr-only">{announcement}</p>
       <div className="mt-10 flex flex-col items-center gap-3">
         {status === "error" && <p className="text-sm text-ink-muted">Those titles didn’t load. Check your connection and try again.</p>}
