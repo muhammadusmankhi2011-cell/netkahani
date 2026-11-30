@@ -6,8 +6,10 @@ import { Slot } from "radix-ui"
 // Restyled for NetKahani. Per CLAUDE.md motion rules only transform and
 // opacity animate: the hover glow/tint is an ::after layer that fades in,
 // and the button steps up on hover and presses down on click.
+// No outline-none here: utilities beat the global :focus-visible rule in
+// globals.css, so it would silently remove the gold keyboard focus ring.
 const buttonVariants = cva(
-  "group/button relative isolate inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap outline-none select-none transition-transform duration-200 ease-(--ease-out-soft) hover:-translate-y-px active:translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:opacity-0 after:transition-opacity after:duration-200 after:ease-(--ease-out-soft) hover:after:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button relative isolate inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap select-none transition-transform duration-200 ease-(--ease-out-soft) hover:-translate-y-px active:translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:opacity-0 after:transition-opacity after:duration-200 after:ease-(--ease-out-soft) hover:after:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {

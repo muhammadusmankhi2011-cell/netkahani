@@ -131,6 +131,10 @@
   }
   html {
     @apply bg-midnight font-sans text-ink antialiased;
+    /* Keeps anchored sections and Tab-focused elements clear of the fixed navbar. */
+    scroll-padding-top: 5rem;
+    /* Our own hover, press and focus states replace the grey tap flash. */
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply min-h-dvh bg-midnight;
@@ -170,6 +174,9 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* Entrance delays would otherwise hold text at its hidden start state
+       (fill-mode: both) for up to ~400ms. */
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

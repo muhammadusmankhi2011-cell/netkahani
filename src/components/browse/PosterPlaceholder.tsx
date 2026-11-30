@@ -22,7 +22,7 @@ export function PosterPlaceholder({ title }: { title: Title }) {
     // Title first in the DOM so screen readers announce it before the details;
     // flex-col-reverse puts it back at the bottom visually.
     <div className={`flex size-full flex-col-reverse justify-between p-3 sm:p-4 ${GROUNDS[title.id % GROUNDS.length]}`}>
-      <span className="font-display text-lg leading-tight font-semibold text-balance text-ink sm:text-xl">
+      <span className="line-clamp-4 font-display text-lg leading-tight font-semibold text-balance break-words text-ink sm:text-xl">
         {title.title}
       </span>
       <span className="text-xs font-medium text-ink-muted">

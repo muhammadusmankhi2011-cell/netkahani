@@ -10,7 +10,9 @@ const FOOTER_LINKS = [
 ] as const;
 
 const link =
-  "inline-flex min-h-11 items-center rounded-md text-ink-muted transition-colors duration-200 ease-(--ease-out-soft) hover:text-ink";
+  // Brightens by opacity (motion rules: transform/opacity only). 75% ink on
+  // midnight is still about 10:1 contrast.
+  "inline-flex min-h-11 items-center rounded-md text-ink opacity-75 transition-opacity duration-200 ease-(--ease-out-soft) hover:opacity-100";
 
 /**
  * Site footer. The TMDB notice is required by TMDB's API terms and must keep
