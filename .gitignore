@@ -30,3 +30,6 @@ next-env.d.ts
 
 # testing
 /coverage
+
+# browser test artifacts (Playwright MCP screenshots and logs)
+.playwright-mcp/
