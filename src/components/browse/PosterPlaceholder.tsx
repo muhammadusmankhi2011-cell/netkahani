@@ -5,7 +5,7 @@ const KIND_LABEL = { movie: "Film", tv: "Series" } as const;
 
 /**
  * Stand-in poster for titles without artwork (all mock data in Milestone 1,
- * and any TMDB title with no poster later). The same illustrated arch window
+ * and any TMDB title with no poster later). The same illustrated cinema screen
  * as the Tonight's picks cards, so the page speaks one visual language, with
  * a scrim under the type so the title always reads. The palette comes from
  * the id, so neighbouring cards rarely match and the page is stable.

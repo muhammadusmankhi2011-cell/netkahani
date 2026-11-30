@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * A still dusk sky for pages below the landing hero (the title detail
- * view first): rose-to-violet sky, a low sun, a far hall and minarets on
+ * view first): rose-to-violet sky, a low sun, a far cinema and rooftops on
  * the horizon, mist, film grain, and a fade to midnight at the bottom so
  * content below sits on the normal page background.
  *
@@ -38,17 +38,25 @@ export function DuskBackdrop({ image, className = "" }: { image?: ReactNode; cla
         <rect width="1600" height="900" fill="url(#nk-db-sky)" />
         <circle cx="1180" cy="600" r="300" fill="url(#nk-db-sun)" />
         <path d="M0 720 L220 650 L460 700 L720 630 L980 700 L1240 640 L1600 690 V900 H0 Z" fill="#53287a" opacity="0.7" filter="url(#nk-db-blur)" />
-        {/* Far hall on the horizon: dome, two minarets, a lit door. */}
+        {/* Far cinema and flat rooftops on the horizon (the hero's town,
+            seen from further away): a lit marquee, a lit door, water tanks. */}
         <g fill="#2a1238">
-          <rect x="700" y="720" width="200" height="60" />
-          <path d="M742 720 C742 672 778 650 800 650 C822 650 858 672 858 720 Z" />
-          <rect x="660" y="640" width="12" height="140" />
-          <rect x="928" y="640" width="12" height="140" />
-          <ellipse cx="666" cy="636" rx="9" ry="8" />
-          <ellipse cx="934" cy="636" rx="9" ry="8" />
+          <rect x="690" y="700" width="220" height="80" />
+          <rect x="756" y="676" width="88" height="26" />
+          <rect x="600" y="726" width="96" height="54" />
+          <rect x="540" y="744" width="64" height="36" />
+          <rect x="904" y="716" width="92" height="64" />
+          <rect x="990" y="738" width="70" height="42" />
+          <rect x="620" y="714" width="18" height="12" />
+          <rect x="950" y="704" width="18" height="12" />
           <rect x="0" y="770" width="1600" height="130" />
         </g>
-        <path d="M790 780 V752 Q790 740 800 734 Q810 740 810 752 V780 Z" fill="#ffd28a" opacity="0.9" />
+        <rect x="712" y="728" width="176" height="12" rx="2" fill="#ffd28a" opacity="0.85" />
+        <rect x="786" y="752" width="28" height="28" fill="#ffd28a" opacity="0.9" />
+        <g fill="#ffcf84" opacity="0.8">
+          <rect x="620" y="740" width="8" height="10" /><rect x="664" y="740" width="8" height="10" />
+          <rect x="930" y="730" width="8" height="10" /><rect x="966" y="730" width="8" height="10" />
+        </g>
         <rect x="-40" y="740" width="1680" height="60" fill="#c27ba6" opacity="0.22" filter="url(#nk-db-blur)" />
       </svg>
       {image ? (

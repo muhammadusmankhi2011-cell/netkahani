@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Page not found" };
 /**
  * Shown for any address that doesn't exist, including title pages until
  * Milestone 2 builds them. An empty state in the brand's own voice: a framed
- * arch window (illustration is allowed in empty states, CLAUDE.md) and one
+ * cinema screen (illustration is allowed in empty states, CLAUDE.md) and one
  * clear way back.
  */
 export default function NotFound() {

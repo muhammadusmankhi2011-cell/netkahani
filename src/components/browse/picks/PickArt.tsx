@@ -12,10 +12,17 @@ const PALETTES: Array<[string, string, string]> = [
 
 /**
  * Illustrated stand-in poster for a pick (Milestone 2 swaps in the TMDB
- * poster): a cusped arch window opening onto an evening sky, a low sun and
- * hills. One palette per card so the five read as a set, not as copies.
+ * poster): a small cinema screen between draped curtains, showing an
+ * evening sky, a low sun and hills. One palette per card so the cards read
+ * as a set, not as copies; the curtains take each card's middle colour.
  * useId keeps each card's gradient ids unique on the page.
  */
+// Eight scallops along the valance's lower edge, right to left.
+const SCALLOPS = Array.from({ length: 8 }, (_, i) => {
+  const x = 200 - i * 25;
+  return `Q${x - 12.5} 58 ${x - 25} 44`;
+}).join(" ");
+
 export function PickArt({ variant }: { variant: number }) {
   const id = useId();
   const [top, mid, glow] = PALETTES[variant % PALETTES.length];
@@ -44,17 +51,23 @@ export function PickArt({ variant }: { variant: number }) {
       {/* Hills inside the window, two depths. */}
       <path d="M30 236 Q70 206 104 226 T176 214 V300 H30 Z" fill={top} opacity="0.75" />
       <path d="M30 252 Q86 232 128 248 T176 244 V300 H30 Z" fill={top} />
-      {/* The wall around the arch window (evenodd cuts the opening out). */}
-      <path
-        fillRule="evenodd"
-        fill={top}
-        opacity="0.92"
-        d="M0 0 H200 V300 H0 Z M38 262 V138 Q38 92 72 80 Q86 58 100 50 Q114 58 128 80 Q162 92 162 138 V262 Z"
-      />
-      <path
-        d="M38 262 V138 Q38 92 72 80 Q86 58 100 50 Q114 58 128 80 Q162 92 162 138 V262"
-        fill="none" stroke="#f2a08a" strokeOpacity="0.5" strokeWidth="1.2"
-      />
+      {/* The dark hall around the screen (evenodd cuts the screen out). */}
+      <path fillRule="evenodd" fill={top} opacity="0.92" d="M0 0 H200 V300 H0 Z M34 252 V82 Q34 76 40 76 H160 Q166 76 166 82 V252 Z" />
+      <path d="M34 252 V82 Q34 76 40 76 H160 Q166 76 166 82 V252 Z" fill="none" stroke="#f2a08a" strokeOpacity="0.35" strokeWidth="1" />
+      {/* Stage floor under the screen, with a lit edge. */}
+      <rect y="262" width="200" height="38" fill={top} />
+      <path d="M0 262 H200" stroke="#f2a08a" strokeOpacity="0.4" strokeWidth="1.2" />
+      {/* Curtains, gathered at a tie-back; the right one is the left mirrored. */}
+      {[undefined, "translate(200 0) scale(-1 1)"].map((transform) => (
+        <g key={transform ?? "left"} transform={transform}>
+          <path d="M0 40 H50 Q42 120 54 176 Q30 200 40 300 H0 Z" fill={mid} />
+          <path d="M14 44 Q12 150 18 300 M30 44 Q26 140 30 186" fill="none" stroke={top} strokeOpacity="0.5" strokeWidth="1.5" />
+          <path d="M44 172 Q50 178 58 176" fill="none" stroke="#f2a08a" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      ))}
+      {/* Scalloped valance across the top, with a warm fringe. */}
+      <path d={`M0 0 H200 V44 ${SCALLOPS} Z`} fill={mid} />
+      <path d={`M200 44 ${SCALLOPS}`} fill="none" stroke="#f2a08a" strokeOpacity="0.5" strokeWidth="1.2" />
     </svg>
   );
 }
