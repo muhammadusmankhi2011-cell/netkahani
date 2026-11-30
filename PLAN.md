@@ -37,7 +37,7 @@ Lane: Claude builds, Codex reviews. Do this after Milestone 1 looks good and bef
 - [x] Soft transition from the hero into the midnight browse area
 - [x] Drifting marigold petals (few, slow, paused when off screen)
 - [ ] Still hero for phones and `prefers-reduced-motion`; the page works fully with no animation
-- [ ] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
+- [x] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
 - [ ] Framed detail view with a glowing Watch trailer button
 - [x] Optional: "Tonight's picks" carousel with card flip
 - [ ] Later scenes (one per genre): mountains at dawn, painted truck on the highway, chai dhaba at night, old cinema hall
@@ -128,3 +128,4 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30 [Claude] M1b step 3: "Tonight's picks" (`src/components/browse/picks/`). Centre card large and framed, neighbours scaled 0.74 and dimmed, far cards hidden so wrap-around never shows a jump. Controls: square Previous/Next, one line per pick (active line grows by scaleX), ArrowLeft/Right, swipe (`onPanEnd`, `touch-pan-y`), click a side card. Select the centre card to flip it (rotateY, `transform-3d`, `backface-hidden`); the hidden face is `inert`, focus follows the visible face, Escape flips back, an `aria-live` line announces the pick. `MotionConfig reducedMotion="user"` makes moves and flips instant under reduced motion. No autoplay.
 - 2026-11-30 [Claude] For Codex: `src/data/mock-titles.ts` now also exports `TONIGHTS_PICKS: Title[]` (5 titles). The live data layer needs an equivalent (e.g. top 5 trending with a backdrop or poster). Pick cards use `PickArt` (an illustrated stand-in) until posters exist; swap in `next/image` there.
 - 2026-11-30 [Claude] Ornate frame: one SVG `<symbol id="nk-frame">` (`frame/OrnateFrame.tsx`, sprite rendered once in the browse layout) stamped onto cards with `<use>`. Truck-art inspired: gold edge, bead band, corner phools, arch crest, side diamonds.
+- 2026-11-30 [Claude] M1b step 4: row cards show the ornate frame (shared `<use>`) plus a soft gold glow on hover and keyboard focus, faded by opacity. Placeholder text insets are now % of the card so they clear the frame corners. Fixed an M1 bug: with mandatory scroll-snap, Tab could leave a focused card mostly off-screen on phones; `RowScroller` now scrolls a focused card fully into view.

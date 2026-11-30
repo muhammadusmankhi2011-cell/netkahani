@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,6 +65,20 @@ export function RowScroller({ label, children }: { label: string; children: Reac
 
   // Left/Right arrows move focus card to card; Home/End jump to the ends.
   // Tab still works as normal, so this is a shortcut, not a trap.
+  // Tab into a card that is partly off-screen: mandatory scroll-snap can stop
+  // the browser from scrolling it into view, so do it here. scrollIntoView
+  // respects the row's scroll-padding, so the card lands on the gutter.
+  const onFocus = (event: FocusEvent<HTMLUListElement>) => {
+    const card = event.target.closest("li");
+    const list = listRef.current;
+    if (!card || !list) return;
+    const c = card.getBoundingClientRect();
+    const l = list.getBoundingClientRect();
+    if (c.left < l.left || c.right > l.right) {
+      card.scrollIntoView({ block: "nearest", inline: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity };
     if (!(event.key in keys)) return;
@@ -84,6 +98,7 @@ export function RowScroller({ label, children }: { label: string; children: Reac
       <ul
         ref={listRef}
         onKeyDown={onKeyDown}
+        onFocus={onFocus}
         // Vertical padding gives the hover scale and focus ring room, since a
         // scroll container clips on both axes.
         className="gutter scrollbar-none grid snap-x snap-mandatory scroll-px-(--gutter) auto-cols-[40%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain py-4 sm:auto-cols-[27%] md:auto-cols-[21%] md:gap-4 lg:auto-cols-[15.5%] 2xl:auto-cols-[13%]"
