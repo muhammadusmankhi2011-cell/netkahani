@@ -28,6 +28,8 @@
      phone floor and a desktop ceiling. Used as text-hero / text-row-title. */
   --text-hero: clamp(2.375rem, 4.8vw, 4.25rem);
   --text-hero--line-height: 1.04;
+  --text-section: clamp(1.875rem, 3.4vw, 3rem);
+  --text-section--line-height: 1.1;
   --text-row-title: clamp(1.25rem, 1.6vw, 1.625rem);
   --text-row-title--line-height: 1.2;
 
