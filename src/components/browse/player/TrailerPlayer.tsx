@@ -149,16 +149,18 @@ export function TrailerPlayer({ queue, index, found, onLookUp, onIndexChange, on
           </div>
 
           <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-midnight/90 to-transparent transition-opacity duration-500 ${barVisible ? "opacity-100" : "opacity-0"}`} />
-          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-5">
+          {/* Phones: the buttons get their own line and the title runs full
+              width under them, so a long title is never cut to "Avenger…". */}
+          <div className="absolute inset-x-0 top-0 flex flex-col-reverse gap-2 p-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:p-5">
             <div className={`min-w-0 transition-opacity duration-500 ease-(--ease-out-soft) ${barVisible ? "opacity-100" : "opacity-0"}`}>
-              <Dialog.Title className="truncate font-display text-lg font-semibold text-ink sm:text-2xl">{item.title}</Dialog.Title>
+              <Dialog.Title className="line-clamp-2 font-display text-lg font-semibold text-ink sm:truncate sm:text-2xl">{item.title}</Dialog.Title>
               <p className="text-sm text-ink-muted">
                 {meta}
                 {queue.length > 1 && <span> · {index + 1} of {queue.length}</span>}
               </p>
               <Dialog.Description className="sr-only">Official trailer from YouTube. Escape closes the player; the arrow keys move between trailers.</Dialog.Description>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center justify-end gap-2">
               {trailer && (
                 <a
                   href={`https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}`}
