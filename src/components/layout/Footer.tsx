@@ -10,7 +10,9 @@ const FOOTER_LINKS = [
 ] as const;
 
 const link =
-  "inline-flex min-h-11 items-center rounded-md text-ink-muted transition-colors duration-200 ease-(--ease-out-soft) hover:text-ink";
+  // Brightens by opacity (motion rules: transform/opacity only). 75% ink on
+  // midnight is still about 10:1 contrast.
+  "inline-flex min-h-11 items-center rounded-md text-ink opacity-75 transition-opacity duration-200 ease-(--ease-out-soft) hover:opacity-100";
 
 /**
  * Site footer. The TMDB notice is required by TMDB's API terms and must keep
@@ -33,7 +35,7 @@ export function Footer() {
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-2">
           <Logo withUrdu={false} />
-          <p className="max-w-sm leading-relaxed">Find films and series by watching their official trailers.</p>
+          <p className="max-w-sm leading-relaxed text-pretty">Find films and series by watching their official trailers.</p>
         </div>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-1">
@@ -49,7 +51,7 @@ export function Footer() {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs leading-relaxed md:flex-row md:items-baseline md:justify-between">
-        <p className="max-w-xl">
+        <p className="max-w-xl text-pretty">
           Film and series data from{" "}
           <a href="https://www.themoviedb.org" className="text-ink underline decoration-gold/60 underline-offset-4 hover:decoration-gold">
             TMDB

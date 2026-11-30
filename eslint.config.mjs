@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     // They are not app code, so linting them only buries our real warnings.
     ".agents/**",
     ".claude/**",
+    ".playwright-mcp/**",
   ]),
 ]);
 

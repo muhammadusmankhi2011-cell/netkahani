@@ -27,19 +27,19 @@ Lane: Claude builds, Codex reviews.
 - [x] `Row` component: horizontal scroll with arrows, snap scrolling, keyboard support
 - [x] `TitleCard` with hover scale, gold focus ring, placeholder poster
 - [x] Footer with TMDB attribution
-- [ ] Mobile layout (360px), tablet, desktop
+- [x] Mobile layout (360px), tablet, desktop
 Exit check: looks polished with fake data; no layout shift; keyboard navigable.
 
 ## Milestone 1b: Illustrated scroll journey
 Lane: Claude builds, Codex reviews. Do this after Milestone 1 looks good and before or alongside Milestone 2.
-- [ ] Split the hero SVG into separate layer files or components (sky, sun and rays, mountains, skyline, trees, pillars, lanterns, petals)
-- [ ] Parallax on scroll with the `motion` package (layers at different speeds), smooth and 60fps
-- [ ] Soft transition from the hero into the midnight browse area
-- [ ] Drifting marigold petals (few, slow, paused when off screen)
-- [ ] Still hero for phones and `prefers-reduced-motion`; the page works fully with no animation
-- [ ] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
+- [x] Split the hero SVG into separate layer files or components (sky, sun and rays, mountains, skyline, trees, pillars, lanterns, petals)
+- [x] Parallax on scroll with the `motion` package (layers at different speeds), smooth and 60fps
+- [x] Soft transition from the hero into the midnight browse area
+- [x] Drifting marigold petals (few, slow, paused when off screen)
+- [x] Still hero for phones and `prefers-reduced-motion`; the page works fully with no animation
+- [x] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
 - [ ] Framed detail view with a glowing Watch trailer button
-- [ ] Optional: "Tonight's picks" carousel with card flip
+- [x] Optional: "Tonight's picks" carousel with card flip
 - [ ] Later scenes (one per genre): mountains at dawn, painted truck on the highway, chai dhaba at night, old cinema hall
 Exit check: Lighthouse performance stays above 85 on mobile; no layout shift; keyboard users can skip past all decoration.
 
@@ -96,6 +96,7 @@ Exit check: a second test user cannot see or change the first user's list.
 
 ## Task claims
 (Add lines like `- [Codex] M2: tmdb.ts helpers, branch feat/tmdb-lib`.)
+- [Claude] M1b: hero layers and parallax, scroll journey, Tonight's picks carousel, ornate card frames, polish. Branch `feat/dusk-journey` (from `feat/ui-shell`). Same file ownership as M1.
 - [Claude] M1: static home page (theme, logo, navbar, hero, row, title card, footer, responsive), branch `feat/ui-shell`. Owns `src/app/`, `src/components/`, `src/data/`, styling. Not touching `src/lib/` or `supabase/`.
 - [Codex] M2 and M4 data layer: TMDB helpers and typed Supabase schema/client, branch `feat/tmdb-lib`.
 
@@ -119,3 +120,21 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30 [Claude]: Gotcha: Tailwind 4.3 did not generate `text-[clamp(2.375rem,…)]`. Fluid type sizes are theme tokens instead (`--text-hero`, `--text-row-title` in `globals.css`).
 - 2026-11-30 [Claude]: Gotcha: with `cacheComponents: true`, `new Date()` (also `Math.random()`, `Date.now()`) in a prerendered Server Component fails the build. The footer year uses a `"use cache"` + `cacheLife("days")` helper, so `/` shows Revalidate 1d in the build table; that is expected.
 - 2026-11-30 [Claude]: Footer carries TMDB's required notice word for word. TMDB's terms also ask for their official logo: add it in Milestone 5.
+- 2026-11-30 [Claude]: Review pass (web-design-guidelines) found the shadcn Button had `outline-none`, which beat our global `:focus-visible` rule and hid the gold focus ring on every button. Removed it. Rule for everyone: never add `outline-none` to an interactive element; the global gold ring is the focus style.
+- 2026-11-30 [Claude]: Reduced motion now also zeroes `animation-delay`, otherwise staggered entrances held text hidden for up to ~400ms. `html` has `scroll-padding-top: 5rem` so Tab focus and anchors land below the fixed navbar.
+- 2026-11-30 [Claude]: Waived from the guidelines review, on purpose: Title Case (we use sentence case site-wide, per the frontend-design skill), and the 6s lantern glow loop (decorative, aria-hidden, stops under reduced motion; it is the hero's one "living" element).
+- 2026-11-30 [Claude]: Links to `/title/[id]`, `/genre`, `/search`, `/login`, `/my-list` are 404 until their milestones build them. Expected for M1.
+- 2026-11-30 [Claude] M1b step 1: hero split into 8 planes (`HeroArt.tsx`), each its own SVG in a `motion.div` moved by `useScroll` + `useTransform` (`HeroParallax.tsx`). Shifts in % of hero height: sky 50, sun 44, mountains+haze 32, hall+trees+wall+pool 16 (one plane so the reflection stays under the hall), pillars 0, lanterns -8, foreground -16, drifting petals -26. A midnight veil thickens and the headline fades (opacity only, no text parallax) as the hero leaves. Parallax only at 768px+ and without reduced motion.
+- 2026-11-30 [Claude] New art (original, our setting): cloud bands, coral haze between mountains and hall, a dark foreground (cusped-arch balustrade with chhatri post, marigold bushes, banana leaves). Drifting petals are HTML spans animated by CSS transforms with `cqh` units, paused off screen via `data-paused`. Lantern glow flickers and the lantern sways; the user asked for both, so the hero has two living elements (an exception to the "one per section" rule).
+- 2026-11-30 [Claude] Gotchas: (1) shared `<pattern>`/`<clipPath>` in a zero-size defs SVG did not resolve, gradients did; patterns and clips now live in the plane that uses them. (2) At full-height heroes the cover-crop trims the sides, so the jali pillars are now separate SVGs pinned to the screen edges. (3) Turbopack served a stale `globals.css` after an edit (same chunk hash, old content); restarting `npm run dev` fixed it once; the second time only deleting `.next/dev/cache` (Turbopack's on-disk cache, generated) and restarting worked. If a CSS change does not show, check the served CSS, then clear that folder and restart.
+- 2026-11-30 [Claude] Perf check, 1440px headless Chrome, dev build: scrolling through the hero, median frame 16.8ms, p95 17.7ms, no frames over 20ms (same as with parallax off).
+- 2026-11-30 [Claude] M1b step 2 (scroll journey): below the hero, `NightGround` gives a midnight ground with a maroon afterglow and a whisper of jali lattice (fades out before the rows). A marigold toran (`Toran.tsx`, a repeating SVG pattern so beads stay round) hangs across the seam: scrolling down reads as stepping through a doorway from dusk into night. Navbar's solid state gets a gold hairline fading at both ends.
+- 2026-11-30 [Claude] M1b step 3: "Tonight's picks" (`src/components/browse/picks/`). Centre card large and framed, neighbours scaled 0.74 and dimmed, far cards hidden so wrap-around never shows a jump. Controls: square Previous/Next, one line per pick (active line grows by scaleX), ArrowLeft/Right, swipe (`onPanEnd`, `touch-pan-y`), click a side card. Select the centre card to flip it (rotateY, `transform-3d`, `backface-hidden`); the hidden face is `inert`, focus follows the visible face, Escape flips back, an `aria-live` line announces the pick. `MotionConfig reducedMotion="user"` makes moves and flips instant under reduced motion. No autoplay.
+- 2026-11-30 [Claude] For Codex: `src/data/mock-titles.ts` now also exports `TONIGHTS_PICKS: Title[]` (5 titles). The live data layer needs an equivalent (e.g. top 5 trending with a backdrop or poster). Pick cards use `PickArt` (an illustrated stand-in) until posters exist; swap in `next/image` there.
+- 2026-11-30 [Claude] Ornate frame: one SVG `<symbol id="nk-frame">` (`frame/OrnateFrame.tsx`, sprite rendered once in the browse layout) stamped onto cards with `<use>`. Truck-art inspired: gold edge, bead band, corner phools, arch crest, side diamonds.
+- 2026-11-30 [Claude] M1b step 4: row cards show the ornate frame (shared `<use>`) plus a soft gold glow on hover and keyboard focus, faded by opacity. Placeholder text insets are now % of the card so they clear the frame corners. Fixed an M1 bug: with mandatory scroll-snap, Tab could leave a focused card mostly off-screen on phones; `RowScroller` now scrolls a focused card fully into view.
+- 2026-11-30 [Claude] M1b step 5 (impeccable critique + polish): critique scored 24/36 (single-context run; snapshot in `.impeccable/critique/`, not committed). Fixed: row placeholders now reuse the illustrated arch art with a title scrim (one visual language with the picks); hall gained a cusped arcade, dome ribs, cornice, warm rim light and doorway glow with its reflection; branded `src/app/not-found.tsx` (an M5 item done early) so dead links land somewhere in brand voice; pick back face gets a gold rule, larger overview and a compact control row so phones show the story; `text-pretty` on short paragraphs; scrollbar, caret and accent colours themed. Kept on purpose: Fraunces (CLAUDE.md choice, the detector calls it overused) and the dimmed side-card text (inactive, aria-hidden).
+- 2026-11-30 [Claude] M1b step 6 (reduced motion and phones), verified in the browser: under 768px or with reduced motion the hero planes do not move, the veil and headline fade are off and drifting petals are hidden; switching the OS setting mid-visit takes effect without a reload, both ways. Carousel moves and the flip are instant under reduced motion.
+- 2026-11-30 [Claude] Gotchas for anyone using `motion`: `useReducedMotion()` reads the setting once and does not re-render on change, and `MotionConfig reducedMotion="always"` still eased our x/scale moves. Use `useMediaQuery` (`src/components/hooks/useMediaQuery.ts`, `useSyncExternalStore`) and pass `duration: 0` explicitly. Also: Tailwind ordered `md:block` after `motion-reduce:hidden`; combine variants (`motion-safe:md:block`) instead of relying on order.
+- 2026-11-30 [Claude] M1b before/after screenshots in `design/progress/` (`before-*` = start of session, `after-*` = end; same widths and scroll positions, plus picks, flip and row-hover extras).
+- 2026-11-30 [Claude] Still short of the reference (honest list): (1) the illustration is flat vector shapes; the reference is painterly (textured rock, bloom on light, layered foliage). The hall is better but still reads cut-paper, and the new foreground balustrade nearly disappears under the desktop text shade. (2) Card art repeats one arch composition on every card, 40 times in the rows; real TMDB posters fix the rows, the pick cards need richer card-back art. (3) Carousel side cards and the stage are flatter than the reference's bevelled, lit cards; the flip has no light change while it turns. (4) The left third of the desktop hero is muddy (shade over lantern and jali). (5) Phone hero: the art block is short and the foreground is cropped out. (6) Gold is now in more places than "rare doses" (frames, toran cord, nav hairline, active dot, buttons). (7) Lighthouse (M1b exit check, 85+ mobile) not run; frame timing measured only in headless dev. Not done: framed detail view with Watch trailer (needs M2 data and trailers) and the later genre scenes.

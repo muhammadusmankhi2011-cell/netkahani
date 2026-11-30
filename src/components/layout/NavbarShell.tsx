@@ -41,8 +41,11 @@ export function NavbarShell({ children }: { children: ReactNode }) {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 border-b border-ink/10 bg-midnight/92 opacity-0 backdrop-blur-md transition-opacity duration-300 ease-(--ease-out-soft) group-data-[scrolled=true]/nav:opacity-100"
-      />
+        className="absolute inset-0 -z-10 bg-midnight/90 opacity-0 backdrop-blur-md transition-opacity duration-300 ease-(--ease-out-soft) group-data-[scrolled=true]/nav:opacity-100"
+      >
+        {/* A gold hairline that fades out at both ends: one of the few gold moments. */}
+        <span className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-gold/35 to-transparent" />
+      </div>
       {children}
     </header>
   );

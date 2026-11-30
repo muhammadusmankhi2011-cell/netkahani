@@ -15,7 +15,7 @@ export function Logo({ withUrdu = true }: LogoProps) {
       className="group inline-flex min-h-11 items-center gap-2.5 rounded-lg"
     >
       <BrandMark className="h-8 w-auto shrink-0 transition-transform duration-300 ease-(--ease-out-soft) group-hover:-translate-y-0.5" />
-      <span className="font-display text-[1.375rem] leading-none font-semibold tracking-[-0.01em] text-ink">
+      <span translate="no" className="font-display text-[1.375rem] leading-none font-semibold tracking-[-0.01em] text-ink">
         NetKahani
       </span>
       {withUrdu && (

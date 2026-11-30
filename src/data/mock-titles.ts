@@ -52,6 +52,9 @@ const pick = (...ids: number[]): Title[] =>
 /** The title the hero features (its Play trailer button). */
 export const FEATURED_TITLE: Title = MOCK_TITLES[0];
 
+/** The five titles in the "Tonight's picks" carousel, in display order. */
+export const TONIGHTS_PICKS: Title[] = pick(9022, 9004, 9015, 9008, 9001);
+
 export type MockRow = { id: string; heading: string; titles: Title[] };
 
 export const MOCK_ROWS: MockRow[] = [

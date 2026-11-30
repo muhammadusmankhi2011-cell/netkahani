@@ -1,0 +1,24 @@
+import type { Title } from "@/types/title";
+import { TonightsPicks } from "./TonightsPicks";
+
+/**
+ * The first section of the night ground. Centred, unlike the left-aligned
+ * rows below it, so the two neighbouring sections never share a skeleton.
+ */
+export function PicksSection({ titles }: { titles: Title[] }) {
+  return (
+    <section aria-labelledby="picks-heading" className="pt-8 pb-16 md:pt-12 md:pb-20">
+      <div className="gutter text-center">
+        <h2 id="picks-heading" className="font-display text-section font-semibold text-balance text-ink">
+          Tonight’s picks
+        </h2>
+        <p className="mx-auto mt-3 max-w-md leading-relaxed text-pretty text-ink-muted">
+          Five stories for a long evening. Select the middle card to see what it’s about.
+        </p>
+      </div>
+      <div className="mt-6 md:mt-8">
+        <TonightsPicks titles={titles} />
+      </div>
+    </section>
+  );
+}
