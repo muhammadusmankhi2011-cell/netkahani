@@ -96,6 +96,7 @@ Exit check: a second test user cannot see or change the first user's list.
 
 ## Task claims
 (Add lines like `- [Codex] M2: tmdb.ts helpers, branch feat/tmdb-lib`.)
+- [Claude] M1b: hero layers and parallax, scroll journey, Tonight's picks carousel, ornate card frames, polish. Branch `feat/dusk-journey` (from `feat/ui-shell`). Same file ownership as M1.
 - [Claude] M1: static home page (theme, logo, navbar, hero, row, title card, footer, responsive), branch `feat/ui-shell`. Owns `src/app/`, `src/components/`, `src/data/`, styling. Not touching `src/lib/` or `supabase/`.
 
 ## Notes log
