@@ -22,7 +22,7 @@ export function NavLinks() {
               {item.label}
               <span
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-2 h-0.5 origin-left scale-x-0 rounded-full bg-gold transition-transform duration-300 ease-(--ease-out-soft) group-hover/link:scale-x-100 group-aria-[current=page]/link:scale-x-100"
+                className="absolute inset-x-3 bottom-2 h-0.5 origin-left scale-x-0 rounded-full bg-ink transition-transform duration-300 ease-(--ease-out-soft) group-hover/link:scale-x-100 group-aria-[current=page]/link:scale-x-100"
               />
             </Link>
           </li>

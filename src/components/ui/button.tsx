@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "border border-ink/70 bg-midnight/60 text-ink backdrop-blur-sm after:bg-ink/12",
         outline: "border border-ink/30 bg-transparent text-ink after:bg-ink/10",
         ghost: "text-ink after:bg-ink/10",
-        link: "text-gold underline-offset-4 hover:underline",
+        link: "text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink",
       },
       size: {
         default: "h-12 px-6 text-base",

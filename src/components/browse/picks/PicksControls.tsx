@@ -10,7 +10,7 @@ type PicksControlsProps = {
 };
 
 const square =
-  "inline-flex size-11 items-center justify-center rounded-lg bg-maroon text-gold-soft transition-transform duration-200 ease-(--ease-out-soft) group-hover/arrow:-translate-y-px group-active/arrow:translate-y-px";
+  "inline-flex size-11 items-center justify-center rounded-lg bg-maroon text-ink transition-transform duration-200 ease-(--ease-out-soft) group-hover/arrow:-translate-y-px group-active/arrow:translate-y-px";
 
 /**
  * Previous and Next (square buttons with labels) at the edges, and one line
@@ -39,7 +39,7 @@ export function PicksControls({ titles, active, onPrevious, onNext, onSelect }: 
               className="group/dot flex h-11 w-8 items-center justify-center sm:w-12"
             >
               {/* The line grows (scaleX) rather than changing width, so only transform animates. */}
-              <span className="h-0.5 w-6 origin-center scale-x-50 rounded-full bg-ink/35 transition-[transform,opacity] duration-300 ease-(--ease-out-soft) group-hover/dot:bg-ink/60 group-aria-[current=true]/dot:scale-x-100 group-aria-[current=true]/dot:bg-gold sm:w-9" />
+              <span className="h-0.5 w-6 origin-center scale-x-50 rounded-full bg-ink/35 transition-[transform,opacity] duration-300 ease-(--ease-out-soft) group-hover/dot:bg-ink/60 group-aria-[current=true]/dot:scale-x-100 group-aria-[current=true]/dot:bg-ink sm:w-9" />
             </button>
           </li>
         ))}

@@ -23,7 +23,7 @@ export function Logo({ withUrdu = true }: LogoProps) {
         <span
           lang="ur"
           aria-hidden="true"
-          className="hidden font-urdu text-base leading-none text-gold-soft sm:inline"
+          className="hidden font-urdu text-base leading-none text-ink/80 sm:inline"
         >
           کہانی
         </span>

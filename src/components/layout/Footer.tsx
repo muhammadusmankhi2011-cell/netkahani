@@ -53,7 +53,7 @@ export function Footer() {
       <div className="mt-8 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs leading-relaxed md:flex-row md:items-baseline md:justify-between">
         <p className="max-w-xl text-pretty">
           Film and series data from{" "}
-          <a href="https://www.themoviedb.org" className="text-ink underline decoration-gold/60 underline-offset-4 hover:decoration-gold">
+          <a href="https://www.themoviedb.org" className="text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
             TMDB
           </a>
           . This product uses the TMDB API but is not endorsed or certified by TMDB. Trailers play from YouTube.

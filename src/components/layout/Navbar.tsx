@@ -19,7 +19,7 @@ export function Navbar() {
             <SearchIcon className="size-5" aria-hidden="true" />
           </Link>
           <Link href="/login" aria-label="Sign in" className={iconLink}>
-            <span className="flex size-8 items-center justify-center rounded-full bg-maroon ring-1 ring-gold/40">
+            <span className="flex size-8 items-center justify-center rounded-full bg-maroon ring-1 ring-ink/20">
               <UserIcon className="size-4" aria-hidden="true" />
             </span>
           </Link>
