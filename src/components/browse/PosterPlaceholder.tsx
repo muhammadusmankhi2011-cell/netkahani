@@ -1,34 +1,32 @@
 import type { Title } from "@/types/title";
-
-// Four quiet grounds built from the brand tokens. A title always gets the
-// same one (picked from its id), so the page looks identical on every load
-// and neighbouring cards rarely match.
-const GROUNDS = [
-  "bg-linear-to-br from-maroon via-[#3a1230] to-midnight",
-  "bg-linear-to-br from-surface via-[#1d2546] to-midnight",
-  "bg-linear-to-br from-[#2a1a3f] via-surface to-midnight",
-  "bg-linear-to-br from-[#4a2a22] via-[#24182a] to-midnight",
-] as const;
+import { PickArt } from "./picks/PickArt";
 
 const KIND_LABEL = { movie: "Film", tv: "Series" } as const;
 
 /**
  * Stand-in poster for titles without artwork (all mock data in Milestone 1,
- * and any TMDB title with no poster later). Typeset like a poster: kind at
- * the top, the title large at the bottom.
+ * and any TMDB title with no poster later). The same illustrated arch window
+ * as the Tonight's picks cards, so the page speaks one visual language, with
+ * a scrim under the type so the title always reads. The palette comes from
+ * the id, so neighbouring cards rarely match and the page is stable.
  */
 export function PosterPlaceholder({ title }: { title: Title }) {
   return (
-    // Title first in the DOM so screen readers announce it before the details;
-    // flex-col-reverse puts it back at the bottom visually.
-    <div className={`flex size-full flex-col-reverse justify-between px-[11%] py-[12%] ${GROUNDS[title.id % GROUNDS.length]}`}>
-      <span className="line-clamp-4 font-display text-lg leading-tight font-semibold text-balance break-words text-ink sm:text-xl">
-        {title.title}
-      </span>
-      <span className="text-xs font-medium text-ink-muted">
-        {KIND_LABEL[title.mediaType]}
-        {title.year !== null && `, ${title.year}`}
-      </span>
+    <div className="relative size-full">
+      <PickArt variant={title.id} />
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-midnight/95 via-midnight/30 via-45% to-midnight/40" />
+      {/* Title first in the DOM so screen readers announce it before the
+          details; flex-col-reverse puts it back at the bottom visually.
+          Insets are % of the card so they clear the hover frame's corners. */}
+      <div className="relative flex size-full flex-col-reverse justify-between px-[11%] py-[12%]">
+        <span className="line-clamp-4 font-display text-lg leading-tight font-semibold text-balance break-words text-ink sm:text-xl">
+          {title.title}
+        </span>
+        <span className="text-xs font-medium text-ink/80">
+          {KIND_LABEL[title.mediaType]}
+          {title.year !== null && `, ${title.year}`}
+        </span>
+      </div>
     </div>
   );
 }

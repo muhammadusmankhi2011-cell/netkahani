@@ -75,7 +75,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
       >
         <div aria-hidden="true" className="nk-jali-texture absolute inset-0 opacity-[0.05]" />
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <h3 className="font-display text-xl leading-tight font-semibold text-balance text-ink sm:text-2xl">{title.title}</h3>
+          <h3 className="font-display text-lg leading-tight font-semibold text-balance text-ink sm:text-2xl">{title.title}</h3>
           <p className="mt-1.5 text-xs text-ink-muted">
             {KIND[title.mediaType]}
             {title.year !== null && `, ${title.year}`}
@@ -86,11 +86,15 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
             <span className="tabular-nums">{title.voteAverage.toFixed(1)}</span>
             <span className="sr-only">out of 10</span>
           </p>
-          <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-ink/85 sm:line-clamp-6">{title.overview}</p>
-          <div className="mt-auto flex flex-col gap-2 pt-4">
+          {/* A fine gold rule separates the facts from the story. */}
+          <span aria-hidden="true" className="mt-4 block h-px w-10 bg-gold/60" />
+          <p className="mt-4 line-clamp-3 text-[0.9375rem] leading-relaxed text-pretty text-ink/90 sm:line-clamp-6 sm:text-base">{title.overview}</p>
+          {/* One row: the main action fills it, Flip back is a square icon
+              button (named for screen readers), so the story gets the room. */}
+          <div className="mt-auto flex gap-2 pt-4">
             <Link
               href={`/title/${title.id}`}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-midnight transition-transform duration-200 ease-(--ease-out-soft) hover:-translate-y-px active:translate-y-px"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-midnight transition-transform duration-200 ease-(--ease-out-soft) hover:-translate-y-px active:translate-y-px"
             >
               <InfoIcon className="size-4" aria-hidden="true" />
               More info
@@ -99,10 +103,11 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
               ref={backRef}
               type="button"
               onClick={onUnflip}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-ink opacity-75 transition-opacity duration-200 ease-(--ease-out-soft) hover:opacity-100"
+              aria-label="Flip back"
+              title="Flip back"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-ink/25 text-ink opacity-80 transition-[opacity,transform] duration-200 ease-(--ease-out-soft) hover:-translate-y-px hover:opacity-100 active:translate-y-px"
             >
               <RotateCcwIcon className="size-4" aria-hidden="true" />
-              Flip back
             </button>
           </div>
         </div>

@@ -92,7 +92,7 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
           onPanEnd={(_, info) => {
             if (Math.abs(info.offset.x) > 48) go(active + (info.offset.x < 0 ? 1 : -1));
           }}
-          className="relative mx-auto aspect-2/3 w-[58vw] max-w-[320px] touch-pan-y sm:w-[38vw] md:w-[30vw] lg:w-[clamp(240px,21vw,320px)]"
+          className="relative mx-auto aspect-2/3 w-[64vw] max-w-[320px] touch-pan-y sm:w-[38vw] md:w-[30vw] lg:w-[clamp(240px,21vw,320px)]"
         >
           {titles.map((title, index) => {
             const d = offset(index, active, total);

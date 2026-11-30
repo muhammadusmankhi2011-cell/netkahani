@@ -128,6 +128,10 @@
     scroll-padding-top: 5rem;
     /* Our own hover, press and focus states replace the grey tap flash. */
     -webkit-tap-highlight-color: transparent;
+    /* Browser surfaces in the palette: scrollbar, text caret, native controls. */
+    scrollbar-color: rgb(244 239 230 / 0.22) var(--color-midnight);
+    caret-color: var(--color-gold);
+    accent-color: var(--color-gold);
   }
   body {
     @apply min-h-dvh bg-midnight;

@@ -46,6 +46,14 @@ export function PoolLayer() {
           <use href="#nk-skyline-shape" />
         </g>
       </g>
+      {/* The lit doorway, reflected as a broken column of light. */}
+      <g fill="#ffd28a" opacity="0.32">
+        <rect x="782" y="750" width="36" height="5" rx="2.5" />
+        <rect x="786" y="762" width="28" height="4" rx="2" />
+        <rect x="780" y="774" width="40" height="4" rx="2" opacity="0.8" />
+        <rect x="789" y="788" width="22" height="3" rx="1.5" opacity="0.7" />
+        <rect x="784" y="804" width="32" height="3" rx="1.5" opacity="0.5" />
+      </g>
       <g stroke="#ffcf84" strokeOpacity="0.22" strokeWidth="2" strokeLinecap="round">
         {ripples.map(([x1, x2, y]) => (
           <line key={`${x1}-${y}`} x1={x1} y1={y} x2={x2} y2={y} />

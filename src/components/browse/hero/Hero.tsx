@@ -67,7 +67,7 @@ export function Hero({ featured }: { featured: Title }) {
           >
             Every story starts with a trailer.
           </h1>
-          <p className={`${rise} mt-5 max-w-md text-lg leading-relaxed text-ink/90`} style={delay(180)}>
+          <p className={`${rise} mt-5 max-w-md text-lg leading-relaxed text-pretty text-ink/90`} style={delay(180)}>
             Discover what to watch next, one trailer at a time.
           </p>
           <p className={`${rise} mt-6 text-sm text-ink-muted`} style={delay(270)}>
