@@ -1,9 +1,8 @@
 import "server-only";
 
-import { FEATURED_TITLE, MOCK_ROWS, MOCK_TITLES, TONIGHTS_PICKS, type MockRow } from "@/data/mock-titles";
+import { FEATURED_TITLE, MOCK_ROWS, MOCK_TITLES, TONIGHTS_PICKS } from "@/data/mock-titles";
 import type { MediaType, Title } from "@/types/title";
 import type { TitleDetails, TmdbVideo } from "@/types/tmdb";
-import { GENRES } from "./genres";
 import { request } from "./tmdb-client";
 import { withFallback } from "./tmdb-fallback";
 import { mapTitle, mapVideo } from "./tmdb-mapping";
@@ -117,35 +116,6 @@ export async function getTonightsPicks(): Promise<Title[]> {
 }
 
 /** Same row shape as MOCK_ROWS so the home view can swap data imports directly. */
-// The six genre shelves on the home page (Part 3 of the depth pass replaces these rows).
-const BROWSE_GENRES = GENRES.filter((genre) => [28, 35, 18, 27, 878, 16].includes(genre.id));
-
-export async function getHomeRows(): Promise<MockRow[]> {
-  const [trending, popular, topRated, ...genres] = await Promise.all([
-    getTrending(), getPopular(), getTopRated(), ...BROWSE_GENRES.map((genre) => getTitlesByGenre(genre.id)),
-  ]);
-  return [
-    { id: "trending", heading: "Trending now", titles: trending },
-    { id: "new-and-popular", heading: "New & Popular", titles: popular },
-    { id: "top-rated", heading: "Top rated", titles: topRated },
-    ...BROWSE_GENRES.map((genre, index) => ({ id: genre.slug, heading: genre.label, titles: genres[index] ?? [] })),
-  ];
-}
-
-/** Matches both static mock exports, ready for a single home-page data call. */
-export async function getHomeData(): Promise<{
-  featuredTitle: Title;
-  featuredTrailer: ReturnType<typeof getBestTrailer>;
-  tonightsPicks: Title[];
-  rows: MockRow[];
-}> {
-  const [featuredTitle, tonightsPicks, rows] = await Promise.all([
-    getFeaturedTitle(), getTonightsPicks(), getHomeRows(),
-  ]);
-  const featuredTrailer = getBestTrailer(await getVideos(featuredTitle.id, featuredTitle.mediaType));
-  return { featuredTitle, featuredTrailer, tonightsPicks, rows };
-}
-
 /** Looks up a detail page when a direct `/title/[id]` URL has no media type query. */
 export async function getTitleDetailsById(id: number, mediaType?: MediaType): Promise<TitleDetails | null> {
   if (mediaType) return getTitleDetails(id, mediaType);

@@ -1,14 +1,34 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
+import { GENRES } from "@/lib/genres";
 import { Logo } from "./Logo";
 
-const FOOTER_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/trailers", label: "Trailers" },
-  { href: "/genres", label: "Genres" },
-  { href: "/new-and-popular", label: "New & Popular" },
-  { href: "/search", label: "Search" },
-  { href: "/my-list", label: "My List" },
+const COLUMNS = [
+  {
+    heading: "Browse",
+    links: [
+      { href: "/", label: "Home" },
+      { href: "/trailers", label: "New trailers" },
+      { href: "/new-and-popular", label: "New & Popular" },
+      { href: "/new-and-popular?tab=upcoming", label: "Coming soon" },
+      { href: "/search", label: "Search" },
+    ],
+  },
+  {
+    heading: "Genres",
+    links: [
+      ...GENRES.filter((genre) => ["action", "comedy", "drama", "family", "horror", "sci-fi"].includes(genre.slug)).map((genre) => ({ href: `/genres/${genre.slug}`, label: genre.label })),
+      { href: "/genres", label: "All genres" },
+    ],
+  },
+  {
+    heading: "NetKahani",
+    links: [
+      { href: "/#about", label: "About NetKahani" },
+      { href: "/my-list", label: "My List (coming soon)" },
+      { href: "/signin", label: "Sign in (coming soon)" },
+    ],
+  },
 ] as const;
 
 const link =
@@ -33,26 +53,31 @@ async function CopyrightYear() {
 
 export function Footer() {
   return (
-    <footer className="gutter mt-8 border-t border-ink/10 pt-10 pb-8 text-sm text-ink-muted">
-      <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-2">
+    <footer className="gutter mt-20 border-t border-ink/10 pt-12 pb-8 text-sm text-ink-muted">
+      <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="flex flex-col gap-3">
           <Logo withUrdu={false} />
-          <p className="max-w-sm leading-relaxed text-pretty">Find films and series by watching their official trailers.</p>
+          <p className="max-w-xs leading-relaxed text-pretty">
+            Find films and series by watching their official trailers. Trailers only: nothing here streams a full film.
+          </p>
         </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1">
-            {FOOTER_LINKS.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={link}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {COLUMNS.map((column) => (
+          <nav key={column.heading} aria-label={`Footer: ${column.heading}`}>
+            <h2 className="text-xs font-semibold tracking-wide text-ink">{column.heading}</h2>
+            <ul className="mt-2">
+              {column.links.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={link}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
 
-      <div className="mt-8 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs leading-relaxed md:flex-row md:items-baseline md:justify-between">
+      <div className="mt-10 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs leading-relaxed md:flex-row md:items-baseline md:justify-between">
         <p className="max-w-xl text-pretty">
           Film and series data from{" "}
           <a href="https://www.themoviedb.org" className="text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">

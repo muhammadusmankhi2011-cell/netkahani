@@ -284,3 +284,46 @@
   background-size: 180px 180px;
   opacity: 0.1;
 }
+
+/* Scroll reveals: sections rise and fade in as they enter the viewport.
+   Driven by the scroll position itself (animation-timeline: view()), so it
+   runs off the main thread and costs no JavaScript. Browsers without scroll
+   timelines, phones and reduced motion simply show everything in place. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .nk-reveal {
+      animation: nk-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes nk-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Genre scene framing (scenes.tsx). Phones: the scene keeps its 8:3 aspect
+   at the height --art-h and slides sideways so its focus point (--focus,
+   0 to 1) is centred, clamped so the picture always covers the width.
+   From 640px up it simply fills its box. */
+.nk-scene-frame {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(var(--art-h) * 8 / 3);
+  left: clamp(calc(100% - var(--art-h) * 8 / 3), calc(50% - var(--focus) * var(--art-h) * 8 / 3), 0px);
+}
+@media (min-width: 640px) {
+  .nk-scene-frame {
+    inset: 0;
+    width: auto;
+    height: auto;
+  }
+}

@@ -11,7 +11,11 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
  * movement between cards. The cards themselves stay server-rendered: they
  * arrive as `children` (the row's <li> items).
  */
-export function RowScroller({ label, children }: { label: string; children: ReactNode }) {
+// Card widths per breakpoint for poster rows; wider rows (Top 10, Coming
+// soon) pass their own.
+const POSTER_COLS = "auto-cols-[40%] sm:auto-cols-[27%] md:auto-cols-[21%] lg:auto-cols-[15.5%] 2xl:auto-cols-[13%]";
+
+export function RowScroller({ label, cols = POSTER_COLS, children }: { label: string; cols?: string; children: ReactNode }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: false });
 
@@ -104,7 +108,7 @@ export function RowScroller({ label, children }: { label: string; children: Reac
         onFocus={onFocus}
         // Vertical padding gives the hover scale and focus ring room, since a
         // scroll container clips on both axes.
-        className="gutter scrollbar-none grid snap-x snap-mandatory scroll-px-(--gutter) auto-cols-[40%] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain py-4 sm:auto-cols-[27%] md:auto-cols-[21%] md:gap-4 lg:auto-cols-[15.5%] 2xl:auto-cols-[13%]"
+        className={`gutter scrollbar-none grid snap-x snap-mandatory scroll-px-(--gutter) grid-flow-col gap-3 overflow-x-auto overscroll-x-contain py-4 md:gap-4 ${cols}`}
       >
         {children}
       </ul>
