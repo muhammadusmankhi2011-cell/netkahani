@@ -18,6 +18,26 @@ export function SkyLayer() {
   );
 }
 
+// [cx, cy, rx, ry]: long, low cloud bands in the rose part of the sky.
+const CLOUDS: Array<[number, number, number, number]> = [
+  [260, 300, 300, 30], [620, 236, 220, 20], [1080, 330, 340, 34], [1420, 250, 240, 22], [820, 410, 380, 28],
+];
+
+export function CloudsLayer() {
+  return (
+    <g id="clouds">
+      {CLOUDS.map(([cx, cy, rx, ry]) => (
+        <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#nk-cloud)" />
+      ))}
+    </g>
+  );
+}
+
+/** A coral haze between the mountains and the hall: atmospheric depth. */
+export function HazeLayer() {
+  return <rect id="haze" x="0" y="540" width="1600" height="190" fill="url(#nk-haze-band)" />;
+}
+
 export function SunLayer() {
   return (
     <g id="sun-layer">

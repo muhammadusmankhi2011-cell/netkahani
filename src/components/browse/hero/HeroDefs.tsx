@@ -24,7 +24,7 @@ export function HeroDefs() {
       </linearGradient>
       <linearGradient id="nk-water" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#3a1d52" />
-        <stop offset="1" stopColor="#0d0618" />
+        <stop offset="1" stopColor="#0b1020" />
       </linearGradient>
       <radialGradient id="nk-lantern-glow" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stopColor="#ffd27a" stopOpacity="0.9" />
@@ -34,32 +34,37 @@ export function HeroDefs() {
         <stop offset="0" stopColor="#ffe9b0" />
         <stop offset="1" stopColor="#ff9d3a" />
       </linearGradient>
-      <linearGradient id="nk-vignette" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#0b0716" stopOpacity="0.75" />
-        <stop offset="0.3" stopColor="#0b0716" stopOpacity="0" />
-        <stop offset="0.75" stopColor="#0b0716" stopOpacity="0" />
-        <stop offset="1" stopColor="#0b0716" stopOpacity="0.55" />
-      </linearGradient>
       <linearGradient id="nk-fade-bottom" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#0b1020" stopOpacity="0" />
         <stop offset="1" stopColor="#0b1020" stopOpacity="1" />
       </linearGradient>
-      {/* Jali: the pierced stone lattice used on the pillars. */}
-      <pattern id="nk-jali" width="28" height="28" patternUnits="userSpaceOnUse">
-        <rect width="28" height="28" fill="#1d0e2b" />
-        <path d="M14 3 L25 14 L14 25 L3 14 Z" fill="#3c1f52" />
-        <circle cx="14" cy="14" r="2.4" fill="#1d0e2b" />
-      </pattern>
       <filter id="nk-soft" x="-20%" y="-20%" width="140%" height="140%">
         <feGaussianBlur stdDeviation="2.2" />
       </filter>
       <filter id="nk-haze" x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation="6" />
       </filter>
-      <clipPath id="nk-below-horizon">
-        <rect x="0" y="742" width="1600" height="158" />
-      </clipPath>
       <path id="nk-petal" d="M0 0 C6 -9 15 -5 13 6 C9 13 0 11 0 0 Z" />
+      {/* Atmosphere: soft-edged clouds and a coral haze band between planes. */}
+      <radialGradient id="nk-cloud" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#ffd4c2" stopOpacity="0.55" />
+        <stop offset="0.6" stopColor="#f29a9a" stopOpacity="0.22" />
+        <stop offset="1" stopColor="#f29a9a" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="nk-haze-band" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ee7f6b" stopOpacity="0" />
+        <stop offset="0.55" stopColor="#f29a7a" stopOpacity="0.34" />
+        <stop offset="1" stopColor="#b43f6d" stopOpacity="0" />
+      </linearGradient>
+      {/* Foreground silhouettes: darkest plane, lit faintly from above. */}
+      <linearGradient id="nk-fg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#1c0e2a" />
+        <stop offset="1" stopColor="#0b1020" />
+      </linearGradient>
+      <linearGradient id="nk-leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#24123a" />
+        <stop offset="1" stopColor="#0e0819" />
+      </linearGradient>
       {/* The hall, drawn once and reused for its reflection in the pool. */}
       <g id="nk-skyline-shape" fill="#2a1238">
         <rect x="610" y="610" width="380" height="112" />

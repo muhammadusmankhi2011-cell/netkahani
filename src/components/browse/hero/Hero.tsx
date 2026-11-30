@@ -3,6 +3,7 @@ import { InfoIcon, PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Title } from "@/types/title";
 import { HeroArt } from "./HeroArt";
+import { ParallaxSection, ScrollFade, ScrollVeil } from "./HeroParallax";
 
 // Entrance choreography: each block rises in 90ms after the previous one.
 // The delay sits on wrappers, never on the buttons, so hovers never lag.
@@ -11,26 +12,30 @@ const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
 
 /**
  * Landing hero: the illustrated dusk scene with the brand headline and the
- * featured title's actions. Static in Milestone 1 (parallax is Milestone 1b).
+ * featured title's actions. On tablet and desktop the scene's planes move
+ * at different speeds as you scroll and dusk deepens into night; phones and
+ * reduced motion get the same scene, still.
  */
 export function Hero({ featured }: { featured: Title }) {
   const genre = featured.genres[0]?.toLowerCase() ?? "story";
   const detailHref = `/title/${featured.id}`;
 
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative isolate flex flex-col overflow-hidden lg:h-[92svh] lg:min-h-[640px] lg:max-h-[1080px] lg:flex-row lg:items-center"
+    <ParallaxSection
+      labelledBy="hero-title"
+      className="relative isolate flex flex-col overflow-hidden lg:h-svh lg:min-h-[640px] lg:max-h-[1080px] lg:flex-row lg:items-center"
     >
       {/* Phones/tablets: the art is its own block and the text follows it in
           normal flow, overlapping only the dark, faded pool, so the words
           never sit on the hall or the wall's gold line.
-          Desktop: the art fills the hero and the text sits on a left shade. */}
+          Desktop: the art fills the hero and the text sits on a left shade.
+          overflow-hidden: planes are drawn past the frame so they can move. */}
       <div
         aria-hidden="true"
-        className="relative -z-20 h-[min(58svh,480px)] min-h-[300px] sm:h-[min(62svh,560px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
+        className="relative -z-20 h-[min(58svh,480px)] min-h-[300px] overflow-hidden sm:h-[min(62svh,560px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
       >
-        <HeroArt className="size-full" />
+        <HeroArt />
+        <ScrollVeil />
         {/* -bottom-px: the block's height is fractional, so the fade reaches
             one pixel past it to hide the seam where the pool meets midnight. */}
         <div className="absolute inset-x-0 -bottom-px h-2/5 bg-linear-to-b from-transparent via-midnight/80 via-70% to-midnight lg:hidden" />
@@ -44,10 +49,10 @@ export function Hero({ featured }: { featured: Title }) {
       {/* Bottom fade into the browse area (the start of the scroll journey). */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 -z-10 hidden h-48 bg-linear-to-b from-transparent to-midnight lg:block"
+        className="absolute inset-x-0 bottom-0 -z-10 hidden h-64 bg-linear-to-b from-transparent via-midnight/70 via-60% to-midnight lg:block"
       />
 
-      <div className="gutter relative -mt-16 w-full pb-12 sm:-mt-20 lg:mt-0 lg:pb-16">
+      <ScrollFade className="gutter relative -mt-16 w-full pb-12 sm:-mt-20 lg:mt-0 lg:pb-16">
         <div className="max-w-xl">
           <div className={rise} style={delay(0)}>
             {/* Decorative: the Urdu for "story", the brand's accent word. */}
@@ -84,7 +89,7 @@ export function Hero({ featured }: { featured: Title }) {
             </Button>
           </div>
         </div>
-      </div>
-    </section>
+      </ScrollFade>
+    </ParallaxSection>
   );
 }

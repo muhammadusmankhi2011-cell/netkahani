@@ -37,7 +37,6 @@
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 
   --animate-rise: rise 700ms var(--ease-out-soft) both;
-  --animate-glow: glow 6s var(--ease-in-out-soft) infinite alternate;
 
   @keyframes rise {
     from {
@@ -47,14 +46,6 @@
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-  @keyframes glow {
-    from {
-      opacity: 0.75;
-    }
-    to {
-      opacity: 1;
     }
   }
 }
@@ -155,6 +146,76 @@
 @layer components {
   .gutter {
     padding-inline: var(--gutter);
+  }
+}
+
+/* ---------- Hero living elements (transform and opacity only) ----------
+   Petals: the outer span falls the full hero height (cqh = % of the petal
+   container's height), the inner span sways and turns. Lanterns: the glow
+   flickers like a flame and the lantern swings from the top of its string.
+   All of it pauses while the hero is off screen ([data-paused], set by
+   ParallaxSection) and rests under reduced motion (rule at the end). */
+@layer components {
+  .nk-petal-fall {
+    animation: nk-petal-fall var(--fall) linear var(--delay) infinite;
+  }
+  .nk-petal {
+    border-radius: 0 100% 0 100%;
+    opacity: 0.9;
+    animation: nk-petal-sway 4s var(--ease-in-out-soft) infinite;
+  }
+  .nk-flicker {
+    animation: nk-flicker 5.2s linear infinite;
+  }
+  .nk-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: nk-sway 7s var(--ease-in-out-soft) infinite;
+  }
+  [data-paused="true"] :is(.nk-petal-fall, .nk-petal, .nk-flicker, .nk-sway) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes nk-petal-fall {
+  from {
+    transform: translate3d(0, -6cqh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), 106cqh, 0);
+  }
+}
+@keyframes nk-petal-sway {
+  0%,
+  100% {
+    transform: translateX(-12px) rotate(-25deg);
+  }
+  50% {
+    transform: translateX(12px) rotate(40deg);
+  }
+}
+@keyframes nk-flicker {
+  0% { opacity: 0.88; }
+  9% { opacity: 0.7; }
+  13% { opacity: 0.95; }
+  31% { opacity: 0.8; }
+  46% { opacity: 1; }
+  52% { opacity: 0.74; }
+  71% { opacity: 0.93; }
+  84% { opacity: 0.82; }
+  100% { opacity: 0.88; }
+}
+/* Starts and ends upright, so under reduced motion it rests straight. */
+@keyframes nk-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.6deg);
+  }
+  75% {
+    transform: rotate(-1.6deg);
   }
 }
 
