@@ -31,7 +31,9 @@ export function Hero({ featured }: { featured: Title }) {
         className="relative -z-20 h-[min(58svh,480px)] min-h-[300px] sm:h-[min(62svh,560px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
       >
         <HeroArt className="size-full" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-midnight lg:hidden" />
+        {/* -bottom-px: the block's height is fractional, so the fade reaches
+            one pixel past it to hide the seam where the pool meets midnight. */}
+        <div className="absolute inset-x-0 -bottom-px h-2/5 bg-linear-to-b from-transparent via-midnight/80 via-70% to-midnight lg:hidden" />
       </div>
       {/* Left shade: keeps text above 4.5:1 over the coral sky and fades the
           left minaret behind the headline so the two never visually touch. */}

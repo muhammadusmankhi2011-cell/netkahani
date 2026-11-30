@@ -27,7 +27,7 @@ Lane: Claude builds, Codex reviews.
 - [x] `Row` component: horizontal scroll with arrows, snap scrolling, keyboard support
 - [x] `TitleCard` with hover scale, gold focus ring, placeholder poster
 - [x] Footer with TMDB attribution
-- [ ] Mobile layout (360px), tablet, desktop
+- [x] Mobile layout (360px), tablet, desktop
 Exit check: looks polished with fake data; no layout shift; keyboard navigable.
 
 ## Milestone 1b: Illustrated scroll journey
