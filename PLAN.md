@@ -96,6 +96,7 @@ Exit check: a second test user cannot see or change the first user's list.
 
 ## Task claims
 (Add lines like `- [Codex] M2: tmdb.ts helpers, branch feat/tmdb-lib`.)
+- [Claude] M1: static home page (theme, logo, navbar, hero, row, title card, footer, responsive), branch `feat/ui-shell`. Owns `src/app/`, `src/components/`, `src/data/`, styling. Not touching `src/lib/` or `supabase/`.
 
 ## Notes log
 (Short dated notes on decisions, gotchas and anything the other agent should know.)
