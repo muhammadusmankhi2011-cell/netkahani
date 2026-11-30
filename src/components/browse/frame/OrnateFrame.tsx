@@ -12,6 +12,13 @@ export function FrameSprite() {
   return (
     <svg aria-hidden="true" focusable="false" className="absolute size-0 overflow-hidden">
       <defs>
+        {/* Bevel: the edge is lit from the top left (pale gold) and falls
+            into bronze at the bottom right, so it reads as raised metal. */}
+        <linearGradient id="nk-gold-bevel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f8e2a0" />
+          <stop offset="0.5" stopColor="#e6b450" />
+          <stop offset="1" stopColor="#8a5a1c" />
+        </linearGradient>
         <g id="nk-frame-corner">
           <path d="M14 4 L24 14 L14 24 L4 14 Z" fill="#e6b450" />
           <path d="M14 9.5 L18.5 14 L14 18.5 L9.5 14 Z" fill="#7a1630" />
@@ -22,7 +29,9 @@ export function FrameSprite() {
         </g>
         <symbol id="nk-frame" viewBox="0 0 200 300" overflow="visible">
           {/* Outer gold edge, the bead band, the fine inner line. */}
-          <rect x="1" y="1" width="198" height="298" rx="12" fill="none" stroke="#e6b450" strokeWidth="1.6" />
+          <rect x="1.2" y="1.2" width="197.6" height="297.6" rx="12" fill="none" stroke="url(#nk-gold-bevel)" strokeWidth="2.4" />
+          {/* The bevel's shadow side: a dark line just inside the edge. */}
+          <rect x="2.8" y="2.8" width="194.4" height="294.4" rx="10.5" fill="none" stroke="#2a1606" strokeWidth="0.8" opacity="0.7" />
           <rect
             x="5.5" y="5.5" width="189" height="289" rx="9"
             fill="none" stroke="#f3d58a" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0.01 5.2"

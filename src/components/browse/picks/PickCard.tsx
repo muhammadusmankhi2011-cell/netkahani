@@ -7,6 +7,8 @@ import { InfoIcon, RotateCcwIcon, StarIcon } from "lucide-react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 import type { Title } from "@/types/title";
 import { OrnateFrame } from "../frame/OrnateFrame";
+import { CardBackArt } from "./CardBackArt";
+import { FlipLight } from "./FlipLight";
 import { PickArt } from "./PickArt";
 
 const KIND = { movie: "Film", tv: "Series" } as const;
@@ -35,6 +37,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
   const backId = `pick-${title.id}-details`;
   // Reduced motion (read live): the card turns over instantly.
   const motionOk = useMediaQuery(MOTION_OK, true);
+  const flipDuration = motionOk ? 0.7 : 0;
   // Positions below are in % of the card, so they scale with the frame and
   // stay clear of its crest, corner ornaments and side diamonds.
 
@@ -42,7 +45,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
     <motion.div
       className="relative size-full transform-3d"
       animate={{ rotateY: flipped ? 180 : 0 }}
-      transition={{ duration: motionOk ? 0.7 : 0, ease: [0.65, 0, 0.35, 1] }}
+      transition={{ duration: flipDuration, ease: [0.65, 0, 0.35, 1] }}
     >
       {/* Front: framed poster with its position tab and title plate. */}
       <button
@@ -54,19 +57,20 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
         aria-expanded={flipped}
         aria-controls={backId}
         aria-label={`${title.title}: show details`}
-        className="absolute inset-0 overflow-hidden rounded-2xl text-left backface-hidden"
+        className="absolute inset-0 overflow-hidden rounded-2xl text-left backface-hidden shadow-[0_28px_48px_-16px_rgb(0_0_0/0.85),0_0_0_1px_rgb(0_0_0/0.4)]"
       >
         <PickArt variant={index} />
-        <span className="absolute top-[8%] left-1/2 -translate-x-1/2 rounded-full bg-midnight/75 px-2.5 py-0.5 text-[0.6875rem] font-medium tracking-wide text-gold-soft tabular-nums">
+        <span className="absolute top-[8%] left-1/2 -translate-x-1/2 rounded-full bg-midnight/75 px-2.5 py-0.5 text-[0.6875rem] font-medium tracking-wide text-ink/85 tabular-nums">
           {position}
         </span>
-        <span className="absolute inset-x-[12%] bottom-[10%] rounded-lg border border-gold/50 bg-maroon/90 px-3 py-2.5 text-center shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)]">
+        <span className="absolute inset-x-[12%] bottom-[10%] rounded-lg border border-ink/15 bg-maroon/90 px-3 py-2.5 text-center shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)]">
           <span className="block font-display text-lg leading-tight font-semibold text-balance text-ink">{title.title}</span>
           <span className="mt-0.5 block text-xs text-ink/75">
             {KIND[title.mediaType]}
             {title.year !== null && `, ${title.year}`}
           </span>
         </span>
+        <FlipLight flipped={flipped} duration={flipDuration} />
         <OrnateFrame />
       </button>
 
@@ -74,9 +78,9 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
       <div
         id={backId}
         inert={!flipped}
-        className="absolute inset-0 flex rotate-y-180 flex-col overflow-hidden rounded-2xl bg-surface px-[11%] pt-[13%] pb-[9%] backface-hidden"
+        className="absolute inset-0 flex rotate-y-180 flex-col overflow-hidden rounded-2xl bg-midnight px-[11%] pt-[13%] pb-[9%] backface-hidden shadow-[0_28px_48px_-16px_rgb(0_0_0/0.85),0_0_0_1px_rgb(0_0_0/0.4)]"
       >
-        <div aria-hidden="true" className="nk-jali-texture absolute inset-0 opacity-[0.05]" />
+        <CardBackArt />
         <div className="relative flex min-h-0 flex-1 flex-col">
           <h3 className="font-display text-lg leading-tight font-semibold text-balance text-ink sm:text-2xl">{title.title}</h3>
           <p className="mt-1.5 text-xs text-ink-muted">
@@ -84,13 +88,14 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
             {title.year !== null && `, ${title.year}`}
             {title.genres.length > 0 && `, ${title.genres.join(" and ")}`}
           </p>
-          <p className="mt-2 inline-flex items-center gap-1 text-sm text-gold-soft">
-            <StarIcon className="size-3.5 fill-current" aria-hidden="true" />
+          <p className="mt-2 inline-flex items-center gap-1 text-sm text-ink">
+            <StarIcon className="size-3.5 fill-current text-ink-muted" aria-hidden="true" />
             <span className="tabular-nums">{title.voteAverage.toFixed(1)}</span>
             <span className="sr-only">out of 10</span>
           </p>
-          {/* A fine gold rule separates the facts from the story. */}
-          <span aria-hidden="true" className="mt-4 block h-px w-10 bg-gold/60" />
+          {/* A fine rule separates the facts from the story (rose, not gold:
+              gold is kept for the frame and the main button). */}
+          <span aria-hidden="true" className="mt-4 block h-px w-10 bg-dusk-rose/80" />
           <p className="mt-4 line-clamp-3 text-[0.9375rem] leading-relaxed text-pretty text-ink/90 sm:line-clamp-6 sm:text-base">{title.overview}</p>
           {/* One row: the main action fills it, Flip back is a square icon
               button (named for screen readers), so the story gets the room. */}
@@ -114,6 +119,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
             </button>
           </div>
         </div>
+        <FlipLight flipped={flipped} duration={flipDuration} />
         <OrnateFrame />
       </div>
     </motion.div>

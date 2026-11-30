@@ -53,7 +53,7 @@ export function PickArt({ variant }: { variant: number }) {
       />
       <path
         d="M38 262 V138 Q38 92 72 80 Q86 58 100 50 Q114 58 128 80 Q162 92 162 138 V262"
-        fill="none" stroke="#e6b450" strokeOpacity="0.45" strokeWidth="1.2"
+        fill="none" stroke="#f2a08a" strokeOpacity="0.5" strokeWidth="1.2"
       />
     </svg>
   );
