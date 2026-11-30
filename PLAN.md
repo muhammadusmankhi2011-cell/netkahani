@@ -26,7 +26,7 @@ Lane: Claude builds, Codex reviews.
 - [x] Hero banner: static illustrated dusk scene based on `design/hero-dusk-concept.svg` (artwork as SVG, headline and buttons as real HTML; no parallax yet), with Play trailer and More info buttons
 - [x] `Row` component: horizontal scroll with arrows, snap scrolling, keyboard support
 - [x] `TitleCard` with hover scale, gold focus ring, placeholder poster
-- [ ] Footer with TMDB attribution
+- [x] Footer with TMDB attribution
 - [ ] Mobile layout (360px), tablet, desktop
 Exit check: looks polished with fake data; no layout shift; keyboard navigable.
 
@@ -113,3 +113,5 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30 [Claude]: Hero art lives in `src/components/browse/hero/` as layer components grouped by id (`sky-layer`, `sun-layer`, `mountains-far`, `skyline`, `trees`, `wall`, `pool`, `pillars`, `lanterns`, `petals`), ready for the M1b parallax. SVG ids are prefixed `nk-` because inline SVG ids are page-global.
 - 2026-11-30 [Claude]: `design-taste-frontend` is a static-marketing-site kit (its own deal scripts, finish gate, "never violet", "one section per screen"). Those rules clash with the decided dusk theme and Netflix rows, so per CLAUDE.md section 3 the tokens win: only its motion and edge rules are used (buttons step and press, cards lift, one hero entrance, no scroll fade-ins, equal edges). Its gate was not armed.
 - 2026-11-30 [Claude]: Gotcha: Tailwind 4.3 did not generate `text-[clamp(2.375rem,…)]`. Fluid type sizes are theme tokens instead (`--text-hero`, `--text-row-title` in `globals.css`).
+- 2026-11-30 [Claude]: Gotcha: with `cacheComponents: true`, `new Date()` (also `Math.random()`, `Date.now()`) in a prerendered Server Component fails the build. The footer year uses a `"use cache"` + `cacheLife("days")` helper, so `/` shows Revalidate 1d in the build table; that is expected.
+- 2026-11-30 [Claude]: Footer carries TMDB's required notice word for word. TMDB's terms also ask for their official logo: add it in Milestone 5.
