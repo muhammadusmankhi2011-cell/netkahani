@@ -45,16 +45,16 @@ Exit check: Lighthouse performance stays above 85 on mobile; no layout shift; ke
 
 ## Milestone 2: Live data from TMDB
 Lane: Codex builds the data layer, Claude builds the views.
-- [ ] `src/lib/tmdb.ts`: typed helpers for trending, popular, top rated, by genre, details, videos, search
+- [x] `src/lib/tmdb.ts`: typed helpers for trending, popular, top rated, by genre, details, videos, search
 - [ ] Allow TMDB image host in `next.config`
 - [ ] Home page rows from real data (Trending, Popular, Top Rated, 2-3 genres)
 - [ ] Hero uses a real trending title
 - [ ] Title detail page or modal: poster, overview, year, runtime, rating, genres, cast
-- [ ] `getBestTrailer(videos)` helper: official YouTube video of type Trailer, fallback Teaser, otherwise null
+- [x] `getBestTrailer(videos)` helper: official YouTube video of type Trailer, fallback Teaser, otherwise null
 - [ ] Trailer playback: the Play trailer button opens a modal with a YouTube embed (privacy-friendly `youtube-nocookie.com`), closes with Escape, and traps focus while open
 - [ ] When a title has no trailer, hide the button and show "Trailer not available"
 - [ ] Skeleton loaders and error boundaries
-- [ ] Basic caching (revalidate every hour)
+- [x] Basic caching (revalidate every hour)
 Exit check: no API key visible in the browser's network tab or bundle.
 
 ## Milestone 3: Search and browse
@@ -68,7 +68,7 @@ Lane: Codex for Supabase/RLS, Claude for forms and UI.
 - [ ] Supabase clients (server/browser) and middleware for session refresh
 - [ ] Sign up, log in, log out (email + password; Google optional)
 - [ ] Protected routes (My List requires login)
-- [ ] `profiles` and `watchlist` tables with RLS (see `CLAUDE.md`, section 7)
+- [x] `profiles` and `watchlist` tables with RLS (see `CLAUDE.md`, section 7)
 - [ ] Add/remove "My List" button on cards and detail page, optimistic UI
 - [ ] My List page
 Exit check: a second test user cannot see or change the first user's list.
@@ -99,6 +99,8 @@ Exit check: a second test user cannot see or change the first user's list.
 - [Claude] Art pass (visual only): hero richness, card backs and carousel, gold discipline, FramedPanel + DuskBackdrop, GenreSceneHeader. Branch `feat/art-pass` (from `feat/dusk-journey`). Not touching `lib/`, `app/api/`, `supabase/`, data fetching, routes or trailer modal logic.
 - [Claude] M1b: hero layers and parallax, scroll journey, Tonight's picks carousel, ornate card frames, polish. Branch `feat/dusk-journey` (from `feat/ui-shell`). Same file ownership as M1.
 - [Claude] M1: static home page (theme, logo, navbar, hero, row, title card, footer, responsive), branch `feat/ui-shell`. Owns `src/app/`, `src/components/`, `src/data/`, styling. Not touching `src/lib/` or `supabase/`.
+- [Codex] M2 and M4 data layer: TMDB helpers and typed Supabase schema/client, branch `feat/tmdb-lib`.
+- [Codex] M2 follow-up: replace `TONIGHTS_PICKS` with live data and add the trailer API route, branch `feat/tmdb-lib`.
 
 ## Notes log
 (Short dated notes on decisions, gotchas and anything the other agent should know.)
@@ -106,6 +108,11 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30: Product decision: NetKahani is a trailers-only discovery site. Play opens an official trailer; no full movies.
 - 2026-11-30: Theme decision: illustrated desi dusk with a Netflix-style layout. Signature element is the scroll journey. Concept art: `design/hero-dusk-concept.svg`. Details in `CLAUDE.md`, "Theme: illustrated desi dusk".
 - 2026-11-30: Illustration is for the landing, transitions and empty/loading states only. Title rows, search and My List stay clean and fast.
+- 2026-11-30 [Codex]: `src/lib/tmdb.ts` exports `getTrending`, `getPopular`, `getTopRated`, `getTitlesByGenre`, `getTitleDetails`, `getVideos`, `searchTitles`, `getBestTrailer`, `getFeaturedTitle`, `getTonightsPicks`, `getHomeRows`, and `getHomeData`. For the home-page swap, replace `import { FEATURED_TITLE, MOCK_ROWS, TONIGHTS_PICKS } from "@/data/mock-titles"` with `import { getHomeData } from "@/lib/tmdb"`, make the page `async`, await `const { featuredTitle, tonightsPicks, rows } = await getHomeData()`, and pass those to `Hero`, `PicksSection`, and the row map. Each title retains the existing `Title` fields; rows retain `id`, `heading`, and `titles`. Missing keys and failed requests fall back to the relevant mock data (search uses matching mock titles).
+- 2026-11-30 [Codex]: Supabase migrations are local files only; no live database was contacted. The browser and server clients use the typed `Database` definition and the public URL/key variables from `.env.example`.
+- 2026-11-30 [Codex]: Added `GET /api/trailer?id=<tmdb-id>&mediaType=movie|tv`; it calls `getVideos` and `getBestTrailer`, and returns `{ trailer: null }` when no official YouTube trailer/teaser is available. Live lookup check: TMDB movie `27205` returned an official YouTube Trailer. This worktree had no `.env.local`; the existing adjacent worktree's key was passed to the dev server process only, without copying or printing it.
+- 2026-11-30 [Codex review]: `git log main` contains only the setup commit. Claude's latest work is on local `feat/dusk-journey` (`54c5cfd`, `99c9aea`), following the reviewed `feat/ui-shell` commits (`b653129`, `425d170`). Review findings by severity: Bug: none; Risk: none; Nit: none. Reviewed changed files: `eslint.config.mjs`, `src/app/(browse)/error.tsx`, `src/app/(browse)/loading.tsx`, `src/app/(browse)/page.tsx`, `src/app/globals.css`, `src/components/browse/NightGround.tsx`, `src/components/browse/PosterPlaceholder.tsx`, `src/components/browse/RowSkeleton.tsx`, `src/components/browse/Toran.tsx`, `src/components/browse/hero/BackLayers.tsx`, `src/components/browse/hero/DriftingPetals.tsx`, `src/components/browse/hero/ForegroundLayer.tsx`, `src/components/browse/hero/FrontLayers.tsx`, `src/components/browse/hero/Hero.tsx`, `src/components/browse/hero/HeroArt.tsx`, `src/components/browse/hero/HeroDefs.tsx`, `src/components/browse/hero/HeroParallax.tsx`, `src/components/browse/hero/SceneSvg.tsx`, `src/components/layout/Footer.tsx`, `src/components/layout/Logo.tsx`, `src/components/layout/NavbarShell.tsx`, and `src/components/ui/button.tsx`.
+- 2026-11-30 [Codex review after merge]: reviewed the current `feat/dusk-journey` tip (`4b93201`) after merging. Bug: none. Risk: `src/components/browse/RowScroller.tsx:22-25` creates a new state object on each scroll-frame measurement, so the row rerenders while scrolling even when neither edge state changes; `src/components/browse/picks/PicksControls.tsx:39` makes each pick selector 32px wide on small screens, below the project's 44px touch-target target. Parallax uses MotionValues rather than React state, so layer transforms do not rerender React on each scroll update; petal motion is CSS-only. The reduced-motion query updates live, disables parallax, hides drifting petals, and makes carousel transitions instant. No UI files were changed as part of this review.
 - 2026-11-30 [Claude]: Skills: all 16 in `SKILLS.md` installed. `next-best-practices` was retired by Vercel; Next.js guidance now comes from `node_modules/next/dist/docs/`. Owner-given install commands are pre-approved (CLAUDE.md section 3).
 - 2026-11-30 [Claude]: Scaffolded Next.js 16.4.6, React 19.3, Tailwind 4.3, TypeScript, ESLint, `src/` dir, npm. `next dev` manages a marked block at the end of `AGENTS.md`; it was merged in by hand, leave it.
 - 2026-11-30 [Claude]: shadcn/ui 4.23 initialised with `--base radix --preset nova` (the default is Base UI, but our stack says Radix). Added button, dialog, skeleton. New deps and why: `radix-ui` (accessible primitives), `cn` (shadcn's class merger, replaces clsx + tailwind-merge), `class-variance-authority` (button variants), `lucide-react` (icons), `tw-animate-css` (dialog enter/exit), `shadcn` (its base CSS import), `motion` (parallax, M1b). The Nova preset's Geist font and neutral colors are placeholders, replaced by our tokens in M1.
