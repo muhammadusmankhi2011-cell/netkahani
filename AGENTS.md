@@ -32,3 +32,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+
+## Browser rule (from the owner)
+Never open a browser window or tab on the owner's screen, and never tell the owner to open the site as part of a task. Do all checks headless (Playwright without a visible window). Start the dev server only if you need it for checks, and stop it when you're done unless asked. The owner opens the site themselves when they want to look. This replaces any earlier instruction to open the site in a browser.

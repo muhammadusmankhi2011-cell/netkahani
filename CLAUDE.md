@@ -153,3 +153,7 @@ Store TMDB ids, not copies of movie data.
 
 ## 10. When unsure
 Ask the owner a short question instead of guessing, especially for: new dependencies, schema changes, deleting files, anything touching auth or secrets.
+
+
+## Browser rule (from the owner)
+Never open a browser window or tab on the owner's screen, and never tell the owner to open the site as part of a task. Do all checks headless (Playwright without a visible window). Start the dev server only if you need it for checks, and stop it when you're done unless asked. The owner opens the site themselves when they want to look. This replaces any earlier instruction to open the site in a browser.

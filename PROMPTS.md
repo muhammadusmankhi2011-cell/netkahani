@@ -29,7 +29,7 @@ STEP 2. MILESTONE 1 (UI shell), only after I confirm.
  a. Create branch feat/ui-shell. Claim the tasks in PLAN.md with [Claude].
  b. The signature element is already decided: the illustrated desi dusk hero and scroll journey described in CLAUDE.md (Theme section). Do not propose alternatives. Use the frontend-design skill and design/hero-dusk-concept.svg as the starting point. Build the static hero first (no parallax yet; that is Milestone 1b). NetKahani is a trailer-discovery site: the Play button always means "Play trailer".
  c. Build in this order, committing after each: theme tokens and fonts (next/font), logo wordmark SVG, Navbar, Hero, Row with CSS scroll-snap, TitleCard, Footer. Use fake placeholder data for now.
- d. After each component, run the web-design-guidelines and userinterface-wiki reviews on it and fix what they flag. Then use webapp-testing to open it in a real browser and check it at 360px and at desktop width.
+ d. After each component, run the web-design-guidelines and userinterface-wiki reviews on it and fix what they flag. Then use webapp-testing in headless mode (no visible browser window) to check it at 360px and at desktop width.
  e. Finish by running lint and build, updating PLAN.md and its Notes log, and giving me a handoff note for the Codex reviewer: what changed, how to run it, and what you're unsure about.
 
 RULES: follow CLAUDE.md exactly. Ask before adding any dependency not listed there. Don't edit CLAUDE.md or AGENTS.md without asking. Small commits with clear messages. Never run destructive commands (rm -rf, git reset --hard, force push) without asking.
