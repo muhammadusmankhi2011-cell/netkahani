@@ -1,6 +1,6 @@
 # NetKahani: build plan
 
-How to use this file: agents claim a task by adding their name in brackets, e.g. `[Claude]` or `[Codex]`, before editing. Tick `[x]` when the Definition of Done in `CLAUDE.md` is met. Put decisions in the Notes log at the bottom.
+How to use this file: claim a task by adding the agent name in brackets, e.g. `[Claude]`, before editing. Claude is the only active agent from 2026-11-30 (Codex is out of usage for good); `[Codex]` lines below are history. Tick `[x]` when the Definition of Done in `CLAUDE.md` is met. Put decisions in the Notes log at the bottom.
 
 Status key: `[ ]` todo, `[~]` in progress, `[x]` done.
 
@@ -10,7 +10,7 @@ Status key: `[ ]` todo, `[~]` in progress, `[x]` done.
 Goal: a clean repo with the AI skills installed and both agents reading the same rules.
 - [ ] Create GitHub repo `netkahani` (private first; make public when ready)
 - [x] Install the skills (all 16 in `SKILLS.md`)
-- [ ] Verify both Claude and Codex can see the skills and read `CLAUDE.md` / `AGENTS.md`
+- [x] Verify the agents can see the skills and read `CLAUDE.md` / `AGENTS.md` (only Claude remains)
 - [x] Scaffold Next.js app (README, "Step 3")
 - [x] Install UI foundations: shadcn/ui and `motion` (README, "Step 3b")
 - [ ] Get TMDB API key; create Supabase project (keys into `.env.local` only)
@@ -19,7 +19,7 @@ Goal: a clean repo with the AI skills installed and both agents reading the same
 Exit check: `npm run dev` opens the default page; `npm run lint` and `npm run build` pass.
 
 ## Milestone 1: Static home page (UI shell)
-Lane: Claude builds, Codex reviews.
+Lane: Claude built it; Codex reviewed.
 - [x] Tailwind theme with the design tokens from `CLAUDE.md` (colors, fonts, radius)
 - [x] Logo wordmark "NetKahani" with کہانی accent (SVG)
 - [x] Navbar: logo, nav links, search icon, profile icon; becomes solid on scroll
@@ -31,7 +31,7 @@ Lane: Claude builds, Codex reviews.
 Exit check: looks polished with fake data; no layout shift; keyboard navigable.
 
 ## Milestone 1b: Illustrated scroll journey
-Lane: Claude builds, Codex reviews. Do this after Milestone 1 looks good and before or alongside Milestone 2.
+Lane: Claude built it; Codex reviewed. Do this after Milestone 1 looks good and before or alongside Milestone 2.
 - [x] Split the hero SVG into separate layer files or components (sky, sun and rays, mountains, skyline, trees, pillars, lanterns, petals)
 - [x] Parallax on scroll with the `motion` package (layers at different speeds), smooth and 60fps
 - [x] Soft transition from the hero into the midnight browse area
@@ -45,28 +45,28 @@ Lane: Claude builds, Codex reviews. Do this after Milestone 1 looks good and bef
 Exit check: Lighthouse performance stays above 85 on mobile; no layout shift; keyboard users can skip past all decoration.
 
 ## Milestone 2: Live data from TMDB
-Lane: Codex builds the data layer, Claude builds the views.
+Lane: Codex built the data layer, routes and trailer modal; Claude reviewed, fixed and committed them (2026-11-30). Claude owns it from here.
 - [x] `src/lib/tmdb.ts`: typed helpers for trending, popular, top rated, by genre, details, videos, search
-- [ ] Allow TMDB image host in `next.config`
-- [ ] Home page rows from real data (Trending, Popular, Top Rated, 2-3 genres)
-- [ ] Hero uses a real trending title
-- [ ] Title detail page or modal: poster, overview, year, runtime, rating, genres, cast
+- [x] Allow TMDB image host in `next.config`
+- [x] Home page rows from real data (Trending, Popular, Top Rated, six genre shelves)
+- [x] Hero uses a real trending title
+- [x] Title detail page or modal: poster, overview, year, runtime, rating, genres, cast
 - [x] `getBestTrailer(videos)` helper: official YouTube video of type Trailer, fallback Teaser, otherwise null
-- [ ] Trailer playback: the Play trailer button opens a modal with a YouTube embed (privacy-friendly `youtube-nocookie.com`), closes with Escape, and traps focus while open
-- [ ] When a title has no trailer, hide the button and show "Trailer not available"
-- [ ] Skeleton loaders and error boundaries
+- [x] Trailer playback: the Play trailer button opens a modal with a YouTube embed (privacy-friendly `youtube-nocookie.com`), closes with Escape, and traps focus while open
+- [x] When a title has no trailer, hide the button and show "Trailer not available"
+- [x] Skeleton loaders and error boundaries
 - [x] Basic caching (revalidate every hour)
 Exit check: no API key visible in the browser's network tab or bundle.
 
 ## Milestone 3: Search and browse
-- [ ] Search page with debounced input and results grid
-- [ ] Genre browse page with filter by genre and sort
-- [ ] Empty state ("no results") and error state
-- [ ] URL reflects search/filter (shareable links)
+- [~] Search page with debounced input and results grid (done as a submit form with a results grid; no search-as-you-type yet)
+- [~] Genre browse page with filter by genre and sort (six genre pages at `/genres/[slug]`; no sort control yet)
+- [x] Empty state ("no results") and error state
+- [x] URL reflects search/filter (shareable links: `/search?q=…`, `/genres/action`)
 
 ## Milestone 4: Accounts and My List
-Lane: Codex for Supabase/RLS, Claude for forms and UI.
-- [ ] Supabase clients (server/browser) and middleware for session refresh
+Lane: Claude (Codex wrote the schema, RLS migrations and clients before leaving; no live database has been contacted yet).
+- [~] Supabase clients (server/browser) and middleware for session refresh (clients exist in `src/lib/supabase/`; no session middleware yet)
 - [ ] Sign up, log in, log out (email + password; Google optional)
 - [ ] Protected routes (My List requires login)
 - [x] `profiles` and `watchlist` tables with RLS (see `CLAUDE.md`, section 7)
@@ -78,7 +78,7 @@ Exit check: a second test user cannot see or change the first user's list.
 - [ ] Accessibility pass against the "Quality floor" in `CLAUDE.md` (contrast, landmarks, skip link, focus order, alt text, reduced motion, 44px touch targets)
 - [ ] Performance pass (image sizes, lazy loading, Lighthouse 90+ on mobile)
 - [ ] SEO: titles, descriptions, Open Graph image
-- [ ] Custom 404 and error pages in brand style
+- [x] Custom 404 and error pages in brand style
 - [ ] README with screenshots, tech stack, architecture notes and live link
 - [ ] Deploy to Vercel with environment variables set
 - [ ] 60-second screen recording for the portfolio
@@ -96,12 +96,14 @@ Exit check: a second test user cannot see or change the first user's list.
 ---
 
 ## Task claims
-(Add lines like `- [Codex] M2: tmdb.ts helpers, branch feat/tmdb-lib`.)
+(Add lines like `- [Claude] M3: genre sort control, branch feat/genre-sort`.)
 - [Claude] Art pass (visual only): hero richness, card backs and carousel, gold discipline, FramedPanel + DuskBackdrop, GenreSceneHeader. Branch `feat/art-pass` (from `feat/dusk-journey`). Not touching `lib/`, `app/api/`, `supabase/`, data fetching, routes or trailer modal logic.
 - [Claude] M1b: hero layers and parallax, scroll journey, Tonight's picks carousel, ornate card frames, polish. Branch `feat/dusk-journey` (from `feat/ui-shell`). Same file ownership as M1.
 - [Claude] M1: static home page (theme, logo, navbar, hero, row, title card, footer, responsive), branch `feat/ui-shell`. Owns `src/app/`, `src/components/`, `src/data/`, styling. Not touching `src/lib/` or `supabase/`.
 - [Codex] M2 and M4 data layer: TMDB helpers and typed Supabase schema/client, branch `feat/tmdb-lib`.
 - [Codex] M2 follow-up: replace `TONIGHTS_PICKS` with live data and add the trailer API route, branch `feat/tmdb-lib`.
+- [Codex, uncommitted at handover] M2/M3: live home, title, genre and search routes, trailer modal, coming-soon pages. Committed by Claude on `feat/cinema-hall` (`dbe4026`).
+- [Claude] Take-over: review, fix, test and commit Codex's last session; update docs for a single agent. Branch `feat/cinema-hall`.
 
 ## Notes log
 (Short dated notes on decisions, gotchas and anything the other agent should know.)
@@ -160,3 +162,8 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30 [Claude] Cinema-hall checks: lint and build pass on the committed branch (built in a clean temporary worktree, because Codex had uncommitted work in the shared folder). No console errors, no sideways scroll at 360 and 1440; reduced motion: no plane moves, veil and night glow stay at 0. Screenshots: `design/progress/cinema-before-*` and `cinema-after-*` (1440 at y 0/450/1100, 360 at y 0/500/1400, 404 page, plus one reduced-motion shot). impeccable critique (single context, owner asked for no sub-agents): 24/32 (75%, Good; was 21/32). Detector: overused font (kept), shape-assembled illustration (59 SVG scenes, expected for hand-made art), radial spotlight (picks stage, pre-existing).
 - 2026-11-30 [Claude] Gotcha for both agents: Codex and Claude both worked in `~/Desktop/netkahani` at the same time on the same checked-out branch. Codex's merge of `feat/tmdb-lib` landed on `feat/cinema-hall`, and `git add <folder>` briefly swept Codex's uncommitted `Hero.tsx` edits into a Claude commit (fixed before anything was pushed). Rule: one agent per working folder (use `git worktree add`), and always stage files by name.
 - 2026-11-30 [Claude] Still open after the cinema pass: the hero is busy (2 lanterns, 4 kites, 2 light strings, rays, mist, static and drifting petals); the parked truck is muddy under the desktop headline shade; night windows are flat rectangles; the billboard's painted "title" reads as two UI pills. Borderline items outside this job's files, for the owner to judge: the eight-point star lattice on pick card backs (truck art, but also a common Islamic geometric motif) and the mock title "Silent Minaret" (blurb mentions the call to prayer) in `src/data/mock-titles.ts`, which is Codex's data. `DuskBackdrop` change not seen in the browser: `/title/[id]` returned 404 locally during this session.
+- 2026-11-30 [Claude] Handover: Codex is out of usage for good; Claude is the only agent from now on and owns everything (CLAUDE.md, AGENTS.md updated). Codex's last session was uncommitted in the shared folder; it is committed as Codex left it (`dbe4026`), followed by Claude's review fixes (`bd4e047`, `2a57dd6`), so history shows who did what.
+- 2026-11-30 [Claude] Who did what in M2/M3. Codex: TMDB helpers and fallbacks, live home data, poster images, `/title/[id]`, `/genres`, `/genres/[slug]`, `/search`, the trailer modal, the trailer API route, coming-soon `/signin` and `/my-list`, Supabase schema/clients (no live database yet), tests. Claude: review and fixes. Bugs fixed: genre rows and genre pages called `/movie/discover` (TMDB 404), so they always showed mock titles, now `/discover/movie`; the trailer modal was 340x190 on desktop because the dialog's `sm:max-w-sm` beat `max-w-4xl`. Also: real page titles and descriptions on every new route, "Not yet rated" instead of "0.0 / 10", gold back to rare doses, no Urdu word on coming-soon pages (logo and hero only), hero line handles a missing year, the TMDB warning names the endpoint and status (never the URL, which holds the key).
+- 2026-11-30 [Claude] Handover checks, all passed: lint, typecheck, tests (5/5), the normal Turbopack `npm run build` (Codex could only run webpack). Key safety: `TMDB_API_KEY` is read only in `src/lib/tmdb.ts` (`server-only`); not in git history, not in `.next/static` or prerendered pages, not in dev logs. Browser at 360 and 1440 with the real key: home shows live TMDB titles and posters; title page opens; Play trailer opens an official YouTube trailer in a youtube-nocookie embed, Escape closes it and focus returns to the button; Iron Man (`/title/1726?type=movie`) has no official trailer on TMDB and shows "Trailer not available"; genres, genre pages, search, empty search and unknown title ids work; 138 internal links checked, none broken; no console errors from our code (YouTube's embed logs a permissions-policy notice); no sideways scroll.
+- 2026-11-30 [Claude] Gotcha: after new route folders appear, the Turbopack dev server can keep a stale route table and return 404 for them (here `/title/[id]` and `/signin`) while `npm run build` and `next start` serve them fine. Fix: stop `next dev`, delete `.next/dev/cache`, start again.
+- 2026-11-30 [Claude] Left to do. Placeholders: `/signin` and `/my-list` (coming-soon pages; M4 accounts not built, no live Supabase project). Not built: genre sort, search-as-you-type, session middleware, Lighthouse and deploy (M5). Known limits: a made-up title id shows the not-found page but with HTTP 200 (notFound() inside a streamed Suspense boundary, a Next.js limit; it is not indexed); titles without an *official* YouTube trailer show "Trailer not available" even if TMDB lists unofficial ones (product rule); actual video playback inside the YouTube player could not be verified headless (the player loads and shows the official trailer).

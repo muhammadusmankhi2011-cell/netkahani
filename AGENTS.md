@@ -1,10 +1,10 @@
-# NetKahani: instructions for Codex and other agents
+# NetKahani: instructions for coding agents
 
 Single source of truth: **`CLAUDE.md`**. It applies to every agent, not only Claude. Read these in order before changing anything:
 1. `CLAUDE.md` (rules, stack, design tokens, definition of done)
-2. `PLAN.md` (current milestone, who owns which task, notes log)
+2. `PLAN.md` (current milestone, task claims, notes log)
 
-## Codex quick rules
+## Quick rules (any agent)
 - Stack: Next.js App Router + TypeScript (strict) + Tailwind + Supabase + TMDB.
 - Use the project's installed skills (`frontend-design`, `vercel-react-best-practices`, `supabase-postgres-best-practices`) before writing code in those areas. For Next.js, read the bundled docs in `node_modules/next/dist/docs/`. Don't write framework code from memory.
 - Server Components by default. TMDB calls only in `src/lib/tmdb.ts`, server-side.
@@ -14,14 +14,14 @@ Single source of truth: **`CLAUDE.md`**. It applies to every agent, not only Cla
 - Claim a task in `PLAN.md` before editing, work on a `feat/*` branch, never on `main`.
 - Explain non-obvious changes in plain language; the owner is learning.
 
-## Suggested lanes (adjust in PLAN.md)
-- Claude: UI, components, design polish, accessibility, explanations.
-- Codex: data layer (TMDB, Supabase), types, utilities, tests, refactors.
-- Each reviews the other's diff before merge.
+## Who works on this project
+- Claude is the only active agent and owns everything: UI, data layer (TMDB, Supabase), routes, tests and docs.
+- Codex built the TMDB data layer, the Supabase schema and the first title, genre, search and trailer work, then ran out of usage for good (2026-11-30). It owns nothing now.
+- If another agent is ever added: one agent per working folder (`git worktree add`), stage files by name, and review each other's diff before merge.
 
 If this file and `CLAUDE.md` ever disagree, `CLAUDE.md` wins. Tell the owner so it can be fixed.
 
-Product note: NetKahani is trailers only. Play opens an official trailer (YouTube embed via TMDB videos). Never add full-length movie sources. Codex lane includes a `getBestTrailer(videos)` helper (official YouTube Trailer, else Teaser, else null). Theme and signature element: see CLAUDE.md.
+Product note: NetKahani is trailers only. Play opens an official trailer (YouTube embed via TMDB videos). Never add full-length movie sources. `getBestTrailer(videos)` in `src/lib/trailer.ts` picks the official YouTube Trailer, else Teaser, else null. Theme and signature element: see CLAUDE.md.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

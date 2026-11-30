@@ -2,7 +2,7 @@
 
 NetKahani is a desi-themed video streaming web app. It is a portfolio and learning project by a developer who is comfortable with HTML/CSS and works mostly through AI agents. Explain what you do in plain language, and keep code readable.
 
-This file is shared by every agent (Claude, Codex, others). `AGENTS.md` points here. Do not let the two drift apart: change rules here only.
+This file is shared by every agent. Claude is currently the only active agent and owns all work (Codex built the data layer, then ran out of usage for good on 2026-11-30). `AGENTS.md` points here. Do not let the two drift apart: change rules here only.
 
 ## 1. Product in one paragraph
 NetKahani is a **trailer-discovery website with a Netflix-style interface** and an illustrated desi theme. Users browse trending and genre rows, open a title to see details, **watch its official trailer**, search, create an account, and keep a personal "My List". Content comes from TMDB (metadata, posters, trailers). The brand is original: **NetKahani**, with the Urdu word کہانی (kahani, "story") as an accent.
@@ -149,6 +149,7 @@ Store TMDB ids, not copies of movie data.
 - Branch per task: `feat/<short-name>`. Never commit directly to `main`.
 - Reviewer agent: read the diff, run lint and build, and list problems as: bug / risk / nit. Don't rewrite the author's work unless asked.
 - Don't reformat or rename files you weren't asked to change.
+- One agent per working folder: two agents sharing one folder share one checked-out branch and one set of uncommitted changes, which mixes their work (it happened on 2026-11-30). Give a second agent its own `git worktree`, and always stage files by name.
 
 ## 10. When unsure
 Ask the owner a short question instead of guessing, especially for: new dependencies, schema changes, deleting files, anything touching auth or secrets.
