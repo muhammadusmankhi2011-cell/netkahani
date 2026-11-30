@@ -34,7 +34,7 @@ Exit check: looks polished with fake data; no layout shift; keyboard navigable.
 Lane: Claude builds, Codex reviews. Do this after Milestone 1 looks good and before or alongside Milestone 2.
 - [x] Split the hero SVG into separate layer files or components (sky, sun and rays, mountains, skyline, trees, pillars, lanterns, petals)
 - [x] Parallax on scroll with the `motion` package (layers at different speeds), smooth and 60fps
-- [ ] Soft transition from the hero into the midnight browse area
+- [x] Soft transition from the hero into the midnight browse area
 - [x] Drifting marigold petals (few, slow, paused when off screen)
 - [ ] Still hero for phones and `prefers-reduced-motion`; the page works fully with no animation
 - [ ] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
@@ -124,3 +124,4 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30 [Claude] New art (original, our setting): cloud bands, coral haze between mountains and hall, a dark foreground (cusped-arch balustrade with chhatri post, marigold bushes, banana leaves). Drifting petals are HTML spans animated by CSS transforms with `cqh` units, paused off screen via `data-paused`. Lantern glow flickers and the lantern sways; the user asked for both, so the hero has two living elements (an exception to the "one per section" rule).
 - 2026-11-30 [Claude] Gotchas: (1) shared `<pattern>`/`<clipPath>` in a zero-size defs SVG did not resolve, gradients did; patterns and clips now live in the plane that uses them. (2) At full-height heroes the cover-crop trims the sides, so the jali pillars are now separate SVGs pinned to the screen edges. (3) Turbopack served a stale `globals.css` after an edit (same chunk hash, old content); restarting `npm run dev` fixed it. If a CSS change does not show, restart before debugging.
 - 2026-11-30 [Claude] Perf check, 1440px headless Chrome, dev build: scrolling through the hero, median frame 16.8ms, p95 17.7ms, no frames over 20ms (same as with parallax off).
+- 2026-11-30 [Claude] M1b step 2 (scroll journey): below the hero, `NightGround` gives a midnight ground with a maroon afterglow and a whisper of jali lattice (fades out before the rows). A marigold toran (`Toran.tsx`, a repeating SVG pattern so beads stay round) hangs across the seam: scrolling down reads as stepping through a doorway from dusk into night. Navbar's solid state gets a gold hairline fading at both ends.

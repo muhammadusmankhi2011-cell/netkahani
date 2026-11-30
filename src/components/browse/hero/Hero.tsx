@@ -52,7 +52,7 @@ export function Hero({ featured }: { featured: Title }) {
         className="absolute inset-x-0 bottom-0 -z-10 hidden h-64 bg-linear-to-b from-transparent via-midnight/70 via-60% to-midnight lg:block"
       />
 
-      <ScrollFade className="gutter relative -mt-16 w-full pb-12 sm:-mt-20 lg:mt-0 lg:pb-16">
+      <ScrollFade className="gutter relative -mt-16 w-full pb-20 sm:-mt-20 lg:mt-0 lg:pb-16">
         <div className="max-w-xl">
           <div className={rise} style={delay(0)}>
             {/* Decorative: the Urdu for "story", the brand's accent word. */}
