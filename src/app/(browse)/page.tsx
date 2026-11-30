@@ -1,6 +1,9 @@
+import { Logo } from "@/components/layout/Logo";
+
 export default function HomePage() {
   return (
     <section className="mx-auto max-w-5xl px-4 py-24 sm:px-8">
+      <Logo />
       <p lang="ur" className="font-urdu text-4xl leading-[2] text-gold-soft">
         کہانی
       </p>
