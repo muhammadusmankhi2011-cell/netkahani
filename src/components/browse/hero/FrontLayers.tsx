@@ -14,7 +14,6 @@ export function TreesLayer() {
         {CROWNS.map(([cx, cy, r]) => (
           <path key={cx} d={`M${cx + r * 0.2} ${cy - r * 0.98} A${r} ${r} 0 0 1 ${cx + r * 0.9} ${cy - r * 0.42}`} />
         ))}
-        <path d="M1199 738 Q1207 650 1194 584" strokeWidth="1.5" />
       </g>
     </g>
   );
@@ -29,60 +28,6 @@ function TreeShapes() {
       <circle cx="1250" cy="700" r="40" /><circle cx="1320" cy="684" r="54" />
       <circle cx="1400" cy="696" r="46" /><circle cx="1480" cy="690" r="52" />
       <rect x="1180" y="700" width="420" height="40" />
-      <path d="M1195 740 Q1203 650 1190 580" stroke="#2b1340" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <ellipse cx="1170" cy="572" rx="42" ry="9" transform="rotate(-24 1170 572)" />
-      <ellipse cx="1218" cy="572" rx="42" ry="9" transform="rotate(24 1218 572)" />
-      <ellipse cx="1184" cy="556" rx="38" ry="8" transform="rotate(-62 1184 556)" />
-      <ellipse cx="1204" cy="556" rx="38" ry="8" transform="rotate(62 1204 556)" />
-    </g>
-  );
-}
-
-export function WallLayer() {
-  return (
-    <g id="wall">
-      <rect x="0" y="722" width="1600" height="24" fill="#20102e" />
-      <rect x="0" y="722" width="1600" height="3" fill="#ffcf84" opacity="0.35" />
-    </g>
-  );
-}
-
-/** Reflecting pool: the hall mirrored, blurred and faded, with light ripples. */
-export function PoolLayer() {
-  const ripples: Array<[number, number, number]> = [
-    [700, 900, 770], [660, 940, 796], [720, 880, 826], [610, 990, 858], [1060, 1220, 780], [1020, 1260, 812],
-  ];
-  return (
-    <g id="pool">
-      {/* Local clip: kept in this plane's own SVG so it always resolves. */}
-      <defs>
-        <clipPath id="nk-below-horizon">
-          <rect x="0" y="742" width="1600" height="400" />
-        </clipPath>
-      </defs>
-      <rect x="0" y="742" width="1600" height="158" fill="url(#nk-water)" />
-      <g clipPath="url(#nk-below-horizon)">
-        <g transform="translate(0 1484) scale(1 -1)" opacity="0.28" filter="url(#nk-soft)">
-          <use href="#nk-skyline-shape" />
-        </g>
-      </g>
-      {/* The lit doorway, reflected as a broken column of light. */}
-      <g fill="#ffd28a" opacity="0.32">
-        <rect x="782" y="750" width="36" height="5" rx="2.5" />
-        <rect x="786" y="762" width="28" height="4" rx="2" />
-        <rect x="780" y="774" width="40" height="4" rx="2" opacity="0.8" />
-        <rect x="789" y="788" width="22" height="3" rx="1.5" opacity="0.7" />
-        <rect x="784" y="804" width="32" height="3" rx="1.5" opacity="0.5" />
-      </g>
-      <g stroke="#ffcf84" strokeOpacity="0.22" strokeWidth="2" strokeLinecap="round">
-        {ripples.map(([x1, x2, y]) => (
-          <line key={`${x1}-${y}`} x1={x1} y1={y} x2={x2} y2={y} />
-        ))}
-      </g>
-      <rect x="0" y="742" width="1600" height="158" fill="url(#nk-fade-bottom)" opacity="0.7" />
-      {/* Midnight below the frame: this plane sinks on scroll, so it must
-          never reveal an edge under the pool. */}
-      <rect x="0" y="899" width="1600" height="250" fill="#0b1020" />
     </g>
   );
 }
@@ -91,7 +36,7 @@ export function PoolLayer() {
  * Jali pillars framing the scene. Each is its own slim SVG pinned to a screen
  * edge, because the scene itself is cropped like background-size: cover and
  * would cut the pillars off on wide or short screens. Hidden on phones, where
- * every pixel of width goes to the hall. The pattern lives here (not in
+ * every pixel of width goes to the cinema. The pattern lives here (not in
  * HeroDefs) so each pillar SVG is self-contained.
  */
 function Pillar({ side }: { side: "left" | "right" }) {

@@ -22,10 +22,6 @@ export function HeroDefs() {
         <stop offset="0" stopColor="#ffe0a0" stopOpacity="0.38" />
         <stop offset="1" stopColor="#ffe0a0" stopOpacity="0" />
       </linearGradient>
-      <linearGradient id="nk-water" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#3a1d52" />
-        <stop offset="1" stopColor="#0b1020" />
-      </linearGradient>
       <radialGradient id="nk-lantern-glow" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stopColor="#ffd27a" stopOpacity="0.9" />
         <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
@@ -57,7 +53,7 @@ export function HeroDefs() {
       <filter id="nk-ray-blur" x="-30%" y="-10%" width="160%" height="120%">
         <feGaussianBlur stdDeviation="9" />
       </filter>
-      {/* Low mist between the hall and the foreground. */}
+      {/* Low mist between the street and the foreground. */}
       <linearGradient id="nk-mist" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#d48aa8" stopOpacity="0" />
         <stop offset="0.5" stopColor="#c27ba6" stopOpacity="0.32" />
@@ -89,32 +85,52 @@ export function HeroDefs() {
         <stop offset="0" stopColor="#24123a" />
         <stop offset="1" stopColor="#0e0819" />
       </linearGradient>
-      {/* The hall, drawn once and reused for its reflection in the pool. */}
-      <g id="nk-skyline-shape" fill="#2a1238">
-        <rect x="610" y="610" width="380" height="112" />
-        <path d="M690 610 C690 520 758 478 800 478 C842 478 910 520 910 610 Z" />
-        <line x1="800" y1="478" x2="800" y2="446" stroke="#2a1238" strokeWidth="4" />
-        <circle cx="800" cy="441" r="6" />
-        <path d="M610 610 C610 566 634 546 650 546 C666 546 690 566 690 610 Z" />
-        <line x1="650" y1="546" x2="650" y2="528" stroke="#2a1238" strokeWidth="3" />
-        <path d="M910 610 C910 566 934 546 950 546 C966 546 990 566 990 610 Z" />
-        <line x1="950" y1="546" x2="950" y2="528" stroke="#2a1238" strokeWidth="3" />
-        <rect x="606" y="592" width="12" height="18" />
-        <ellipse cx="612" cy="590" rx="9" ry="8" />
-        <rect x="982" y="592" width="12" height="18" />
-        <ellipse cx="988" cy="590" rx="9" ry="8" />
-        <rect x="534" y="430" width="22" height="292" />
-        <rect x="526" y="520" width="38" height="8" />
-        <rect x="526" y="468" width="38" height="8" />
-        <ellipse cx="545" cy="418" rx="17" ry="15" />
-        <line x1="545" y1="404" x2="545" y2="384" stroke="#2a1238" strokeWidth="3" />
-        <rect x="1044" y="430" width="22" height="292" />
-        <rect x="1036" y="520" width="38" height="8" />
-        <rect x="1036" y="468" width="38" height="8" />
-        <ellipse cx="1055" cy="418" rx="17" ry="15" />
-        <line x1="1055" y1="404" x2="1055" y2="384" stroke="#2a1238" strokeWidth="3" />
-        <rect x="430" y="660" width="104" height="62" />
-        <rect x="1066" y="660" width="104" height="62" />
+      {/* Wet street: violet asphalt catching the last of the sky. */}
+      <linearGradient id="nk-street" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#3a1d52" />
+        <stop offset="1" stopColor="#0b1020" />
+      </linearGradient>
+      {/* A light's reflection on the wet road: bright at the kerb, fading down. */}
+      <linearGradient id="nk-streak" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ffd28a" stopOpacity="0.55" />
+        <stop offset="1" stopColor="#ffd28a" stopOpacity="0" />
+      </linearGradient>
+      {/* The cinema's hand-painted billboard: a sunset painted in poster colours. */}
+      <linearGradient id="nk-billboard" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f0a050" />
+        <stop offset="0.55" stopColor="#c23a4a" />
+        <stop offset="1" stopColor="#4a1a52" />
+      </linearGradient>
+      {/* The town's silhouette (havelis, cinema, rooftop tanks and antennas),
+          drawn once and reused for its reflection in the wet street. Flat
+          roofs only: nothing here may read as a dome or minaret. */}
+      <g id="nk-town-shape" fill="#2a1238">
+        <rect x="372" y="616" width="112" height="106" />
+        <rect x="388" y="610" width="80" height="8" />
+        <rect x="392" y="598" width="26" height="14" />
+        <ellipse cx="405" cy="598" rx="13" ry="4" />
+        <rect x="474" y="566" width="150" height="156" />
+        <rect x="470" y="558" width="158" height="10" />
+        <rect x="500" y="538" width="32" height="20" />
+        <ellipse cx="516" cy="538" rx="16" ry="5" />
+        <rect x="620" y="520" width="360" height="202" />
+        <rect x="610" y="512" width="380" height="10" />
+        <rect x="728" y="462" width="144" height="52" />
+        <rect x="748" y="450" width="104" height="14" />
+        <rect x="976" y="572" width="118" height="150" />
+        <rect x="972" y="564" width="126" height="10" />
+        <rect x="1056" y="544" width="30" height="20" />
+        <ellipse cx="1071" cy="544" rx="15" ry="5" />
+        <rect x="1090" y="640" width="146" height="82" />
+        <rect x="1086" y="634" width="154" height="8" />
+        <rect x="1180" y="618" width="24" height="16" />
+        <ellipse cx="1192" cy="618" rx="12" ry="4" />
+        {/* TV antennas: a mast with crossbars. */}
+        <g fill="none" stroke="#2a1238" strokeWidth="2">
+          <path d="M600 558 V508 M590 516 H610 M586 526 H614 M592 536 H608" />
+          <path d="M1000 564 V514 M990 522 H1010 M986 532 H1014" />
+          <path d="M460 610 V578 M452 586 H468" />
+        </g>
       </g>
     </defs>
   );

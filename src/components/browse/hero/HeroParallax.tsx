@@ -76,6 +76,21 @@ export function ScrollVeil() {
   );
 }
 
+/**
+ * The town's lights switching on as night falls: the opposite of the veil.
+ * Its children sit above the veil, so they brighten while the scene darkens.
+ * Still scenes (phones, reduced motion) keep the dusk lighting only.
+ */
+export function ScrollGlow({ children }: { children: ReactNode }) {
+  const { progress, enabled } = useParallax();
+  const opacity = useTransform(progress, [0.08, 0.5], [0, 1]);
+  return (
+    <motion.div className="absolute inset-0" style={{ opacity: enabled ? opacity : 0 }}>
+      {children}
+    </motion.div>
+  );
+}
+
 /** The headline block fades (opacity only, no text parallax) as you scroll on. */
 export function ScrollFade({ className, children }: { className: string; children: ReactNode }) {
   const { progress, enabled } = useParallax();

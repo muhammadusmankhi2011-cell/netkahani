@@ -1,6 +1,7 @@
 /**
- * The plane nearest the viewer: a sandstone balustrade with a diya on the
- * left, layered marigold bushes and banana leaves on the right.
+ * The plane nearest the viewer: we stand on a neighbouring rooftop. A
+ * parapet with a diya on the left, layered marigold bushes and banana
+ * leaves on the right.
  *
  * Why two corner SVGs instead of one full scene: the scene is cropped like
  * background-size: cover, so on phones the corners were cut off and the
@@ -11,10 +12,11 @@
  * faster than the page on scroll and must never show a gap underneath.
  */
 
-// Cusped arch openings in the balustrade, one every 86 units.
-const ARCHES = [0, 1, 2, 3, 4, 5].map((i) => {
+// Openings in the parapet, one every 86 units: plain slots with softly
+// rounded corners (pointed arches here would echo a mosque's arcade).
+const OPENINGS = [0, 1, 2, 3, 4, 5].map((i) => {
   const x = 22 + i * 86;
-  return `M${x} 1100 V872 Q${x} 846 ${x + 25} 836 Q${x + 50} 846 ${x + 50} 872 V1100 Z`;
+  return `M${x} 1100 V856 Q${x} 846 ${x + 10} 846 H${x + 40} Q${x + 50} 846 ${x + 50} 856 V1100 Z`;
 });
 
 // Shared fill: plum at the top fading to exactly midnight at the hero's
@@ -30,7 +32,7 @@ function FgGradient({ id }: { id: string }) {
 
 // Desktop: sized to the scene's own scale (400 or 500 of its 900 units tall,
 // 200 units hanging below the edge). Phones: smaller, so the two corners
-// frame the hall instead of covering it.
+// frame the cinema instead of covering it.
 const PIECE = "absolute max-w-none";
 
 function LeftPiece() {
@@ -49,7 +51,7 @@ function LeftPiece() {
           <stop offset="1" stopColor="#ff9d3a" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {/* Leaves peeking up behind the balustrade, a step paler (further back). */}
+      {/* Leaves peeking up behind the parapet, a step paler (further back). */}
       <g fill="#3a1b50">
         <ellipse cx="120" cy="770" rx="22" ry="80" transform="rotate(-24 120 770)" />
         <ellipse cx="170" cy="760" rx="20" ry="90" transform="rotate(12 170 760)" />
@@ -59,16 +61,16 @@ function LeftPiece() {
         <path d="M176 672 Q186 720 182 800" />
         <path d="M424 716 Q414 760 404 808" />
       </g>
-      <path fillRule="evenodd" fill="url(#nk-fg-l)" d={`M-40 820 H548 V1100 H-40 Z ${ARCHES.join(" ")}`} />
+      <path fillRule="evenodd" fill="url(#nk-fg-l)" d={`M-40 820 H548 V1100 H-40 Z ${OPENINGS.join(" ")}`} />
       {/* Rail with warm light along its top edge and a darker underside. */}
       <rect x="-40" y="806" width="600" height="18" rx="3" fill="#2b1540" />
       <rect x="-40" y="806" width="600" height="2.5" fill="#ffcf84" opacity="0.6" />
       <rect x="-40" y="822" width="600" height="3" fill="#0b1020" opacity="0.6" />
-      {/* Corner post with a small chhatri dome, lit on the sun side. */}
+      {/* Corner post with a flat, stepped cap, lit on the sun side. */}
       <rect x="532" y="760" width="30" height="340" fill="url(#nk-fg-l)" />
-      <path d="M526 762 Q547 726 568 762 Z" fill="#2b1540" />
-      <line x1="547" y1="734" x2="547" y2="712" stroke="#2b1540" strokeWidth="3" />
-      <path d="M552 734 Q564 744 568 762" fill="none" stroke="#ffb877" strokeWidth="2" opacity="0.6" />
+      <rect x="524" y="752" width="46" height="9" rx="1.5" fill="#2b1540" />
+      <rect x="530" y="744" width="34" height="8" rx="1.5" fill="#2b1540" />
+      <path d="M530 744 H564 M570 752 V761" fill="none" stroke="#ffb877" strokeWidth="2" opacity="0.6" />
       <rect x="560" y="762" width="2" height="80" fill="#ffcf84" opacity="0.45" />
       {/* A clay diya on the rail: the foreground's own small light. */}
       <circle cx="440" cy="792" r="46" fill="url(#nk-diya-glow)" />

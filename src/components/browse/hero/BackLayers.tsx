@@ -33,7 +33,7 @@ export function CloudsLayer() {
   );
 }
 
-/** A coral haze between the mountains and the hall: atmospheric depth. */
+/** A coral haze between the mountains and the town: atmospheric depth. */
 export function HazeLayer() {
   return <rect id="haze" x="0" y="540" width="1600" height="190" fill="url(#nk-haze-band)" />;
 }
@@ -94,71 +94,29 @@ export function MountainsLayer() {
   );
 }
 
-// Warm light from the low sun (right of the hall) catching right-hand edges.
-const RIM = "#ffb877";
+// Kites over the rooftops: [x, y, scale, tilt, left half, right half].
+// Two-tone diamonds like a paper patang, dark against the bright sky.
+const KITES: Array<[number, number, number, number, string, string]> = [
+  [1010, 160, 1, -12, "#7a1630", "#c2456a"],
+  [1250, 96, 0.7, 10, "#2f6f6a", "#e0884a"],
+  [930, 330, 0.55, 14, "#4a2468", "#e0884a"],
+  [1540, 420, 0.8, -6, "#7a1630", "#2a1238"],
+];
 
-/**
- * The Mughal-style hall with its lit doorway (the brand mark's doorway).
- * Detail over the silhouette so it reads as architecture, not a cut-out:
- * a cusped arcade framing the windows, ribs on the dome, a cornice, warm
- * rim light on the sun side, and lamplight spilling from the door.
- */
-export function SkylineLayer() {
-  const windows = [632, 668, 722, 860, 914, 950];
+/** Kites, each on a long string that falls away toward a rooftop. */
+export function KitesLayer() {
   return (
-    <g id="skyline">
-      <use href="#nk-skyline-shape" />
-      {/* Cornice along the roofline and a plinth at the base. */}
-      <rect x="606" y="606" width="388" height="5" fill="#3b1a4d" />
-      <rect x="606" y="714" width="388" height="8" fill="#22102f" />
-      {/* Dome ribs. */}
-      <g fill="none" stroke="#3b1a4d" strokeWidth="2" opacity="0.8">
-        <path d="M800 480 Q752 520 738 608" />
-        <path d="M800 480 Q848 520 862 608" />
-        <path d="M800 480 V608" />
-      </g>
-      {/* Cusped arch around each window: the arcade of the facade. */}
-      <g fill="none" stroke="#45215a" strokeWidth="2">
-        {windows.map((x) => (
-          <path key={x} d={`M${x - 5} 704 V662 Q${x - 5} 646 ${x + 9} 638 Q${x + 23} 646 ${x + 23} 662 V704`} />
-        ))}
-      </g>
-      {/* Rim light from the low sun (right): every sun-facing edge of the
-          dome, side domes, minaret shafts, balconies and caps gets a warm
-          line, brightest nearest the sun. This is what lifts the hall off
-          the sky. */}
-      <g fill="none" stroke={RIM} strokeLinecap="round">
-        <path d="M812 480 C850 486 908 524 910 606" strokeWidth="3" opacity="0.75" />
-        <path d="M803 446 V478" strokeWidth="1.5" opacity="0.6" />
-        <path d="M958 548 C972 552 988 570 990 606" strokeWidth="2.5" opacity="0.75" />
-        <path d="M656 548 C670 554 688 572 690 606" strokeWidth="1.5" opacity="0.4" />
-        <path d="M1062 434 V720" strokeWidth="2.5" opacity="0.8" />
-        <path d="M1060 406 C1068 410 1072 418 1072 424" strokeWidth="2" opacity="0.8" />
-        <path d="M1066 469 H1074 M1066 521 H1074" strokeWidth="2" opacity="0.7" />
-        <path d="M553 434 V720" strokeWidth="1.5" opacity="0.35" />
-        <path d="M550 406 C556 410 562 418 562 424" strokeWidth="1.5" opacity="0.4" />
-        <path d="M990 606 V714" strokeWidth="1.5" opacity="0.45" />
-        <path d="M1170 662 V720" strokeWidth="1.5" opacity="0.5" />
-      </g>
-      {/* Lamplight: a halo round the doorway and a pool of light at its foot.
-          The door itself blooms so it reads as the warmest light in the scene. */}
-      <circle cx="800" cy="676" r="110" fill="url(#nk-lantern-glow)" opacity="0.45" />
-      <g filter="url(#nk-bloom)">
-        <path d="M766 722 V658 Q766 628 800 614 Q834 628 834 658 V722 Z" fill="#ffd28a" opacity="0.95" />
-      </g>
-      <path d="M774 722 V662 Q774 640 800 628 Q826 640 826 662 V722 Z" fill="#ffe3ac" opacity="0.6" />
-      <ellipse cx="800" cy="740" rx="120" ry="10" fill="#ffd28a" opacity="0.26" />
-      <g fill="#ffcf84" opacity="0.85">
-        {windows.map((x) => (
-          <rect key={x} x={x} y="652" width="18" height="36" rx="9" />
-        ))}
-      </g>
-      {/* Each window throws a faint glow on the stone around it. */}
-      <g fill="url(#nk-lantern-glow)" opacity="0.28">
-        {windows.map((x) => (
-          <circle key={x} cx={x + 9} cy="670" r="26" />
-        ))}
-      </g>
+    <g id="kites">
+      {KITES.map(([x, y, s, r, a, b]) => (
+        <g key={x} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+          <path d="M0 20 Q-60 120 -170 320" fill="none" stroke="#1b0b26" strokeWidth="1" opacity="0.35" />
+          <path d="M0 -18 L-13 0 L0 22 Z" fill={a} />
+          <path d="M0 -18 L13 0 L0 22 Z" fill={b} />
+          <path d="M0 -18 V22 M-13 0 Q0 -6 13 0" fill="none" stroke="#1b0b26" strokeWidth="1" opacity="0.6" />
+          <path d="M0 22 Q6 32 0 40 Q-6 48 2 56" fill="none" stroke={a} strokeWidth="1.5" />
+          <path d="M-4 34 L4 30 M-4 46 L4 42" stroke={b} strokeWidth="2" />
+        </g>
+      ))}
     </g>
   );
 }
