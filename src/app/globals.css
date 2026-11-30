@@ -137,6 +137,14 @@
   }
 }
 
+/* One side margin for every full-width band (navbar, hero, rows, footer),
+   so all content shares the same left and right edge. */
+@layer components {
+  .gutter {
+    padding-inline: clamp(1rem, 4vw, 3.5rem);
+  }
+}
+
 /* Reduced motion: show final states at once and stop every loop.
    A media query also reacts live if the OS setting changes. */
 @media (prefers-reduced-motion: reduce) {
