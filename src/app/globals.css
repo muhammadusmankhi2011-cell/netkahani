@@ -183,6 +183,24 @@
   }
 }
 
+/* Genre scene mist: a slow sideways drift (transform only), tablet and up.
+   Phones get the still scene; reduced motion stops it via the rule below. */
+@layer components {
+  @media (min-width: 768px) {
+    .nk-mist-drift {
+      animation: nk-mist-drift 26s var(--ease-in-out-soft) infinite alternate;
+    }
+  }
+}
+@keyframes nk-mist-drift {
+  from {
+    transform: translateX(-70px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+
 @keyframes nk-petal-fall {
   from {
     transform: translate3d(0, -6cqh, 0);
