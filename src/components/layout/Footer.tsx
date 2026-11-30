@@ -4,7 +4,7 @@ import { Logo } from "./Logo";
 
 const FOOTER_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/genre", label: "Genres" },
+  { href: "/genres", label: "Genres" },
   { href: "/search", label: "Search" },
   { href: "/my-list", label: "My List" },
 ] as const;

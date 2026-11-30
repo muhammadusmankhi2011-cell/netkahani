@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { InfoIcon, PlayIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Title } from "@/types/title";
+import type { Trailer } from "@/types/tmdb";
+import { TrailerModal } from "../TrailerModal";
 import { HeroArt } from "./HeroArt";
 import { ParallaxSection, ScrollFade } from "./HeroParallax";
 
@@ -16,9 +18,9 @@ const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
  * at different speeds as you scroll and dusk deepens into night; phones and
  * reduced motion get the same scene, still.
  */
-export function Hero({ featured }: { featured: Title }) {
+export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer | null }) {
   const genre = featured.genres[0]?.toLowerCase() ?? "story";
-  const detailHref = `/title/${featured.id}`;
+  const detailHref = `/title/${featured.id}?type=${featured.mediaType}`;
 
   return (
     <ParallaxSection
@@ -59,13 +61,12 @@ export function Hero({ featured }: { featured: Title }) {
             Featured tonight: <span className="font-medium text-ink">{featured.title}</span>, a {featured.year} {genre}.
           </p>
           <div className={`${rise} mt-4 flex gap-3`} style={delay(360)}>
-            {/* Milestone 2 turns Play trailer into the TrailerModal; both link to the detail page for now. */}
-            <Button asChild className="flex-1 sm:flex-none">
-              <Link href={`${detailHref}#trailer`} aria-label={`Play trailer for ${featured.title}`}>
-                <PlayIcon className="fill-current" aria-hidden="true" />
-                Play trailer
-              </Link>
-            </Button>
+            <TrailerModal
+              title={featured.title}
+              trailer={trailer}
+              buttonClassName="flex-1 sm:flex-none"
+              unavailableClassName="flex flex-1 items-center text-sm font-medium text-ink-muted sm:flex-none"
+            />
             <Button asChild variant="secondary" className="flex-1 sm:flex-none">
               <Link href={detailHref} aria-label={`More info about ${featured.title}`}>
                 <InfoIcon aria-hidden="true" />

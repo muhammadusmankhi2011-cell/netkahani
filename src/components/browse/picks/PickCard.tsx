@@ -7,9 +7,9 @@ import { InfoIcon, RotateCcwIcon, StarIcon } from "lucide-react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 import type { Title } from "@/types/title";
 import { OrnateFrame } from "../frame/OrnateFrame";
+import { TitlePoster } from "../TitlePoster";
 import { CardBackArt } from "./CardBackArt";
 import { FlipLight } from "./FlipLight";
-import { PickArt } from "./PickArt";
 
 const KIND = { movie: "Film", tv: "Series" } as const;
 
@@ -35,6 +35,7 @@ type PickCardProps = {
 export function PickCard({ title, index, total, flipped, interactive, onFront, onUnflip, frontRef, backRef }: PickCardProps) {
   const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   const backId = `pick-${title.id}-details`;
+  const detailHref = `/title/${title.id}?type=${title.mediaType}`;
   // Reduced motion (read live): the card turns over instantly.
   const motionOk = useMediaQuery(MOTION_OK, true);
   const flipDuration = motionOk ? 0.7 : 0;
@@ -59,7 +60,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
         aria-label={`${title.title}: show details`}
         className="absolute inset-0 overflow-hidden rounded-2xl text-left backface-hidden shadow-[0_28px_48px_-16px_rgb(0_0_0/0.85),0_0_0_1px_rgb(0_0_0/0.4)]"
       >
-        <PickArt variant={index} />
+        <TitlePoster title={title} alt="" sizes="(max-width: 640px) 64vw, (max-width: 768px) 38vw, (max-width: 1024px) 30vw, 320px" />
         <span className="absolute top-[8%] left-1/2 -translate-x-1/2 rounded-full bg-midnight/75 px-2.5 py-0.5 text-[0.6875rem] font-medium tracking-wide text-ink/85 tabular-nums">
           {position}
         </span>
@@ -101,7 +102,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
               button (named for screen readers), so the story gets the room. */}
           <div className="mt-auto flex gap-2 pt-4">
             <Link
-              href={`/title/${title.id}`}
+              href={detailHref}
               className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-midnight transition-transform duration-200 ease-(--ease-out-soft) hover:-translate-y-px active:translate-y-px"
             >
               <InfoIcon className="size-4" aria-hidden="true" />

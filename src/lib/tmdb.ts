@@ -3,26 +3,44 @@ import "server-only";
 import { FEATURED_TITLE, MOCK_ROWS, MOCK_TITLES, TONIGHTS_PICKS, type MockRow } from "@/data/mock-titles";
 import type { MediaType, Title } from "@/types/title";
 import type { TitleDetails, TmdbVideo } from "@/types/tmdb";
+import { BROWSE_GENRES } from "./genres";
+import { withFallback } from "./tmdb-fallback";
 import { mapTitle, mapVideo } from "./tmdb-mapping";
 import type { TmdbListItem, TmdbListResponse, TmdbVideoResponse } from "./tmdb-types";
 
-export { getBestTrailer } from "@/lib/trailer";
+import { getBestTrailer } from "@/lib/trailer";
+
+export { getBestTrailer };
+export { tmdbImageUrl } from "./tmdb-image";
 
 const API_ROOT = "https://api.themoviedb.org/3";
-const IMAGE_ROOT = "https://image.tmdb.org/t/p";
 const CACHE_SECONDS = 60 * 60;
+let hasWarnedAboutTmdb = false;
+
+function warnOnce() {
+  if (hasWarnedAboutTmdb) return;
+  hasWarnedAboutTmdb = true;
+  console.warn("TMDB data is unavailable; NetKahani is showing local fallback titles where possible.");
+}
 
 async function request<T>(path: string): Promise<T | null> {
   const key = process.env.TMDB_API_KEY;
-  if (!key) return null;
+  if (!key) {
+    warnOnce();
+    return null;
+  }
 
   try {
     const response = await fetch(`${API_ROOT}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}&language=en-US`, {
       next: { revalidate: CACHE_SECONDS },
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      warnOnce();
+      return null;
+    }
     return await response.json() as T;
   } catch {
+    warnOnce();
     return null;
   }
 }
@@ -33,18 +51,17 @@ function mockRow(id: string): Title[] {
 
 async function getList(path: string, mediaType: MediaType, fallback: Title[]): Promise<Title[]> {
   const data = await request<TmdbListResponse>(path);
-  if (!data) return fallback;
-  return (data.results ?? []).map((item) => mapTitle(item, mediaType));
+  return withFallback(data ? (data.results ?? []).map((item) => mapTitle(item, mediaType)) : null, fallback);
 }
 
 /** Trending titles across movies and series, falling back to the matching mock row. */
 export async function getTrending(): Promise<Title[]> {
   const data = await request<TmdbListResponse>("/trending/all/week");
-  if (!data) return mockRow("trending");
-  return (data.results ?? []).flatMap((item) => {
+  const titles = data?.results?.flatMap((item) => {
     const mediaType = item.media_type;
     return mediaType === "movie" || mediaType === "tv" ? [mapTitle(item, mediaType)] : [];
   });
+  return withFallback(titles, mockRow("trending"));
 }
 
 /** Popular movies used by the home page's New & Popular row. */
@@ -59,7 +76,15 @@ export function getTopRated(): Promise<Title[]> {
 
 /** Titles for a TMDB genre id. */
 export function getTitlesByGenre(genreId: number, mediaType: MediaType = "movie"): Promise<Title[]> {
-  const fallbackId = genreId === 10751 ? "family" : genreId === 35 ? "comedy" : "";
+  const fallbackId = {
+    28: "trending",
+    35: "comedy",
+    18: "top-rated",
+    27: "trending",
+    878: "new-and-popular",
+    16: "family",
+    10751: "family",
+  }[genreId] ?? "trending";
   const endpoint = mediaType === "movie" ? "movie" : "tv";
   return getList(`/${endpoint}/discover?with_genres=${genreId}&sort_by=popularity.desc`, mediaType, mockRow(fallbackId));
 }
@@ -85,7 +110,7 @@ export async function getTitleDetails(id: number, mediaType: MediaType): Promise
 export async function getVideos(id: number, mediaType: MediaType): Promise<TmdbVideo[]> {
   const endpoint = mediaType === "movie" ? "movie" : "tv";
   const data = await request<TmdbVideoResponse>(`/${endpoint}/${id}/videos`);
-  return data?.results?.map(mapVideo) ?? [];
+  return withFallback(data?.results?.map(mapVideo), []);
 }
 
 /** Searches movies and series together; an unavailable API searches the mock titles. */
@@ -115,34 +140,47 @@ export async function getFeaturedTitle(): Promise<Title> {
 /** Five featured titles for Tonight's picks, with the exact mock selection as fallback. */
 export async function getTonightsPicks(): Promise<Title[]> {
   const data = await request<TmdbListResponse>("/trending/all/week");
-  if (!data) return TONIGHTS_PICKS;
-  return (data.results ?? []).flatMap((item) => {
+  const titles = data?.results?.flatMap((item) => {
     const mediaType = item.media_type;
     return mediaType === "movie" || mediaType === "tv" ? [mapTitle(item, mediaType)] : [];
   }).slice(0, TONIGHTS_PICKS.length);
+  return withFallback(titles, TONIGHTS_PICKS);
 }
 
 /** Same row shape as MOCK_ROWS so the home view can swap data imports directly. */
 export async function getHomeRows(): Promise<MockRow[]> {
-  const [trending, popular, topRated, family, comedy] = await Promise.all([
-    getTrending(), getPopular(), getTopRated(), getTitlesByGenre(10751), getTitlesByGenre(35),
+  const [trending, popular, topRated, ...genres] = await Promise.all([
+    getTrending(), getPopular(), getTopRated(), ...BROWSE_GENRES.map((genre) => getTitlesByGenre(genre.id)),
   ]);
   return [
     { id: "trending", heading: "Trending now", titles: trending },
     { id: "new-and-popular", heading: "New & Popular", titles: popular },
     { id: "top-rated", heading: "Top rated", titles: topRated },
-    { id: "family", heading: "Family evenings", titles: family },
-    { id: "comedy", heading: "Comedy for chai time", titles: comedy },
+    ...BROWSE_GENRES.map((genre, index) => ({ id: genre.slug, heading: genre.label, titles: genres[index] ?? [] })),
   ];
 }
 
 /** Matches both static mock exports, ready for a single home-page data call. */
-export async function getHomeData(): Promise<{ featuredTitle: Title; tonightsPicks: Title[]; rows: MockRow[] }> {
+export async function getHomeData(): Promise<{
+  featuredTitle: Title;
+  featuredTrailer: ReturnType<typeof getBestTrailer>;
+  tonightsPicks: Title[];
+  rows: MockRow[];
+}> {
   const [featuredTitle, tonightsPicks, rows] = await Promise.all([
     getFeaturedTitle(), getTonightsPicks(), getHomeRows(),
   ]);
-  return { featuredTitle, tonightsPicks, rows };
+  const featuredTrailer = getBestTrailer(await getVideos(featuredTitle.id, featuredTitle.mediaType));
+  return { featuredTitle, featuredTrailer, tonightsPicks, rows };
 }
 
-export const tmdbImageUrl = (path: string | null, size: "w342" | "w500" | "original" = "w500"): string | null =>
-  path ? `${IMAGE_ROOT}/${size}${path}` : null;
+/** Looks up a detail page when a direct `/title/[id]` URL has no media type query. */
+export async function getTitleDetailsById(id: number, mediaType?: MediaType): Promise<TitleDetails | null> {
+  if (mediaType) return getTitleDetails(id, mediaType);
+
+  const mock = MOCK_TITLES.find((title) => title.id === id);
+  if (mock) return { ...mock, runtime: null, cast: [], videos: [] };
+
+  const [movie, tv] = await Promise.all([getTitleDetails(id, "movie"), getTitleDetails(id, "tv")]);
+  return movie ?? tv;
+}

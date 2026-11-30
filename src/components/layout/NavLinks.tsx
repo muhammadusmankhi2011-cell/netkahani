@@ -8,6 +8,15 @@ import { NAV_ITEMS } from "./nav-items";
 export function NavLinks() {
   const pathname = usePathname();
 
+  return <NavLinkList pathname={pathname} />;
+}
+
+/** A prerenderable shell while the current URL streams into NavLinks. */
+export function NavLinksFallback() {
+  return <NavLinkList />;
+}
+
+function NavLinkList({ pathname }: { pathname?: string }) {
   return (
     <ul className="hidden items-center gap-1 md:flex">
       {NAV_ITEMS.map((item) => {
