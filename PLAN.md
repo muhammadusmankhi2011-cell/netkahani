@@ -25,7 +25,7 @@ Lane: Claude builds, Codex reviews.
 - [x] Navbar: logo, nav links, search icon, profile icon; becomes solid on scroll
 - [x] Hero banner: static illustrated dusk scene based on `design/hero-dusk-concept.svg` (artwork as SVG, headline and buttons as real HTML; no parallax yet), with Play trailer and More info buttons
 - [ ] `Row` component: horizontal scroll with arrows, snap scrolling, keyboard support
-- [ ] `TitleCard` with hover scale, gold focus ring, placeholder poster
+- [x] `TitleCard` with hover scale, gold focus ring, placeholder poster
 - [ ] Footer with TMDB attribution
 - [ ] Mobile layout (360px), tablet, desktop
 Exit check: looks polished with fake data; no layout shift; keyboard navigable.
