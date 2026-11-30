@@ -34,7 +34,7 @@ export function TrailerModal({ title, trailer, buttonClassName, unavailableClass
           Play trailer
         </Button>
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="max-w-4xl overscroll-contain gap-4 border border-gold/70 bg-surface p-3 shadow-[0_0_0_5px_rgb(230_180_80/0.12),0_24px_80px_rgb(0_0_0/0.7)] sm:p-5">
+      <DialogContent showCloseButton={false} className="overscroll-contain gap-4 sm:max-w-[min(56rem,calc(100%-2rem))] border border-gold/70 bg-surface p-3 shadow-[0_0_0_5px_rgb(230_180_80/0.12),0_24px_80px_rgb(0_0_0/0.7)] sm:p-5">
         <DialogHeader className="pr-12">
           <DialogTitle className="font-display text-2xl text-ink">{title}</DialogTitle>
           <DialogDescription className="text-ink-muted">Official trailer from YouTube</DialogDescription>
