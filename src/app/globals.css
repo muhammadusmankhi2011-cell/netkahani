@@ -24,6 +24,13 @@
   --color-dusk-coral: #ee7f6b;
   --color-dusk-gold: #f7bf7a;
 
+  /* Type scale for display text. Fluid: grows with the viewport between a
+     phone floor and a desktop ceiling. Used as text-hero / text-row-title. */
+  --text-hero: clamp(2.375rem, 4.8vw, 4.25rem);
+  --text-hero--line-height: 1.04;
+  --text-row-title: clamp(1.25rem, 1.6vw, 1.625rem);
+  --text-row-title--line-height: 1.2;
+
   /* The two easing curves every transition reuses (CLAUDE.md motion rules).
      ease-out-soft: arrivals and hovers. ease-in-out-soft: things that travel. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -107,6 +114,8 @@
   --input: rgb(244 239 230 / 0.18);
   --ring: #e6b450;
   --radius: 0.75rem;
+  /* The page's one side margin, shared by .gutter and the rows' scroll-padding. */
+  --gutter: clamp(1rem, 4vw, 3.5rem);
   color-scheme: dark;
 }
 
@@ -141,7 +150,16 @@
    so all content shares the same left and right edge. */
 @layer components {
   .gutter {
-    padding-inline: clamp(1rem, 4vw, 3.5rem);
+    padding-inline: var(--gutter);
+  }
+}
+
+/* Rows scroll sideways with snap points; their native scrollbar is hidden
+   because the arrow buttons, touch swipes and the keyboard all scroll them. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

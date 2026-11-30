@@ -20,10 +20,10 @@ Exit check: `npm run dev` opens the default page; `npm run lint` and `npm run bu
 
 ## Milestone 1: Static home page (UI shell)
 Lane: Claude builds, Codex reviews.
-- [ ] Tailwind theme with the design tokens from `CLAUDE.md` (colors, fonts, radius)
-- [ ] Logo wordmark "NetKahani" with کہانی accent (SVG)
-- [ ] Navbar: logo, nav links, search icon, profile icon; becomes solid on scroll
-- [ ] Hero banner: static illustrated dusk scene based on `design/hero-dusk-concept.svg` (artwork as SVG, headline and buttons as real HTML; no parallax yet), with Play trailer and More info buttons
+- [x] Tailwind theme with the design tokens from `CLAUDE.md` (colors, fonts, radius)
+- [x] Logo wordmark "NetKahani" with کہانی accent (SVG)
+- [x] Navbar: logo, nav links, search icon, profile icon; becomes solid on scroll
+- [x] Hero banner: static illustrated dusk scene based on `design/hero-dusk-concept.svg` (artwork as SVG, headline and buttons as real HTML; no parallax yet), with Play trailer and More info buttons
 - [ ] `Row` component: horizontal scroll with arrows, snap scrolling, keyboard support
 - [ ] `TitleCard` with hover scale, gold focus ring, placeholder poster
 - [ ] Footer with TMDB attribution
@@ -108,3 +108,8 @@ Exit check: a second test user cannot see or change the first user's list.
 - 2026-11-30 [Claude]: Scaffolded Next.js 16.4.6, React 19.3, Tailwind 4.3, TypeScript, ESLint, `src/` dir, npm. `next dev` manages a marked block at the end of `AGENTS.md`; it was merged in by hand, leave it.
 - 2026-11-30 [Claude]: shadcn/ui 4.23 initialised with `--base radix --preset nova` (the default is Base UI, but our stack says Radix). Added button, dialog, skeleton. New deps and why: `radix-ui` (accessible primitives), `cn` (shadcn's class merger, replaces clsx + tailwind-merge), `class-variance-authority` (button variants), `lucide-react` (icons), `tw-animate-css` (dialog enter/exit), `shadcn` (its base CSS import), `motion` (parallax, M1b). The Nova preset's Geist font and neutral colors are placeholders, replaced by our tokens in M1.
 - 2026-11-30 [Claude]: ESLint ignores `.agents/` and `.claude/`: skill packs ship minified scripts that produced 345 false lint problems.
+- 2026-11-30 [Claude]: Created a minimal `src/types/title.ts` (`Title`, `MediaType`) because none existed. Codex owns `src/types/` from Milestone 2: extend it to match `tmdb.ts`, keeping the field names (`id`, `mediaType`, `title`, `overview`, `year`, `genres`, `posterPath`, `backdropPath`, `voteAverage`) so the UI keeps working. Placeholder data is in `src/data/mock-titles.ts` (invented titles, ids 9001+, no posters).
+- 2026-11-30 [Claude]: The first M1 session was interrupted while the hero was uncommitted. Resumed: kept the hero's SVG layers (they match the concept), fixed the phone layout (art is its own block, text follows it, so nothing sits on the hall or the wall line) and the desktop headline crossing the left minaret.
+- 2026-11-30 [Claude]: Hero art lives in `src/components/browse/hero/` as layer components grouped by id (`sky-layer`, `sun-layer`, `mountains-far`, `skyline`, `trees`, `wall`, `pool`, `pillars`, `lanterns`, `petals`), ready for the M1b parallax. SVG ids are prefixed `nk-` because inline SVG ids are page-global.
+- 2026-11-30 [Claude]: `design-taste-frontend` is a static-marketing-site kit (its own deal scripts, finish gate, "never violet", "one section per screen"). Those rules clash with the decided dusk theme and Netflix rows, so per CLAUDE.md section 3 the tokens win: only its motion and edge rules are used (buttons step and press, cards lift, one hero entrance, no scroll fade-ins, equal edges). Its gate was not armed.
+- 2026-11-30 [Claude]: Gotcha: Tailwind 4.3 did not generate `text-[clamp(2.375rem,…)]`. Fluid type sizes are theme tokens instead (`--text-hero`, `--text-row-title` in `globals.css`).

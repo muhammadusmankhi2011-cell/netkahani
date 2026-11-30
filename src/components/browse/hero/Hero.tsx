@@ -1,0 +1,88 @@
+import Link from "next/link";
+import { InfoIcon, PlayIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Title } from "@/types/title";
+import { HeroArt } from "./HeroArt";
+
+// Entrance choreography: each block rises in 90ms after the previous one.
+// The delay sits on wrappers, never on the buttons, so hovers never lag.
+const rise = "animate-rise";
+const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
+
+/**
+ * Landing hero: the illustrated dusk scene with the brand headline and the
+ * featured title's actions. Static in Milestone 1 (parallax is Milestone 1b).
+ */
+export function Hero({ featured }: { featured: Title }) {
+  const genre = featured.genres[0]?.toLowerCase() ?? "story";
+  const detailHref = `/title/${featured.id}`;
+
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="relative isolate flex flex-col overflow-hidden lg:h-[92svh] lg:min-h-[640px] lg:max-h-[1080px] lg:flex-row lg:items-center"
+    >
+      {/* Phones/tablets: the art is its own block and the text follows it in
+          normal flow, overlapping only the dark, faded pool, so the words
+          never sit on the hall or the wall's gold line.
+          Desktop: the art fills the hero and the text sits on a left shade. */}
+      <div
+        aria-hidden="true"
+        className="relative -z-20 h-[min(58svh,480px)] min-h-[300px] sm:h-[min(62svh,560px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
+      >
+        <HeroArt className="size-full" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-midnight lg:hidden" />
+      </div>
+      {/* Left shade: keeps text above 4.5:1 over the coral sky and fades the
+          left minaret behind the headline so the two never visually touch. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 hidden bg-linear-to-r from-midnight/90 via-midnight/65 via-35% to-transparent to-65% lg:block"
+      />
+      {/* Bottom fade into the browse area (the start of the scroll journey). */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 -z-10 hidden h-48 bg-linear-to-b from-transparent to-midnight lg:block"
+      />
+
+      <div className="gutter relative -mt-16 w-full pb-12 sm:-mt-20 lg:mt-0 lg:pb-16">
+        <div className="max-w-xl">
+          <div className={rise} style={delay(0)}>
+            {/* Decorative: the Urdu for "story", the brand's accent word. */}
+            <span lang="ur" dir="rtl" aria-hidden="true" className="inline-block font-urdu text-4xl leading-[1.9] text-gold-soft lg:text-5xl">
+              کہانی
+            </span>
+          </div>
+          <h1
+            id="hero-title"
+            className={`${rise} font-display text-hero font-semibold tracking-[-0.02em] text-balance`}
+            style={delay(90)}
+          >
+            Every story starts with a trailer.
+          </h1>
+          <p className={`${rise} mt-5 max-w-md text-lg leading-relaxed text-ink/90`} style={delay(180)}>
+            Discover what to watch next, one trailer at a time.
+          </p>
+          <p className={`${rise} mt-6 text-sm text-ink-muted`} style={delay(270)}>
+            Featured tonight: <span className="font-medium text-ink">{featured.title}</span>, a {featured.year} {genre}.
+          </p>
+          <div className={`${rise} mt-4 flex gap-3`} style={delay(360)}>
+            {/* Milestone 2 turns Play trailer into the TrailerModal; both link to the detail page for now. */}
+            <Button asChild className="flex-1 sm:flex-none">
+              <Link href={`${detailHref}#trailer`} aria-label={`Play trailer for ${featured.title}`}>
+                <PlayIcon className="fill-current" aria-hidden="true" />
+                Play trailer
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" className="flex-1 sm:flex-none">
+              <Link href={detailHref} aria-label={`More info about ${featured.title}`}>
+                <InfoIcon aria-hidden="true" />
+                More info
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
