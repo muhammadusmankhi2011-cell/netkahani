@@ -1,0 +1,109 @@
+# NetKahani: build plan
+
+How to use this file: agents claim a task by adding their name in brackets, e.g. `[Claude]` or `[Codex]`, before editing. Tick `[x]` when the Definition of Done in `CLAUDE.md` is met. Put decisions in the Notes log at the bottom.
+
+Status key: `[ ]` todo, `[~]` in progress, `[x]` done.
+
+---
+
+## Milestone 0: Setup (do this before any code)
+Goal: a clean repo with the AI skills installed and both agents reading the same rules.
+- [ ] Create GitHub repo `netkahani` (private first; make public when ready)
+- [x] Install the skills (all 16 in `SKILLS.md`)
+- [ ] Verify both Claude and Codex can see the skills and read `CLAUDE.md` / `AGENTS.md`
+- [x] Scaffold Next.js app (README, "Step 3")
+- [x] Install UI foundations: shadcn/ui and `motion` (README, "Step 3b")
+- [ ] Get TMDB API key; create Supabase project (keys into `.env.local` only)
+- [ ] First commit and push to `main`; from now on, branches only
+
+Exit check: `npm run dev` opens the default page; `npm run lint` and `npm run build` pass.
+
+## Milestone 1: Static home page (UI shell)
+Lane: Claude builds, Codex reviews.
+- [ ] Tailwind theme with the design tokens from `CLAUDE.md` (colors, fonts, radius)
+- [ ] Logo wordmark "NetKahani" with کہانی accent (SVG)
+- [ ] Navbar: logo, nav links, search icon, profile icon; becomes solid on scroll
+- [ ] Hero banner: static illustrated dusk scene based on `design/hero-dusk-concept.svg` (artwork as SVG, headline and buttons as real HTML; no parallax yet), with Play trailer and More info buttons
+- [ ] `Row` component: horizontal scroll with arrows, snap scrolling, keyboard support
+- [ ] `TitleCard` with hover scale, gold focus ring, placeholder poster
+- [ ] Footer with TMDB attribution
+- [ ] Mobile layout (360px), tablet, desktop
+Exit check: looks polished with fake data; no layout shift; keyboard navigable.
+
+## Milestone 1b: Illustrated scroll journey
+Lane: Claude builds, Codex reviews. Do this after Milestone 1 looks good and before or alongside Milestone 2.
+- [ ] Split the hero SVG into separate layer files or components (sky, sun and rays, mountains, skyline, trees, pillars, lanterns, petals)
+- [ ] Parallax on scroll with the `motion` package (layers at different speeds), smooth and 60fps
+- [ ] Soft transition from the hero into the midnight browse area
+- [ ] Drifting marigold petals (few, slow, paused when off screen)
+- [ ] Still hero for phones and `prefers-reduced-motion`; the page works fully with no animation
+- [ ] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
+- [ ] Framed detail view with a glowing Watch trailer button
+- [ ] Optional: "Tonight's picks" carousel with card flip
+- [ ] Later scenes (one per genre): mountains at dawn, painted truck on the highway, chai dhaba at night, old cinema hall
+Exit check: Lighthouse performance stays above 85 on mobile; no layout shift; keyboard users can skip past all decoration.
+
+## Milestone 2: Live data from TMDB
+Lane: Codex builds the data layer, Claude builds the views.
+- [ ] `src/lib/tmdb.ts`: typed helpers for trending, popular, top rated, by genre, details, videos, search
+- [ ] Allow TMDB image host in `next.config`
+- [ ] Home page rows from real data (Trending, Popular, Top Rated, 2-3 genres)
+- [ ] Hero uses a real trending title
+- [ ] Title detail page or modal: poster, overview, year, runtime, rating, genres, cast
+- [ ] `getBestTrailer(videos)` helper: official YouTube video of type Trailer, fallback Teaser, otherwise null
+- [ ] Trailer playback: the Play trailer button opens a modal with a YouTube embed (privacy-friendly `youtube-nocookie.com`), closes with Escape, and traps focus while open
+- [ ] When a title has no trailer, hide the button and show "Trailer not available"
+- [ ] Skeleton loaders and error boundaries
+- [ ] Basic caching (revalidate every hour)
+Exit check: no API key visible in the browser's network tab or bundle.
+
+## Milestone 3: Search and browse
+- [ ] Search page with debounced input and results grid
+- [ ] Genre browse page with filter by genre and sort
+- [ ] Empty state ("no results") and error state
+- [ ] URL reflects search/filter (shareable links)
+
+## Milestone 4: Accounts and My List
+Lane: Codex for Supabase/RLS, Claude for forms and UI.
+- [ ] Supabase clients (server/browser) and middleware for session refresh
+- [ ] Sign up, log in, log out (email + password; Google optional)
+- [ ] Protected routes (My List requires login)
+- [ ] `profiles` and `watchlist` tables with RLS (see `CLAUDE.md`, section 7)
+- [ ] Add/remove "My List" button on cards and detail page, optimistic UI
+- [ ] My List page
+Exit check: a second test user cannot see or change the first user's list.
+
+## Milestone 5: Polish and ship
+- [ ] Accessibility pass against the "Quality floor" in `CLAUDE.md` (contrast, landmarks, skip link, focus order, alt text, reduced motion, 44px touch targets)
+- [ ] Performance pass (image sizes, lazy loading, Lighthouse 90+ on mobile)
+- [ ] SEO: titles, descriptions, Open Graph image
+- [ ] Custom 404 and error pages in brand style
+- [ ] README with screenshots, tech stack, architecture notes and live link
+- [ ] Deploy to Vercel with environment variables set
+- [ ] 60-second screen recording for the portfolio
+
+## Stretch ideas (only after milestone 5)
+- Full films, only if rights are clear: a `playable_titles` table for public-domain or permission-granted films (Internet Archive, open-licensed shorts, Pakistani indie filmmakers who agree to be featured), with a `source_type` field. Not part of the current scope; the site is trailers only.
+- Cinematic teaser page: a separate mini-project (not inside the app) with a short scroll-driven intro video, abstract footage (light, steam, film-reel glow), linking to the app. Needs AI video credits, so do it only if there is budget. Techniques worth reusing: load the video as a Blob, ease the playback time, a still-image hero for phones and reduced motion, and a page that works fine if the video never loads.
+- Multiple profiles per account (kids, family)
+- Urdu / English UI toggle with RTL support
+- "More like this" row on the detail page
+- Continue watching (needs real playback of owned videos)
+- Admin page to pick the hero title
+- Unit tests for `tmdb.ts` and Playwright smoke tests
+
+---
+
+## Task claims
+(Add lines like `- [Codex] M2: tmdb.ts helpers, branch feat/tmdb-lib`.)
+
+## Notes log
+(Short dated notes on decisions, gotchas and anything the other agent should know.)
+- 2026-11-30: Project created. Name: NetKahani. Skills to install in Milestone 0 (see `SKILLS.md`).
+- 2026-11-30: Product decision: NetKahani is a trailers-only discovery site. Play opens an official trailer; no full movies.
+- 2026-11-30: Theme decision: illustrated desi dusk with a Netflix-style layout. Signature element is the scroll journey. Concept art: `design/hero-dusk-concept.svg`. Details in `CLAUDE.md`, "Theme: illustrated desi dusk".
+- 2026-11-30: Illustration is for the landing, transitions and empty/loading states only. Title rows, search and My List stay clean and fast.
+- 2026-11-30 [Claude]: Skills: all 16 in `SKILLS.md` installed. `next-best-practices` was retired by Vercel; Next.js guidance now comes from `node_modules/next/dist/docs/`. Owner-given install commands are pre-approved (CLAUDE.md section 3).
+- 2026-11-30 [Claude]: Scaffolded Next.js 16.4.6, React 19.3, Tailwind 4.3, TypeScript, ESLint, `src/` dir, npm. `next dev` manages a marked block at the end of `AGENTS.md`; it was merged in by hand, leave it.
+- 2026-11-30 [Claude]: shadcn/ui 4.23 initialised with `--base radix --preset nova` (the default is Base UI, but our stack says Radix). Added button, dialog, skeleton. New deps and why: `radix-ui` (accessible primitives), `cn` (shadcn's class merger, replaces clsx + tailwind-merge), `class-variance-authority` (button variants), `lucide-react` (icons), `tw-animate-css` (dialog enter/exit), `shadcn` (its base CSS import), `motion` (parallax, M1b). The Nova preset's Geist font and neutral colors are placeholders, replaced by our tokens in M1.
+- 2026-11-30 [Claude]: ESLint ignores `.agents/` and `.claude/`: skill packs ship minified scripts that produced 345 false lint problems.

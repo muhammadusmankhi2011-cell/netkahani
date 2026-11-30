@@ -1,0 +1,131 @@
+# NetKahani
+
+A desi-themed, illustrated trailer-discovery web app with a Netflix-style interface: browse trending titles and genres, watch official trailers, search, and keep a personal "My List". Built as a portfolio and learning project with Claude and Codex working side by side.
+
+> Status: setup stage. Progress lives in [`PLAN.md`](PLAN.md). Rules for the AI agents live in [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md).
+
+**Stack:** Next.js (App Router) · TypeScript · Tailwind CSS · Supabase · TMDB API · Vercel
+
+---
+
+## Setup guide
+
+Do the steps in order. Total time: about 20 minutes.
+
+### Step 0: Requirements
+- Node.js 20 or newer (`node -v`)
+- Git (`git --version`)
+- VS Code
+- Claude Code and Codex installed and signed in
+- Free accounts: GitHub, TMDB (themoviedb.org), Supabase, Vercel
+
+### Step 1: Put the starter files in place
+This folder (`netkahani`) already contains `CLAUDE.md`, `AGENTS.md`, `PLAN.md`, `README.md`, `.gitignore` and `.env.example`. Open it in VS Code (File → Open Folder), then open the integrated terminal and start the repo:
+
+```bash
+git init -b main
+```
+
+### Step 2: Install the AI skills (before any code)
+Skills are instructions your agents read before doing a kind of work. The complete list, with the milestone each one belongs to, is in [`SKILLS.md`](SKILLS.md). Read each skill's `SKILL.md` on GitHub before installing. The core ones are:
+
+```bash
+# Design quality (Anthropic)
+npx skills add https://github.com/anthropics/skills --skill frontend-design
+
+# React and Next.js performance rules (Vercel)
+# (Next.js API guidance now ships inside Next.js itself: node_modules/next/dist/docs/)
+npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-best-practices
+
+# UI review: accessibility, spacing, typography, interaction states (Vercel)
+npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines
+```
+
+Optional taste layer: **Impeccable** (impeccable.style) adds audit, critique and polish commands and works with both Claude Code and Codex. Follow the install instructions on its own site, read what it installs first, and only add it once the basics above work.
+
+The installer asks which agents to install for. Select both **Claude Code** and **Codex**. It installs into hidden folders inside this project (for example `.claude/skills/`), so nothing leaks into your other projects.
+
+Add these two when you reach the matching milestone (search the skill name on skills.sh or GitHub to get the current install command, and read it before installing):
+- `vercel-react-best-practices` (performance and review pass, Milestone 2 onward)
+- `supabase-postgres-best-practices` (database and RLS, Milestone 4)
+
+**Check it worked:** start Claude Code in this folder and ask, "Which skills do you have in this project?" Do the same with Codex. If one doesn't list them, re-run the installer and select that agent.
+
+Optional: Claude Code also has an official plugin version of `frontend-design`. You don't need both; the skill above is enough.
+
+### Step 3: Scaffold the app
+The folder already has files, so create the app in a temporary folder and move it in:
+
+```bash
+npx create-next-app@latest netkahani-app --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
+```
+
+Then, from the project folder:
+1. Move everything from `netkahani-app/` into this folder, **except** its `.gitignore` and `README.md` (keep ours). Include hidden files such as `.eslintrc*` / `eslint.config.*` if present.
+2. Delete the empty `netkahani-app/` folder.
+3. Install and run:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. You should see the default Next.js page.
+
+### Step 3b: UI foundations
+Run these in the project folder (check each tool's current docs if a command has changed):
+
+```bash
+npx shadcn@latest init          # accessible, restylable UI primitives; accept the defaults
+npx shadcn@latest add button dialog skeleton
+npm install motion              # animation library, used sparingly
+```
+
+Then restyle the shadcn components to the NetKahani tokens in `CLAUDE.md` before using them. Stock shadcn styling is the quickest way to end up looking generic.
+
+### Step 4: Environment variables
+```bash
+cp .env.example .env.local
+```
+Fill in `.env.local` (never commit it):
+- `TMDB_API_KEY`: TMDB account → Settings → API. Use the "API Read Access Token" or the API key, whichever your `tmdb.ts` expects.
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase project → Project Settings → API.
+
+### Step 5: First commit and GitHub
+```bash
+git add .
+git commit -m "Initial NetKahani setup"
+git remote add origin https://github.com/<your-username>/netkahani.git
+git push -u origin main
+```
+From here on, every task happens on a branch (`git switch -c feat/hero-banner`).
+
+### Step 6: Start building
+Open `PLAN.md`, claim the first Milestone 1 task, and give each agent a prompt like:
+
+> Read CLAUDE.md and PLAN.md. Use the frontend-design skill and the bundled Next.js docs. Build the Navbar from Milestone 1 on branch `feat/navbar`, follow the definition of done, and explain what you changed in plain language.
+
+Reviewer prompt for the other agent:
+
+> Read CLAUDE.md. Review the diff of branch `feat/navbar` against `main`. Run lint and build. List issues as bug / risk / nit. Don't change code unless I ask.
+
+---
+
+## Everyday commands
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run lint` | Check code quality |
+| `npm run build` | Production build (run before merging) |
+| `git switch -c feat/<name>` | Start a new task branch |
+
+## Project structure
+See `CLAUDE.md`, section 4.
+
+## Security notes
+- `.env*` files are git-ignored. Only `.env.example` (names, no values) is committed.
+- TMDB is called only from the server. The key must never appear in the browser.
+- Never paste keys into AI prompts. If a key leaks, rotate it in the provider's dashboard.
+
+## Attribution
+This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and images are provided by TMDB.
