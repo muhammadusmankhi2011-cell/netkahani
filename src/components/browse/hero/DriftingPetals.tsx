@@ -22,7 +22,7 @@ export function DriftingPetals() {
     // container-type: size lets the fall distance use cqh (% of this box's
     // height), so petals cross the whole hero at any screen size.
     // Hidden on phones and under reduced motion: the still scene has its own petals.
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden [container-type:size] md:block motion-reduce:hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden [container-type:size] motion-safe:md:block">
       {PETALS.map(([x, size, fall, delay, drift, colour], i) => (
         <span
           key={i}

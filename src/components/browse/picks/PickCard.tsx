@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Ref } from "react";
 import { motion } from "motion/react";
 import { InfoIcon, RotateCcwIcon, StarIcon } from "lucide-react";
+import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 import type { Title } from "@/types/title";
 import { OrnateFrame } from "../frame/OrnateFrame";
 import { PickArt } from "./PickArt";
@@ -27,11 +28,13 @@ type PickCardProps = {
  * The centre card of Tonight's picks: two faces on a 3D flipper. The face
  * turned away is `inert`, so keyboard and screen-reader users only ever
  * reach the side they can see. The flip is rotateY (a transform), and
- * MotionConfig in TonightsPicks makes it instant under reduced motion.
+ * it is instant under reduced motion.
  */
 export function PickCard({ title, index, total, flipped, interactive, onFront, onUnflip, frontRef, backRef }: PickCardProps) {
   const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   const backId = `pick-${title.id}-details`;
+  // Reduced motion (read live): the card turns over instantly.
+  const motionOk = useMediaQuery(MOTION_OK, true);
   // Positions below are in % of the card, so they scale with the frame and
   // stay clear of its crest, corner ornaments and side diamonds.
 
@@ -39,7 +42,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
     <motion.div
       className="relative size-full transform-3d"
       animate={{ rotateY: flipped ? 180 : 0 }}
-      transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1] }}
+      transition={{ duration: motionOk ? 0.7 : 0, ease: [0.65, 0, 0.35, 1] }}
     >
       {/* Front: framed poster with its position tab and title plate. */}
       <button

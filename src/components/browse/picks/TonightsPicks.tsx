@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { MotionConfig, motion } from "motion/react";
+import { motion } from "motion/react";
+import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 import type { Title } from "@/types/title";
 import { PickCard } from "./PickCard";
 import { PicksControls } from "./PicksControls";
@@ -38,6 +39,10 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
   // so focus can follow to the new centre card (the old one becomes hidden).
   const focusFollows = useRef(false);
   const total = titles.length;
+  // Live: switching reduced motion on mid-visit makes moves instant. Set as
+  // an explicit zero duration (MotionConfig's reducedMotion still eased these).
+  const motionOk = useMediaQuery(MOTION_OK, true);
+  const move = { duration: motionOk ? 0.6 : 0, ease: EASE };
 
   const go = (index: number) => {
     // Moving on un-flips the card without pulling focus off the control used.
@@ -76,7 +81,7 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
   const current = titles[active];
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div onKeyDown={onKeyDown} role="region" aria-roledescription="carousel" aria-label="Tonight’s picks">
         <div className="relative py-6">
           {/* The stage: a recessed band behind the cards. */}
@@ -109,7 +114,7 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
                 style={{ zIndex: 10 - Math.abs(d) }}
                 initial={false}
                 animate={{ x: `${Math.sign(d) * place.x}%`, scale: place.scale, opacity: place.opacity }}
-                transition={{ duration: 0.6, ease: EASE }}
+                transition={move}
               >
                 {/* Every slide shows the same framed front, so nothing swaps
                     when a card reaches the centre. Side cards are a mouse
@@ -132,7 +137,7 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
                   className="pointer-events-none absolute inset-0 rounded-2xl bg-midnight"
                   initial={false}
                   animate={{ opacity: place.dim }}
-                  transition={{ duration: 0.6, ease: EASE }}
+                  transition={move}
                 />
               </motion.div>
             );
@@ -145,6 +150,6 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
           {`Pick ${active + 1} of ${total}: ${current.title}${flipped ? ", details shown" : ""}`}
         </p>
       </div>
-    </MotionConfig>
+    </>
   );
 }

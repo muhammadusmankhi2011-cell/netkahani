@@ -1,14 +1,8 @@
 "use client";
 
-import { createContext, use, useRef, useSyncExternalStore, type ReactNode } from "react";
-import {
-  motion,
-  useInView,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { createContext, use, useRef, type ReactNode } from "react";
+import { motion, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
+import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 
 /**
  * Scroll depth for the hero. The section measures how far it has scrolled
@@ -29,29 +23,21 @@ function useParallax(): ParallaxState {
   return state;
 }
 
-// Parallax only from tablet width up. useSyncExternalStore reads the media
-// query without a hydration mismatch (the server snapshot says "not wide").
-const WIDE = "(min-width: 768px)";
-const subscribeWide = (onChange: () => void) => {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-const useWideScreen = () =>
-  useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+// Parallax only from tablet width up, and only while the user's system
+// allows motion. Both checks react live (see useMediaQuery).
+const PARALLAX_QUERY = `(min-width: 768px) and ${MOTION_OK}`;
 
 type SectionProps = { labelledBy: string; className: string; children: ReactNode };
 
 export function ParallaxSection({ labelledBy, className, children }: SectionProps) {
   const ref = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
-  const wide = useWideScreen();
+  const enabled = useMediaQuery(PARALLAX_QUERY);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   // Drifting petals and lantern flicker pause while the hero is off screen.
   const inView = useInView(ref);
 
   return (
-    <ParallaxContext value={{ progress: scrollYProgress, enabled: wide && !reduceMotion }}>
+    <ParallaxContext value={{ progress: scrollYProgress, enabled }}>
       <section ref={ref} aria-labelledby={labelledBy} data-paused={!inView} className={className}>
         {children}
       </section>
