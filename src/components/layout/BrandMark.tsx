@@ -1,9 +1,10 @@
 import type { SVGProps } from "react";
 
 /**
- * The NetKahani mark: a Mughal arch with a lit doorway, the same doorway that
- * glows at the centre of the hero scene. Pure shapes (no text), so it stays
- * crisp at favicon size and never depends on a font loading.
+ * The NetKahani mark: the hero's cinema in miniature, a tower over a flat
+ * facade, a marquee band and a lit door. Flat-topped on purpose (the old
+ * arch read as a mosque doorway). Pure shapes (no text), so it stays crisp
+ * at favicon size and never depends on a font loading.
  */
 export function BrandMark(props: SVGProps<SVGSVGElement>) {
   return (
@@ -15,15 +16,16 @@ export function BrandMark(props: SVGProps<SVGSVGElement>) {
         </linearGradient>
       </defs>
       <path
-        d="M3 39V17C3 9.5 9.5 4.5 16 1.5C22.5 4.5 29 9.5 29 17V39Z"
+        d="M3 39V15H9V6H23V15H29V39Z"
         fill="#7A1630"
         stroke="#E6B450"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
+      <rect x="7" y="18" width="18" height="4" rx="1" fill="#F3D58A" />
       <path
         className="transition-opacity duration-300 ease-(--ease-out-soft)"
-        d="M10 39V25C10 20.5 12.8 18 16 16.2C19.2 18 22 20.5 22 25V39Z"
+        d="M11 39V27H21V39Z"
         fill="url(#nk-mark-door)"
       />
     </svg>
