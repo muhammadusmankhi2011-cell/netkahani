@@ -1,5 +1,12 @@
 import { getGenreById, parseSort } from "@/lib/genres";
 import { discoverGenre } from "@/lib/tmdb-browse";
+import { z } from "zod";
+
+const titlesQuerySchema = z.object({
+  genre: z.string().regex(/^\d+$/).transform(Number).refine(Number.isSafeInteger),
+  page: z.string().regex(/^\d+$/).transform(Number).refine((page) => page >= 2 && page <= 20),
+  sort: z.enum(["popular", "newest", "top-rated"]).optional(),
+});
 
 /**
  * GET /api/titles?genre=28&sort=popular&page=2
@@ -8,13 +15,15 @@ import { discoverGenre } from "@/lib/tmdb-browse";
  */
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const genre = getGenreById(Number(params.get("genre")));
-  const page = Number(params.get("page"));
+  const parsed = titlesQuerySchema.safeParse({
+    genre: params.get("genre"),
+    page: params.get("page"),
+    sort: params.get("sort") ?? undefined,
+  });
 
+  if (!parsed.success) return Response.json({ error: "Use a known genre, a whole page number from 2 to 20, and a valid sort." }, { status: 400 });
+  const genre = getGenreById(parsed.data.genre);
   if (!genre) return Response.json({ error: "Unknown genre." }, { status: 400 });
-  if (!Number.isInteger(page) || page < 2 || page > 20) {
-    return Response.json({ error: "page must be a whole number from 2 to 20." }, { status: 400 });
-  }
 
-  return Response.json(await discoverGenre(genre.id, parseSort(params.get("sort") ?? undefined), page));
+  return Response.json(await discoverGenre(genre.id, parseSort(parsed.data.sort), parsed.data.page));
 }

@@ -97,6 +97,7 @@ Exit check: a second test user cannot see or change the first user's list.
 
 ## Task claims
 (Add lines like `- [Claude] M3: genre sort control, branch feat/genre-sort`.)
+- [Codex] Backend hardening: accounts, My List, automated tests, SEO/performance, security review and README setup guide. Branch `feat/codex-backend`. Backend-only scope; UI needs later styling by Claude.
 - [Claude] Art pass (visual only): hero richness, card backs and carousel, gold discipline, FramedPanel + DuskBackdrop, GenreSceneHeader. Branch `feat/art-pass` (from `feat/dusk-journey`). Not touching `lib/`, `app/api/`, `supabase/`, data fetching, routes or trailer modal logic.
 - [Claude] M1b: hero layers and parallax, scroll journey, Tonight's picks carousel, ornate card frames, polish. Branch `feat/dusk-journey` (from `feat/ui-shell`). Same file ownership as M1.
 - [Claude] M1: static home page (theme, logo, navbar, hero, row, title card, footer, responsive), branch `feat/ui-shell`. Owns `src/app/`, `src/components/`, `src/data/`, styling. Not touching `src/lib/` or `supabase/`.

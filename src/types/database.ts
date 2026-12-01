@@ -9,7 +9,7 @@ export type Database = {
         Update: { display_name?: string | null };
         Relationships: [];
       };
-      watchlist: {
+      my_list: {
         Row: { id: string; user_id: string; tmdb_id: number; media_type: "movie" | "tv"; added_at: string };
         Insert: { id?: string; user_id: string; tmdb_id: number; media_type: "movie" | "tv"; added_at?: string };
         Update: never;

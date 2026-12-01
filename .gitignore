@@ -8,6 +8,9 @@ node_modules/
 out/
 build/
 
+# Supabase CLI version cache (regenerated locally)
+supabase/.temp/
+
 # env files (never commit secrets)
 .env
 .env.*

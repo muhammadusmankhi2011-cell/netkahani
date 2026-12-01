@@ -5,6 +5,7 @@ import type { Database } from "@/types/database";
 import { getSupabaseConfig } from "./env";
 
 export function createClient() {
-  const { url, key } = getSupabaseConfig();
-  return createBrowserClient<Database>(url, key);
+  const config = getSupabaseConfig();
+  if (!config) return null;
+  return createBrowserClient<Database>(config.url, config.key);
 }
