@@ -1,43 +1,57 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { GENRES, type SceneId } from "@/lib/genres";
+import { PageHeader } from "@/components/browse/PageHeader";
+import { SceneStill } from "@/components/browse/scene/scenes";
+import { DISTRICTS, GENRES, genresIn } from "@/lib/genres";
 
 export const metadata: Metadata = {
   title: "Genres",
   description: "Browse trailers by genre: every TMDB film genre, from action to westerns.",
 };
 
-// A small colour cue per scene so the grid has rhythm without images.
-// Muted tints of the brand palette; the text stays ink on surface.
-const SCENE_TINT: Record<SceneId, string> = {
-  "mountains-dawn": "from-[#5a4d8f]/35",
-  "truck-highway": "from-maroon/45",
-  "chai-dhaba": "from-[#a0461a]/35",
-  "cinema-hall": "from-[#4a2468]/45",
-  "rooftop-kites": "from-[#3f8f8a]/30",
-  "rain-neon": "from-[#1d2a5c]/60",
-};
+// Bento spans on wide screens (six columns): a big neon street, then the
+// rest in pairs and threes, so the six tiles never line up as a plain grid.
+const SPANS = ["lg:col-span-4 lg:row-span-2", "lg:col-span-2 lg:row-span-2", "lg:col-span-2", "lg:col-span-2", "lg:col-span-2", "lg:col-span-6"];
 
+/**
+ * Genres as a map of the town: the six illustrated corners (the same scenes
+ * as the home page chapters), each holding its genres as chips. One tap on
+ * a chip opens that genre. Every genre appears exactly once.
+ */
 export default function GenresPage() {
   return (
-    <section className="gutter mx-auto max-w-7xl pt-28 pb-20 sm:pt-32">
-      <h1 className="font-display text-hero font-semibold text-balance text-ink">Browse by genre</h1>
-      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-ink-muted">
-        Every genre on TMDB. Pick a mood, then sort by what’s popular, newest or best rated.
-      </p>
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {GENRES.map((genre) => (
-          <li key={genre.slug}>
-            <Link
-              href={`/genres/${genre.slug}`}
-              className={`group flex min-h-32 flex-col rounded-2xl border border-ink/10 bg-linear-to-br ${SCENE_TINT[genre.scene]} to-surface to-70% p-5 transition-[transform,border-color] duration-200 ease-(--ease-out-soft) hover:-translate-y-1 hover:border-ink/35 focus-visible:-translate-y-1`}
-            >
-              <h2 className="font-display text-2xl font-semibold text-ink">{genre.label}</h2>
-              <p className="mt-2 leading-relaxed text-pretty text-ink-muted">{genre.description}</p>
-            </Link>
+    <>
+      <PageHeader
+        scene="dusk"
+        title="Pick a corner of town"
+        description={`${GENRES.length} genres in six corners. Each one opens its trailers, sorted by what’s popular, newest or best rated.`}
+      />
+      <ul className="gutter mx-auto grid max-w-[1600px] gap-3 pb-(--space-section) sm:grid-cols-2 md:gap-4 lg:auto-rows-[minmax(15rem,auto)] lg:grid-cols-6">
+        {DISTRICTS.map((district, i) => (
+          <li
+            key={district.scene}
+            className={`nk-reveal group/district relative isolate flex min-h-64 flex-col [--art-h:20rem] justify-end overflow-hidden rounded-2xl ring-1 ring-ink/10 ${SPANS[i]} ${i === 0 ? "sm:col-span-2" : ""} ${i === 5 ? "sm:col-span-2" : ""}`}
+          >
+            <div aria-hidden="true" className="absolute inset-0 -z-10 transition-transform duration-700 ease-(--ease-ui) group-hover/district:scale-[1.03]">
+              <SceneStill scene={district.scene} />
+            </div>
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-midnight via-midnight/75 via-45% to-midnight/5" />
+            <div className="p-5 sm:p-6">
+              <h2 className="font-display text-2xl font-semibold text-ink md:text-3xl">{district.name}</h2>
+              <p className="mt-1.5 max-w-md text-pretty text-ink/80">{district.line}</p>
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label={`Genres ${district.name.toLowerCase()}`}>
+                {genresIn(district.scene).map((genre) => (
+                  <li key={genre.slug}>
+                    <Link href={`/genres/${genre.slug}`} className="nk-chip font-semibold">
+                      {genre.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }

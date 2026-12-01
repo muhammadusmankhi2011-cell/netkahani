@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { HomeIcon } from "lucide-react";
-import { FrameSprite, OrnateFrame } from "@/components/browse/frame/OrnateFrame";
-import { PickArt } from "@/components/browse/picks/PickArt";
+import { HomeIcon, SearchIcon } from "lucide-react";
+import { FrameSprite } from "@/components/browse/frame/OrnateFrame";
+import { PageHeader } from "@/components/browse/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
@@ -10,35 +10,36 @@ import { Navbar } from "@/components/layout/Navbar";
 export const metadata: Metadata = { title: "Page not found" };
 
 /**
- * Shown for any address that doesn't exist, including unknown title ids.
- * An empty state in the brand's own voice: a framed
- * cinema screen (illustration is allowed in empty states, CLAUDE.md) and one
- * clear way back.
+ * Shown for any address that doesn't exist, including unknown title ids:
+ * the empty highway at dusk (illustration belongs in empty states,
+ * CLAUDE.md), a line in the site's voice, and two clear ways on.
  */
 export default function NotFound() {
   return (
     <>
       <FrameSprite />
       <Navbar />
-      <main id="main" className="gutter flex min-h-[80svh] items-center pt-28 pb-16">
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-center gap-10 md:flex-row md:gap-16">
-          <div aria-hidden="true" className="relative aspect-2/3 w-44 shrink-0 overflow-hidden rounded-2xl md:w-60">
-            <PickArt variant={1} />
-            <OrnateFrame />
-          </div>
-          <div className="text-center md:text-left">
-            <h1 className="font-display text-section font-semibold text-balance">This story isn’t written yet</h1>
-            <p className="mt-4 max-w-md leading-relaxed text-pretty text-ink-muted">
-              The page you followed doesn’t exist. Tonight’s stories, and every trailer, start from the home page.
-            </p>
-            <Button asChild className="mt-8">
+      <main id="main">
+        <PageHeader
+          scene="truck-highway"
+          title="This road doesn’t go anywhere"
+          description="The page you followed doesn’t exist, or the film was taken down. Every trailer starts from the home page."
+        >
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
               <Link href="/">
                 <HomeIcon aria-hidden="true" />
-                Go to the home page
+                Back to the home page
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/search">
+                <SearchIcon aria-hidden="true" />
+                Search trailers
               </Link>
             </Button>
           </div>
-        </div>
+        </PageHeader>
       </main>
       <Footer />
     </>

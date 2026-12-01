@@ -3,8 +3,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GenreResults } from "@/components/browse/GenreResults";
-import { GenreSceneHeader } from "@/components/browse/scene/GenreSceneHeader";
-import { GENRE_SORTS, getGenre, parseSort, type GenreSort } from "@/lib/genres";
+import { PageHeader, PageHeaderSkeleton } from "@/components/browse/PageHeader";
+import { TitleGridSkeleton } from "@/components/browse/TitleGrid";
+import { SegmentedLinks } from "@/components/ui/segmented";
+import { DISTRICTS, GENRE_SORTS, genresIn, getGenre, parseSort, type Genre, type GenreSort } from "@/lib/genres";
 import { discoverGenre } from "@/lib/tmdb-browse";
 
 type GenrePageProps = {
@@ -34,34 +36,45 @@ async function GenrePageContent({ params, searchParams }: GenrePageProps) {
 
   return (
     <>
-      <GenreSceneHeader scene={genre.scene} title={genre.label} description={genre.description}>
+      <PageHeader scene={genre.scene} title={genre.label} description={genre.description}>
         <SortLinks slug={genre.slug} current={sort} />
-      </GenreSceneHeader>
-      <section aria-label={`${genre.label} titles`} className="gutter mx-auto max-w-7xl pb-20">
+      </PageHeader>
+      <section aria-label={`${genre.label} titles`} className="gutter mx-auto max-w-[1600px] pt-4">
         {/* key: a new sort starts a fresh list instead of appending to the old one. */}
         <GenreResults key={sort} genreId={genre.id} genreLabel={genre.label} sort={sort} initial={first.titles} initialHasMore={first.hasMore} />
       </section>
+      <Neighbours genre={genre} />
     </>
   );
 }
 
 /** Sort options as links, so each sort has its own shareable URL and back works. */
 function SortLinks({ slug, current }: { slug: string; current: GenreSort }) {
+  const items = GENRE_SORTS.map((option) => ({
+    ...option,
+    href: option.value === "popular" ? `/genres/${slug}` : `/genres/${slug}?sort=${option.value}`,
+  }));
+  return <SegmentedLinks items={items} value={current} label="Sort titles" />;
+}
+
+/** The other genres in the same corner of town, then the way back to all of them. */
+function Neighbours({ genre }: { genre: Genre }) {
+  const district = DISTRICTS.find((item) => item.scene === genre.scene);
+  const others = genresIn(genre.scene).filter((item) => item.slug !== genre.slug);
   return (
-    <nav aria-label="Sort titles" className="mt-5">
-      <ul className="flex flex-wrap gap-2">
-        {GENRE_SORTS.map((option) => (
-          <li key={option.value}>
-            <Link
-              href={option.value === "popular" ? `/genres/${slug}` : `/genres/${slug}?sort=${option.value}`}
-              aria-current={option.value === current ? "true" : undefined}
-              scroll={false}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink/25 px-4 text-sm font-medium text-ink/85 transition-[background-color,border-color] duration-200 ease-(--ease-out-soft) hover:border-ink/50 aria-[current=true]:border-ink aria-[current=true]:bg-ink aria-[current=true]:text-midnight"
-            >
-              {option.label}
-            </Link>
+    <nav aria-labelledby="neighbours-heading" className="gutter mx-auto mt-(--space-section) max-w-[1600px] border-t border-ink/10 pt-10 pb-4">
+      <h2 id="neighbours-heading" className="font-display text-row-title font-semibold text-ink">
+        {district ? `More ${district.name.charAt(0).toLowerCase()}${district.name.slice(1)}` : "More genres"}
+      </h2>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {others.map((item) => (
+          <li key={item.slug}>
+            <Link href={`/genres/${item.slug}`} className="nk-chip font-semibold">{item.label}</Link>
           </li>
         ))}
+        <li>
+          <Link href="/genres" className="nk-chip">All genres</Link>
+        </li>
       </ul>
     </nav>
   );
@@ -69,11 +82,11 @@ function SortLinks({ slug, current }: { slug: string; current: GenreSort }) {
 
 function GenrePageFallback() {
   return (
-    <div className="gutter mx-auto max-w-7xl pt-28 pb-20 sm:pt-32" aria-busy="true">
-      <div className="h-12 w-56 animate-pulse rounded-lg bg-surface" />
-      <div className="mt-4 h-5 max-w-xl animate-pulse rounded bg-surface" />
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-2/3 animate-pulse rounded-xl bg-surface" />)}
+    <div role="status">
+      <span className="sr-only">Loading titles…</span>
+      <PageHeaderSkeleton />
+      <div className="gutter mx-auto max-w-[1600px] pt-4">
+        <TitleGridSkeleton />
       </div>
     </div>
   );

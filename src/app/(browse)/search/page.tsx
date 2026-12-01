@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SearchShell } from "@/components/browse/SearchShell";
-import { TitleGrid } from "@/components/browse/TitleGrid";
+import { PageHeader } from "@/components/browse/PageHeader";
+import { SearchField, SearchProvider, SearchResults } from "@/components/browse/SearchShell";
+import { TitleGrid, TitleGridSkeleton } from "@/components/browse/TitleGrid";
 import { GENRES } from "@/lib/genres";
-import { searchTitles } from "@/lib/tmdb";
+import { getTrending, searchTitles } from "@/lib/tmdb";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -15,60 +16,80 @@ type SearchPageProps = { searchParams: Promise<{ q?: string | string[] }> };
 
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
-    <section className="gutter mx-auto max-w-7xl pt-28 pb-20 sm:pt-32">
-      <h1 className="font-display text-hero font-semibold text-balance text-ink">Search trailers</h1>
-      <Suspense fallback={<SearchShell initialQuery="">{null}</SearchShell>}>
-        <SearchWithResults searchParams={searchParams} />
+    <SearchProvider>
+      <Suspense fallback={<SearchPageBody query="" />}>
+        <SearchWithQuery searchParams={searchParams} />
       </Suspense>
-    </section>
+    </SearchProvider>
   );
 }
 
-async function SearchWithResults({ searchParams }: SearchPageProps) {
+async function SearchWithQuery({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const query = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim() ?? "";
-  const titles = query ? await searchTitles(query) : [];
+  return <SearchPageBody query={query} />;
+}
 
+function SearchPageBody({ query }: { query: string }) {
   return (
-    <SearchShell initialQuery={query}>
-      {!query ? (
-        <EmptyState />
-      ) : titles.length > 0 ? (
-        <div className="mt-10">
-          <h2 className="font-display text-row-title font-semibold text-ink">
-            {titles.length} {titles.length === 1 ? "result" : "results"} for “{query}”
-          </h2>
-          <div className="mt-6"><TitleGrid titles={titles} /></div>
-        </div>
-      ) : (
-        <div className="mt-10">
-          <h2 className="font-display text-row-title font-semibold text-ink">No titles matched “{query}”</h2>
-          <p className="mt-2 text-ink-muted">Check the spelling, try fewer words, or browse a genre instead.</p>
-          <GenreShortcuts />
-        </div>
-      )}
-    </SearchShell>
+    <>
+      <PageHeader scene="chai-dhaba" size="short" title="Search every trailer" description="Any film or series on TMDB. Results appear as you type.">
+        <SearchField initialQuery={query} />
+      </PageHeader>
+      <section aria-label="Results" className="gutter mx-auto max-w-[1600px] pt-6">
+        <SearchResults>
+          <Suspense key={query} fallback={<TitleGridSkeleton />}>
+            {query ? <Results query={query} /> : <Suggestions heading="Popular right now" />}
+          </Suspense>
+        </SearchResults>
+      </section>
+    </>
   );
 }
 
-function EmptyState() {
+async function Results({ query }: { query: string }) {
+  const titles = await searchTitles(query);
+  if (titles.length === 0) {
+    return (
+      <div>
+        <h2 className="font-display text-row-title font-semibold text-ink">Nothing matched “{query}”</h2>
+        <p className="mt-2 max-w-xl text-ink-muted">Check the spelling or try fewer words. Or pick a mood instead:</p>
+        <MoodChips />
+        <div className="mt-(--space-block)">
+          <Suggestions heading="Or start with what’s popular" />
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className="mt-10">
-      <p className="text-ink-muted">Start typing a film or series name. Results appear as you type.</p>
-      <GenreShortcuts />
+    <div>
+      <h2 className="font-display text-row-title font-semibold text-ink">
+        {titles.length} {titles.length === 1 ? "result" : "results"} for “{query}”
+      </h2>
+      <div className="mt-6"><TitleGrid titles={titles} /></div>
     </div>
   );
 }
 
-function GenreShortcuts() {
+/** What to show before anyone types: this week's trending titles, and the moods. */
+async function Suggestions({ heading }: { heading: string }) {
+  const trending = (await getTrending()).slice(0, 12);
   return (
-    <nav aria-label="Browse a genre instead" className="mt-6">
+    <div>
+      <h2 className="font-display text-row-title font-semibold text-ink">{heading}</h2>
+      {heading === "Popular right now" && <MoodChips />}
+      <div className="mt-8"><TitleGrid titles={trending} /></div>
+    </div>
+  );
+}
+
+function MoodChips() {
+  return (
+    <nav aria-label="Browse a genre instead" className="mt-4">
       <ul className="flex flex-wrap gap-2">
-        {GENRES.slice(0, 10).map((genre) => (
+        {GENRES.map((genre) => (
           <li key={genre.slug}>
-            <Link href={`/genres/${genre.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-ink/20 px-4 text-sm text-ink/85 transition-colors duration-200 hover:border-ink/50">
-              {genre.label}
-            </Link>
+            <Link href={`/genres/${genre.slug}`} className="nk-chip">{genre.label}</Link>
           </li>
         ))}
       </ul>

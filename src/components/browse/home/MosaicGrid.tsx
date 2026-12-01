@@ -34,7 +34,7 @@ export function MosaicGrid({ id, heading, description, titles, link, level }: Mo
 }
 
 function MosaicTile({ title, index, big }: { title: Title; index: number; big: boolean }) {
-  const image = tmdbImageUrl(title.backdropPath, big ? "original" : "w780");
+  const image = tmdbImageUrl(title.backdropPath, big ? "w1280" : "w780");
   const rating = formatRating(title.voteAverage);
   return (
     <li className={`group/tile relative ${big ? "col-span-2 lg:row-span-2" : ""}`}>

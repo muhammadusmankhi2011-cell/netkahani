@@ -32,9 +32,9 @@ const COLUMNS = [
 ] as const;
 
 const link =
-  // Brightens by opacity (motion rules: transform/opacity only). 75% ink on
-  // midnight is still about 10:1 contrast.
-  "inline-flex min-h-11 items-center rounded-md text-ink opacity-75 transition-opacity duration-200 ease-(--ease-out-soft) hover:opacity-100";
+  // The site's one link look (.nk-link: a line draws in from the left), and
+  // it brightens by opacity. 80% ink on midnight is still about 11:1.
+  "nk-link inline-flex min-h-11 items-center text-ink opacity-80 transition-opacity duration-150 ease-(--ease-ui) hover:opacity-100 before:opacity-0!";
 
 /**
  * Site footer. The TMDB notice is required by TMDB's API terms and must keep
@@ -53,7 +53,7 @@ async function CopyrightYear() {
 
 export function Footer() {
   return (
-    <footer className="gutter mt-20 border-t border-ink/10 pt-12 pb-8 text-sm text-ink-muted">
+    <footer className="gutter mt-(--space-section) border-t border-ink/10 pt-12 pb-8 text-sm text-ink-muted">
       <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="flex flex-col gap-3">
           <Logo withUrdu={false} />
@@ -63,7 +63,7 @@ export function Footer() {
         </div>
         {COLUMNS.map((column) => (
           <nav key={column.heading} aria-label={`Footer: ${column.heading}`}>
-            <h2 className="text-xs font-semibold tracking-wide text-ink">{column.heading}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{column.heading}</h2>
             <ul className="mt-2">
               {column.links.map((item) => (
                 <li key={item.href}>
@@ -80,7 +80,7 @@ export function Footer() {
       <div className="mt-10 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs leading-relaxed md:flex-row md:items-baseline md:justify-between">
         <p className="max-w-xl text-pretty">
           Film and series data from{" "}
-          <a href="https://www.themoviedb.org" className="text-ink underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
+          <a href="https://www.themoviedb.org" className="nk-link text-ink">
             TMDB
           </a>
           . This product uses the TMDB API but is not endorsed or certified by TMDB. Trailers play from YouTube.

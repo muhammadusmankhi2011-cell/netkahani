@@ -18,7 +18,7 @@ type SpotlightProps = { id: string; title: Title; trailer: Trailer | null };
  * and the bottom where the words sit, and the trailer is one press away.
  */
 export function Spotlight({ id, title, trailer }: SpotlightProps) {
-  const backdrop = tmdbImageUrl(title.backdropPath, "original");
+  const backdrop = tmdbImageUrl(title.backdropPath, "w1280");
   const rating = formatRating(title.voteAverage);
   const href = `/title/${title.id}?type=${title.mediaType}`;
   return (

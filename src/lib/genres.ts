@@ -58,3 +58,38 @@ export function parseSort(value: string | string[] | undefined): GenreSort {
   const sort = Array.isArray(value) ? value[0] : value;
   return GENRE_SORTS.some((option) => option.value === sort) ? (sort as GenreSort) : "popular";
 }
+
+/**
+ * The six scenes as corners of the town, for the Genres page: each one's
+ * name, a line in the site's voice, and (derived) the genres it holds.
+ * Ordered as the page lays them out.
+ */
+export const DISTRICTS: Array<{ scene: SceneId; name: string; line: string }> = [
+  { scene: "rain-neon", name: "Down the neon street", line: "Rain, shadows and somebody who isn’t telling the truth." },
+  { scene: "chai-dhaba", name: "At the chai dhaba", line: "Love, music and family arguments over a cup that went cold." },
+  { scene: "truck-highway", name: "On the highway", line: "Engines, battles and long roads with no speed limit." },
+  { scene: "rooftop-kites", name: "Up on the rooftops", line: "Laughter, cartoons and films for the whole house." },
+  { scene: "mountains-dawn", name: "In the mountains", line: "Quests, magic and the view from the top." },
+  { scene: "cinema-hall", name: "Inside the old cinema", line: "True stories, history and films made for TV." },
+];
+
+export function genresIn(scene: SceneId): Genre[] {
+  return GENRES.filter((genre) => genre.scene === scene);
+}
+
+// TMDB names a few genres differently from our labels (and series have
+// combined genres like "Action & Adventure"): map them to our slugs.
+const NAME_ALIASES: Record<string, string> = {
+  "science fiction": "sci-fi",
+  "sci-fi & fantasy": "sci-fi",
+  "action & adventure": "action",
+  "war & politics": "war",
+  kids: "family",
+};
+
+/** Our genre for a TMDB genre name ("Science Fiction" → Sci-fi), if we have one. */
+export function genreForName(name: string): Genre | undefined {
+  const key = name.toLowerCase();
+  const slug = NAME_ALIASES[key];
+  return slug ? getGenre(slug) : GENRES.find((genre) => genre.label.toLowerCase() === key);
+}

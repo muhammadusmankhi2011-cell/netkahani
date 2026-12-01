@@ -60,17 +60,25 @@ export function getTitlesByGenre(genreId: number, mediaType: MediaType = "movie"
 /** Finds a title and its trailer metadata. Mock IDs can still resolve from the static seed data. */
 export async function getTitleDetails(id: number, mediaType: MediaType): Promise<TitleDetails | null> {
   const endpoint = mediaType === "movie" ? "movie" : "tv";
-  const data = await request<TmdbListItem>(`/${endpoint}/${id}?append_to_response=credits,videos`);
+  // One request for the title, its cast, its videos and "more like this".
+  const data = await request<TmdbListItem>(`/${endpoint}/${id}?append_to_response=credits,videos,recommendations`);
   if (!data) {
     const mock = MOCK_TITLES.find((title) => title.id === id && title.mediaType === mediaType);
-    return mock ? { ...mock, runtime: null, cast: [], videos: [] } : null;
+    return mock ? { ...mock, runtime: null, tagline: null, cast: [], videos: [], similar: [] } : null;
   }
 
   return {
     ...mapTitle(data, mediaType),
     runtime: data.runtime ?? data.episode_run_time?.[0] ?? null,
-    cast: (data.credits?.cast ?? []).slice(0, 10).map((person) => person.name),
+    tagline: data.tagline?.trim() || null,
+    cast: (data.credits?.cast ?? []).slice(0, 12).map((person) => ({
+      name: person.name,
+      character: person.character?.trim() || null,
+      profilePath: person.profile_path ?? null,
+    })),
     videos: (data.videos?.results ?? []).map(mapVideo),
+    // Recommendations come without a media_type on this endpoint: same as the title's.
+    similar: (data.recommendations?.results ?? []).slice(0, 18).map((item) => mapTitle(item, mediaType)),
   };
 }
 
@@ -121,7 +129,7 @@ export async function getTitleDetailsById(id: number, mediaType?: MediaType): Pr
   if (mediaType) return getTitleDetails(id, mediaType);
 
   const mock = MOCK_TITLES.find((title) => title.id === id);
-  if (mock) return { ...mock, runtime: null, cast: [], videos: [] };
+  if (mock) return { ...mock, runtime: null, tagline: null, cast: [], videos: [], similar: [] };
 
   const [movie, tv] = await Promise.all([getTitleDetails(id, "movie"), getTitleDetails(id, "tv")]);
   return movie ?? tv;

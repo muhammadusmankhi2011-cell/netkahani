@@ -15,7 +15,9 @@ export type TmdbListItem = {
   runtime?: number | null;
   episode_run_time?: number[];
   media_type?: "movie" | "tv" | "person";
-  credits?: { cast?: { name: string }[] };
+  tagline?: string | null;
+  credits?: { cast?: { name: string; character?: string | null; profile_path?: string | null }[] };
+  recommendations?: { results?: TmdbListItem[] };
   videos?: { results?: TmdbVideoResponseItem[] };
 };
 

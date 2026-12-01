@@ -37,9 +37,12 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
     <article className="group/card relative" onPointerEnter={wake} onFocusCapture={wake}>
       <Link
         href={href}
-        className="relative block aspect-2/3 overflow-hidden rounded-xl bg-surface ring-1 ring-ink/5 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) group-hover/card:-translate-y-1 group-hover/card:ring-ink/30 focus-visible:-translate-y-1"
+        className="relative block aspect-2/3 overflow-hidden rounded-xl bg-surface ring-1 ring-ink/8 shadow-[0_14px_30px_-18px_rgb(0_0_0/0.9)] transition-transform duration-200 ease-(--ease-ui) group-hover/card:-translate-y-0.5 focus-visible:-translate-y-0.5"
       >
-        <TitlePoster title={title} alt="" sizes="(max-width: 640px) 44vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 15vw" />
+        {/* The poster zooms a touch inside its frame; the frame never grows. */}
+        <span className="absolute inset-0 transition-transform duration-500 ease-(--ease-ui) group-hover/card:scale-[1.03]">
+          <TitlePoster title={title} alt="" sizes="(max-width: 640px) 44vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 15vw" />
+        </span>
         <span className="sr-only">
           {title.title}
           {title.year !== null && `, ${title.year}`}
@@ -51,25 +54,42 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
             {rating}
           </span>
         )}
-        {/* Preview on hover/focus (mouse and trackpad only; touch taps go straight to the title). */}
-        <span aria-hidden="true" className="absolute inset-0 hidden flex-col bg-midnight/92 opacity-0 transition-opacity duration-300 ease-(--ease-out-soft) group-focus-within/card:opacity-100 group-hover/card:opacity-100 pointer-fine:flex">
+        {/* Preview on hover/focus (mouse and trackpad only; touch taps go
+            straight to the title). It waits 180ms for the pointer to settle,
+            so sweeping across a row doesn't flash every card; leaving is
+            immediate (the delay is on the hover state only). */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 hidden flex-col bg-midnight/94 opacity-0 transition-opacity duration-200 ease-(--ease-ui) group-focus-within/card:opacity-100 group-hover/card:opacity-100 group-hover/card:[transition-delay:180ms] pointer-fine:flex"
+        >
           <span className="relative block aspect-video w-full shrink-0 bg-surface">
             {previewed && backdrop && <Image src={backdrop} alt="" fill sizes="240px" className="object-cover" />}
+            <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-midnight/94" />
           </span>
-          <span className="flex min-h-0 flex-1 flex-col gap-1.5 p-3">
+          <span className="flex min-h-0 flex-1 flex-col gap-1.5 px-3 pt-1 pb-3">
+            <span className="line-clamp-2 font-display text-[0.95rem] leading-snug font-semibold text-ink">{title.title}</span>
+            <span className="flex items-center gap-2 text-[0.6875rem] text-ink-muted tabular-nums">
+              {title.year !== null && <span>{title.year}</span>}
+              {rating && (
+                <span className="inline-flex items-center gap-0.5">
+                  <StarIcon className="size-3 fill-current text-gold-soft" />
+                  {rating}
+                </span>
+              )}
+            </span>
             {title.genres.length > 0 && (
               <span className="flex flex-wrap gap-1">
                 {title.genres.slice(0, 2).map((genre) => (
-                  <span key={genre} className="rounded-full border border-ink/20 px-2 py-0.5 text-[0.6875rem] text-ink/85">{genre}</span>
+                  <span key={genre} className="rounded-full px-2 py-0.5 text-[0.6875rem] text-ink/85 ring-1 ring-ink/20">{genre}</span>
                 ))}
               </span>
             )}
-            <span className="line-clamp-4 text-xs leading-relaxed text-ink/85">{title.overview || "No synopsis yet."}</span>
+            <span className="line-clamp-3 text-xs leading-relaxed text-ink/80">{title.overview || "No synopsis yet."}</span>
           </span>
         </span>
       </Link>
       {index !== undefined && (
-        <div className="absolute top-2 right-2 opacity-100 transition-opacity duration-200 pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
+        <div className="absolute top-2 right-2 opacity-100 transition-opacity duration-200 ease-(--ease-ui) pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
           <PlayTrailerButton index={index} variant="icon" className="size-10" />
         </div>
       )}

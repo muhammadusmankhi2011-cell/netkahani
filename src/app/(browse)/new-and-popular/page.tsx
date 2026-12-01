@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { NewPopularTabs } from "@/components/browse/NewPopularTabs";
-import { TitleGrid } from "@/components/browse/TitleGrid";
+import { PageHeader } from "@/components/browse/PageHeader";
+import { TitleGrid, TitleGridSkeleton } from "@/components/browse/TitleGrid";
 import { UpcomingList } from "@/components/browse/UpcomingList";
 import { NEW_TABS, parseTab, type NewTab } from "@/lib/new-tabs";
 import { getPopularPage, getTopRatedPage, getUpcomingWithTrailers } from "@/lib/tmdb-browse";
@@ -15,15 +16,18 @@ type Props = { searchParams: Promise<{ tab?: string | string[] }> };
 
 export default function NewAndPopularPage({ searchParams }: Props) {
   return (
-    <section className="gutter mx-auto max-w-7xl pt-28 pb-20 sm:pt-32">
-      <h1 className="font-display text-hero font-semibold text-balance text-ink">New & Popular</h1>
-      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-ink-muted">
-        What everyone is watching this week, what opens next, and the films people rate highest.
-      </p>
-      <Suspense fallback={<PanelSkeleton />}>
-        <TabsWithPanel searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <>
+      <PageHeader
+        scene="rain-neon"
+        title="New & Popular"
+        description="What everyone is watching this week, what opens next, and the films people rate highest."
+      />
+      <section aria-label="Lists" className="gutter mx-auto max-w-[1600px] pt-2">
+        <Suspense fallback={<PanelSkeleton />}>
+          <TabsWithPanel searchParams={searchParams} />
+        </Suspense>
+      </section>
+    </>
   );
 }
 
@@ -45,12 +49,13 @@ async function Panel({ tab }: { tab: NewTab }) {
 
 function PanelSkeleton() {
   return (
-    <div className="mt-8" aria-busy="true">
-      <div className="flex gap-2">
-        {NEW_TABS.map((item) => <div key={item.value} className="h-11 w-32 animate-pulse rounded-full bg-surface" />)}
+    <div role="status">
+      <span className="sr-only">Loading the list…</span>
+      <div aria-hidden="true" className="flex w-fit gap-1 rounded-full bg-surface/80 p-1 ring-1 ring-ink/10">
+        {NEW_TABS.map((item) => <div key={item.value} className="nk-skeleton h-11 w-28 rounded-full" />)}
       </div>
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-2/3 animate-pulse rounded-xl bg-surface" />)}
+      <div className="mt-10">
+        <TitleGridSkeleton />
       </div>
     </div>
   );

@@ -1,14 +1,21 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StarIcon } from "lucide-react";
+import { FactList } from "@/components/browse/FactList";
+import { OrnateFrame } from "@/components/browse/frame/OrnateFrame";
 import { PlayTrailerButton } from "@/components/browse/player/PlayTrailerButton";
 import { toPlayItem } from "@/components/browse/player/types";
-import { TitlePoster } from "@/components/browse/TitlePoster";
-import { FramedPanel } from "@/components/browse/frame/FramedPanel";
+import { RowList } from "@/components/browse/Row";
 import { DuskBackdrop } from "@/components/browse/scene/DuskBackdrop";
+import { CastRow, TrailerThumbs } from "@/components/browse/title/TitleSections";
+import { TitlePoster } from "@/components/browse/TitlePoster";
+import { genreForName } from "@/lib/genres";
 import { getBestTrailer, getTitleDetailsById } from "@/lib/tmdb";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
+import { getOfficialTrailers } from "@/lib/trailer";
 import type { MediaType } from "@/types/title";
 
 type TitlePageProps = {
@@ -43,6 +50,20 @@ export default function TitlePage({ params, searchParams }: TitlePageProps) {
   );
 }
 
+/** "148" → "2h 28m". */
+function runtimeText(minutes: number | null): string | null {
+  if (!minutes) return null;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/**
+ * A title's own page: its still runs full-bleed behind a dusk wash, the
+ * poster stands in the ornate frame (the one framed card on the page), and
+ * the glowing Play trailer button is the first thing to press. Below: every
+ * official trailer, the cast with photos, and more like it.
+ */
 async function TitlePageContent({ params, searchParams }: TitlePageProps) {
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = Number(rawId);
@@ -52,68 +73,91 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
   if (!title) notFound();
 
   const trailer = getBestTrailer(title.videos);
-  const backdrop = tmdbImageUrl(title.backdropPath, "w780");
+  const trailers = getOfficialTrailers(title.videos);
+  const backdrop = tmdbImageUrl(title.backdropPath, "w1280");
+  const rating = title.voteAverage > 0 ? title.voteAverage.toFixed(1) : null;
 
   return (
-    <section className="relative isolate overflow-hidden pt-28 pb-20 sm:pt-32">
-      <DuskBackdrop image={backdrop ? <Image src={backdrop} alt="" fill priority sizes="100vw" className="object-cover object-top opacity-60" /> : undefined} />
-      <div className="gutter mx-auto max-w-6xl">
-        <FramedPanel as="article" tone="maroon" glow>
-          <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[minmax(13rem,18rem)_1fr] md:items-start lg:gap-12">
-            <div className="relative mx-auto aspect-2/3 w-full max-w-[18rem] overflow-hidden rounded-xl border border-ink/20 bg-surface shadow-[0_18px_50px_rgb(0_0_0/0.45)] md:mx-0">
-              <TitlePoster title={title} alt={`Poster for ${title.title}`} sizes="(max-width: 768px) 70vw, 18rem" priority />
+    <>
+      <section aria-labelledby="title-heading" className="relative isolate overflow-hidden pt-28 pb-(--space-block) sm:pt-36 lg:flex lg:min-h-[min(92svh,900px)] lg:flex-col lg:justify-end">
+        <DuskBackdrop image={backdrop ? <Image src={backdrop} alt="" fill priority sizes="100vw" className="object-cover object-[50%_20%] opacity-70" /> : undefined} />
+        {/* Night gathers on the left behind the words. */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.92)_10%,rgb(11_16_32/0.55)_50%,transparent_85%)]" />
+        <div className="gutter mx-auto grid max-w-[1400px] items-end gap-10 md:grid-cols-[minmax(13rem,19rem)_1fr] lg:gap-16">
+          <div className="relative mx-auto aspect-2/3 w-[min(68vw,19rem)] animate-rise md:mx-0 md:w-full">
+            <div className="absolute inset-[3%] overflow-hidden rounded-lg bg-surface shadow-[0_30px_60px_-20px_rgb(0_0_0/0.9)]">
+              <TitlePoster title={title} alt={`Poster for ${title.title}`} sizes="(max-width: 768px) 68vw, 19rem" priority />
             </div>
-            <div className="max-w-3xl">
-              <p className="text-sm font-medium text-ink-muted">{title.mediaType === "movie" ? "Film" : "Series"}</p>
-              <h1 className="mt-2 font-display text-hero font-semibold tracking-[-0.02em] text-balance text-ink">{title.title}</h1>
-              <p className="mt-4 text-sm leading-relaxed text-ink-muted">
-                {title.year ?? "Year unknown"}
-                {title.runtime !== null && ` · ${title.runtime} min`}
-                {title.genres.length > 0 && ` · ${title.genres.join(", ")}`}
-              </p>
-              {/* TMDB reports 0 for titles nobody has rated yet; "0.0 / 10" would read as a terrible score. */}
-              <p className="mt-3 inline-flex rounded-full border border-ink/20 bg-midnight/60 px-3 py-1 text-sm font-medium text-ink">
-                {title.voteAverage > 0 ? (
-                  <>
-                    {title.voteAverage.toFixed(1)} <span className="ml-1 text-ink-muted">/ 10</span>
-                  </>
-                ) : (
-                  <span className="text-ink-muted">Not yet rated</span>
-                )}
-              </p>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-ink/90">{title.overview || "No synopsis is available for this title."}</p>
-              <div id="trailer" className="mt-7">
-                <PlayTrailerButton queue={[toPlayItem(title, trailer)]} index={0} />
-              </div>
-              <section aria-labelledby="cast-heading" className="mt-10 border-t border-ink/15 pt-6">
-                <h2 id="cast-heading" className="font-display text-2xl font-semibold text-ink">Top cast</h2>
-                {title.cast.length > 0 ? (
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {title.cast.slice(0, 8).map((person) => (
-                      <li key={person} className="rounded-full border border-ink/15 bg-surface px-3 py-1.5 text-sm text-ink-muted">{person}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-sm text-ink-muted">Cast details are not available.</p>
-                )}
-              </section>
+            <OrnateFrame />
+          </div>
+          <div className="max-w-3xl pb-2">
+            <h1 id="title-heading" className="animate-rise font-display text-hero font-semibold tracking-[-0.02em] text-balance text-ink [animation-delay:60ms]">
+              {title.title}
+            </h1>
+            {title.tagline && <p className="mt-3 animate-rise font-display text-xl text-pretty text-ink/80 italic [animation-delay:120ms]">{title.tagline}</p>}
+            <div className="mt-5 flex animate-rise flex-wrap items-center gap-x-5 gap-y-3 [animation-delay:180ms]">
+              {rating ? (
+                <span className="inline-flex items-center gap-1.5 text-lg font-semibold text-ink tabular-nums">
+                  <StarIcon aria-hidden="true" className="size-5 fill-current text-gold-soft" />
+                  {rating}
+                  <span className="text-sm font-normal text-ink-muted">/ 10</span>
+                </span>
+              ) : (
+                <span className="text-sm text-ink-muted">Not yet rated</span>
+              )}
+              <FactList className="text-base" facts={[title.mediaType === "movie" ? "Film" : "Series", title.year ?? "Year unknown", runtimeText(title.runtime)]} />
+            </div>
+            {title.genres.length > 0 && (
+              <ul aria-label="Genres" className="mt-4 flex animate-rise flex-wrap gap-2 [animation-delay:200ms]">
+                {title.genres.map((name) => {
+                  const genre = genreForName(name);
+                  return (
+                    <li key={name}>
+                      {genre ? <Link href={`/genres/${genre.slug}`} className="nk-chip">{name}</Link> : <span className="nk-chip">{name}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <p className="mt-6 max-w-2xl animate-rise text-lg leading-relaxed text-pretty text-ink/90 [animation-delay:240ms]">
+              {title.overview || "No synopsis is available for this title."}
+            </p>
+            <div className="mt-8 animate-rise [animation-delay:300ms]">
+              {/* The glowing Watch trailer button: a soft gold halo behind it. */}
+              <PlayTrailerButton queue={[toPlayItem(title, trailer)]} index={0} className="h-14 px-8 text-lg shadow-[0_0_44px_-6px_rgb(230_180_80/0.6)]" />
             </div>
           </div>
-        </FramedPanel>
+        </div>
+      </section>
+
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-(--space-block) pb-4">
+        <TrailerThumbs title={title} trailers={trailers} />
+        <CastRow cast={title.cast} />
+        {title.similar.length > 0 && (
+          <section aria-labelledby="similar-heading" className="nk-reveal">
+            <h2 id="similar-heading" className="gutter font-display text-row-title font-semibold text-ink">More like {title.title}</h2>
+            <RowList label={`More like ${title.title}`} titles={title.similar} />
+          </section>
+        )}
       </div>
-    </section>
+    </>
   );
 }
 
 function TitlePageFallback() {
   return (
-    <article className="gutter mx-auto grid max-w-6xl gap-8 pt-28 pb-20 sm:pt-32 md:grid-cols-[minmax(13rem,18rem)_1fr]">
-      <div className="aspect-2/3 animate-pulse rounded-2xl bg-surface" />
-      <div className="space-y-4 pt-2">
-        <div className="h-4 w-16 animate-pulse rounded bg-surface" />
-        <div className="h-14 w-2/3 animate-pulse rounded-lg bg-surface" />
-        <div className="h-5 w-full max-w-2xl animate-pulse rounded bg-surface" />
+    <div role="status">
+      <span className="sr-only">Loading the title…</span>
+      <div aria-hidden="true" className="gutter mx-auto grid max-w-[1400px] items-end gap-10 pt-28 pb-(--space-block) sm:pt-36 md:grid-cols-[minmax(13rem,19rem)_1fr] lg:gap-16">
+        <div className="nk-skeleton mx-auto aspect-2/3 w-[min(68vw,19rem)] rounded-2xl md:mx-0 md:w-full" />
+        <div className="space-y-4 pb-2">
+          <div className="nk-skeleton h-4 w-16 rounded" />
+          <div className="nk-skeleton h-16 w-3/4 rounded-xl" />
+          <div className="nk-skeleton h-5 w-1/2 rounded" />
+          <div className="nk-skeleton h-24 w-full max-w-2xl rounded-lg" />
+          <div className="nk-skeleton h-14 w-48 rounded-xl" />
+        </div>
       </div>
-    </article>
+    </div>
   );
 }
