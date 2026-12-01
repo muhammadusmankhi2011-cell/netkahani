@@ -327,3 +327,19 @@
     height: auto;
   }
 }
+
+/* The pinned hero (HeroParallax.tsx, "pinned" mode). Unlayered, so sticky
+   beats the stage's Tailwind `relative` (utilities live in a layer). From 1024px with
+   motion allowed, the hero is a tall track and its stage sticks to the top
+   of the screen while the scene plays out: about 1.4 extra screens of
+   scroll. Phones, tablets and reduced motion keep a normal-height hero, so
+   nothing is held and nothing has to be scrolled past. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nk-hero-track {
+    height: 240svh;
+  }
+  .nk-hero-stage {
+    position: sticky;
+    top: 0;
+  }
+}
