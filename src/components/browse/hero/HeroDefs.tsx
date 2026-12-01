@@ -125,11 +125,13 @@ export function HeroDefs() {
         <rect x="1086" y="634" width="154" height="8" />
         <rect x="1180" y="618" width="24" height="16" />
         <ellipse cx="1192" cy="618" rx="12" ry="4" />
-        {/* TV antennas: a mast with crossbars. */}
+        {/* TV antennas: a mast with three bars that shorten towards the top,
+            like a fishbone. Never a single crossbar, which reads as a cross
+            (CLAUDE.md: nothing in the art may read as religious). */}
         <g fill="none" stroke="#2a1238" strokeWidth="2">
-          <path d="M600 558 V508 M590 516 H610 M586 526 H614 M592 536 H608" />
-          <path d="M1000 564 V514 M990 522 H1010 M986 532 H1014" />
-          <path d="M460 610 V578 M452 586 H468" />
+          <path d="M600 558 V506 M592 512 H608 M588 520 H612 M584 528 H616" />
+          <path d="M1000 564 V512 M992 518 H1008 M988 526 H1012 M984 534 H1016" />
+          <path d="M460 610 V574 M454 580 H466 M451 587 H469 M448 594 H472" />
         </g>
       </g>
     </defs>

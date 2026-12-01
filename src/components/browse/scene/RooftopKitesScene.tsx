@@ -96,7 +96,8 @@ const parapet = (
 
 export const ROOFTOP_KITES: SceneLayer[] = [
   { depth: 26, art: sky },
-  { depth: 34, art: kites },
+  // The kites climb as you scroll.
+  { depth: 34, art: kites, move: { y: [22, -16] } },
   { depth: 12, art: rooftops },
   { depth: -8, art: parapet },
 ];

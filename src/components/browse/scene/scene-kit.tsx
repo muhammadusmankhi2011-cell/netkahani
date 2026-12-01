@@ -15,7 +15,22 @@ import type { ReactNode } from "react";
  * Religious imagery is out (CLAUDE.md): no domes, minarets or crescents.
  */
 
-export type SceneLayer = { depth: number; art: ReactNode };
+/**
+ * Scroll-linked motion for a plane on the home page's chapter scenes, from
+ * the moment the scene enters the screen (first value) to when it leaves
+ * (second). x and y are % of the plane's own size; scale and opacity are
+ * plain numbers. This is each scene's signature: the truck drives, the kites
+ * rise, the projector warms up. Still scenes (genre headers, phones, reduced
+ * motion) ignore it and show the plane at rest (x/y 0, scale 1, opacity 1).
+ */
+export type SceneMove = {
+  x?: [number, number];
+  y?: [number, number];
+  scale?: [number, number];
+  opacity?: [number, number];
+};
+
+export type SceneLayer = { depth: number; art: ReactNode; move?: SceneMove };
 
 export function Plane({ children }: { children: ReactNode }) {
   return (

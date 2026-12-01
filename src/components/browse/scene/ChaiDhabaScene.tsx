@@ -96,7 +96,8 @@ const bulbs = (
 );
 
 export const CHAI_DHABA: SceneLayer[] = [
-  { depth: 24, art: sky },
+  // The moon climbs over the dhaba as you scroll past.
+  { depth: 24, art: sky, move: { y: [10, -6] } },
   { depth: 14, art: trees },
   { depth: 5, art: dhaba },
   { depth: -6, art: bulbs },

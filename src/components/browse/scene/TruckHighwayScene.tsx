@@ -53,9 +53,19 @@ const road = (
     </g>
     {/* Telegraph poles and their wires. */}
     <g stroke="#1b0b26" strokeWidth="5">
-      {POLES.map((x) => <path key={x} d={`M${x} 498 V330 M${x - 22} 344 H${x + 22}`} />)}
+      {/* The bar sits on top of the pole with insulators standing on it, as
+          on real power lines: a bar lower down would read as a cross. */}
+      {POLES.map((x) => <path key={x} d={`M${x} 498 V340 M${x - 26} 340 H${x + 26} M${x - 20} 340 V330 M${x - 7} 340 V330 M${x + 7} 340 V330 M${x + 20} 340 V330`} />)}
     </g>
-    <path d={`M${POLES[0]} 346 ${POLES.slice(1).map((x, i) => `Q${(x + POLES[i]) / 2} 372 ${x} 346`).join(" ")}`} fill="none" stroke="#1b0b26" strokeWidth="1.5" />
+    <path d={`M${POLES[0]} 332 ${POLES.slice(1).map((x, i) => `Q${(x + POLES[i]) / 2} 360 ${x} 332`).join(" ")}`} fill="none" stroke="#1b0b26" strokeWidth="1.5" />
+  </Plane>
+);
+
+// The truck with its dust and speed streaks, as its own plane so it can
+// drive across the scene as you scroll (it faces left: the dust trails right).
+const truck = (
+  <Plane>
+    <HeroGlowDefs />
     {/* Dust kicked up behind the truck, and speed streaks. */}
     <g fill="#f0a050" opacity="0.18">
       <ellipse cx="1390" cy="530" rx="120" ry="26" />
@@ -90,5 +100,6 @@ export const TRUCK_HIGHWAY: SceneLayer[] = [
   { depth: 26, art: sky },
   { depth: 16, art: hills },
   { depth: 6, art: road },
+  { depth: 6, art: truck, move: { x: [30, -34] } },
   { depth: -8, art: roadside },
 ];

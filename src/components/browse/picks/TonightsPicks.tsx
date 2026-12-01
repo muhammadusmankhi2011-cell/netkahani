@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 import type { Title } from "@/types/title";
 import { PickCard } from "./PickCard";
+import { PicksStage } from "./PicksStage";
 import { PicksControls } from "./PicksControls";
 
 // Where a slide sits for each distance from the active card. x is in % of
@@ -83,18 +84,9 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
   return (
     <>
       <div onKeyDown={onKeyDown} role="region" aria-roledescription="carousel" aria-label="Tonight’s picks">
-        <div className="relative py-6">
-          {/* The stage: a recessed band behind the cards, lit like a
-              theatre: a warm spotlight from above on the centre card, a
-              maroon glow behind it, and a darker floor at the bottom. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-(--gutter) top-1/2 h-[62%] -translate-y-1/2 overflow-hidden rounded-2xl border-y border-ink/5 bg-[#070a16]/80 shadow-[inset_0_2px_40px_rgb(0_0_0/0.7)]"
-          >
-            <div className="nk-jali-texture absolute inset-0 opacity-[0.04]" />
-            <div className="absolute inset-0 bg-[radial-gradient(44%_80%_at_50%_55%,rgb(122_22_48/0.5),transparent)]" />
-            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-black/45" />
-          </div>
+        <div className="relative isolate pt-20 pb-12 md:pt-24 md:pb-14">
+          {/* The stage: curtains, valance, boards and footlights. */}
+          <PicksStage />
           {/* Spotlight cone falling on the centre card from above the stage. */}
           <div
             aria-hidden="true"
@@ -103,7 +95,7 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
           {/* Floor shadow under the centre card. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-1/2 h-8 w-[min(56vw,300px)] -translate-x-1/2 rounded-[50%] bg-black/60 blur-xl"
+            className="pointer-events-none absolute bottom-9 left-1/2 h-8 w-[min(56vw,300px)] -translate-x-1/2 rounded-[50%] bg-black/60 blur-xl"
           />
         <motion.div
           // Swipe on touch screens; vertical scrolling still works (pan-y).

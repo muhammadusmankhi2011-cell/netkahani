@@ -1,37 +1,95 @@
 import type { ReactNode } from "react";
 import { Hero } from "@/components/browse/hero/Hero";
-import { AboutSection } from "@/components/browse/home/AboutSection";
-import { ComingSoonRow } from "@/components/browse/home/ComingSoonRow";
-import { GenreChips } from "@/components/browse/home/GenreChips";
-import { SceneBand } from "@/components/browse/home/SceneBand";
+import { ChapterScene } from "@/components/browse/home/ChapterScene";
+import { ClosingChapter } from "@/components/browse/home/ClosingChapter";
+import { ComingSoonTimeline } from "@/components/browse/home/ComingSoonTimeline";
+import { DoubleBill } from "@/components/browse/home/DoubleBill";
+import { MosaicGrid } from "@/components/browse/home/MosaicGrid";
+import { PosterWall } from "@/components/browse/home/PosterWall";
 import { Spotlight } from "@/components/browse/home/Spotlight";
+import { TabbedShelf } from "@/components/browse/home/TabbedShelf";
 import { TopTenRow } from "@/components/browse/home/TopTenRow";
 import { NightGround } from "@/components/browse/NightGround";
 import { PicksSection } from "@/components/browse/picks/PicksSection";
-import { Row } from "@/components/browse/Row";
-import type { SceneId } from "@/lib/genres";
+import { Row, RowList } from "@/components/browse/Row";
 import { getHomeJourney } from "@/lib/home-data";
 
 /**
- * The home page as a journey: the dusk hero, the garland at the doorway,
- * Tonight's picks, then chapters. Each chapter opens with an illustrated
- * scene (truck on the highway, chai dhaba, old cinema, mountains, rooftops,
- * rain and neon) and holds that mood's real titles. Different row types
- * sit between chapters (Top 10, a spotlight, coming soon) so no two
- * neighbouring sections share the same shape. About closes the journey.
+ * The home page as a journey in chapters. The dusk hero plays out as you
+ * scroll and hands over to night; Tonight's picks stand on a stage; what
+ * opens soon runs along a timeline; then six chapters, each opening with
+ * its own illustrated scene and signature motion, and each holding its
+ * genre's real titles in a different layout (a Top 10, a full-bleed
+ * spotlight, a lobby poster wall, a mosaic, tabbed shelves, a double bill).
+ * The night closes over the rooftops at the end. A chapter whose titles
+ * didn't load is left out.
  */
 export default async function HomePage() {
   const home = await getHomeJourney();
   const { shelves } = home;
+  const dramaRest = shelves.drama.filter((title) => title.id !== home.spotlight?.title.id);
 
   return (
     <>
       <Hero featured={home.featured} trailer={home.featuredTrailer} />
       <NightGround>
         <PicksSection titles={home.picks} />
-        <Stack>
-          <GenreChips />
-          <TopTenRow titles={home.trending} />
+
+        <Breath>
+          <ComingSoonTimeline
+            id="coming-soon"
+            heading="Opening soon"
+            description="Films reaching cinemas in the next few months, by opening date."
+            titles={home.upcoming}
+            link={{ href: "/new-and-popular?tab=upcoming", label: "All upcoming" }}
+          />
+        </Breath>
+
+        <Chapter show={shelves.action.length > 0}>
+          <ChapterScene id="action" scene="truck-highway" pin title="Action on the highway" description="Chases, clashes and engines running hot. The ten action films everyone is watching." href="/genres/action" linkLabel="All action films" />
+          <TopTenRow id="action-top" heading="Top 10 in action" description="Ranked by popularity on TMDB this week." titles={shelves.action} level="h3" />
+        </Chapter>
+
+        <Chapter show={shelves.drama.length > 0}>
+          <ChapterScene id="drama" scene="chai-dhaba" title="Drama over chai" description="Stories that keep you talking long after the tea goes cold." href="/genres/drama" linkLabel="All drama" />
+          {home.spotlight && <Spotlight id="drama-spotlight" title={home.spotlight.title} trailer={home.spotlight.trailer} />}
+          <Row id="drama-row" heading="More drama" titles={dramaRest} level="h3" />
+        </Chapter>
+
+        <Chapter show={home.classics.length > 0}>
+          <ChapterScene id="classics" scene="cinema-hall" pin title="Classics at the old cinema" description="The best-rated films from before 2000, still on the posters in the lobby." href="/genres/history" linkLabel="Browse history" />
+          <PosterWall id="classics-wall" heading="Now showing, since forever" description="Rated highest by TMDB viewers, released before 2000." titles={home.classics} level="h3" />
+        </Chapter>
+
+        <Chapter show={shelves.adventure.length > 0}>
+          <ChapterScene id="adventure" scene="mountains-dawn" title="Adventure at dawn" description="Long roads, high passes and stories that keep climbing." href="/genres/adventure" linkLabel="All adventure" />
+          <MosaicGrid id="adventure-mosaic" heading="Five journeys worth the climb" titles={shelves.adventure} link={{ href: "/genres/adventure", label: "See all" }} level="h3" />
+        </Chapter>
+
+        <Chapter show={shelves.family.length + shelves.animation.length > 0}>
+          <ChapterScene id="family" scene="rooftop-kites" title="Kites on the rooftops" description="Family films and animation for the whole house." href="/genres/family" linkLabel="All family films" />
+          <TabbedShelf
+            id="family-shelf"
+            heading="For the whole house"
+            panels={[
+              { value: "family", label: "Family", content: <RowList label="Family" titles={shelves.family} /> },
+              { value: "animation", label: "Animation", content: <RowList label="Animation" titles={shelves.animation} /> },
+            ].filter((_, i) => (i === 0 ? shelves.family.length : shelves.animation.length) > 0)}
+          />
+        </Chapter>
+
+        <Chapter show={shelves.thriller.length + shelves.horror.length > 0}>
+          <ChapterScene id="after-dark" scene="rain-neon" title="After dark" description="Thrillers and horror for a properly restless night. Tonight’s double bill." href="/genres/thriller" linkLabel="All thrillers" />
+          <DoubleBill
+            id="double-bill"
+            bills={[
+              { id: "thriller-bill", heading: "Thriller", href: "/genres/thriller", titles: shelves.thriller },
+              { id: "horror-bill", heading: "Horror", href: "/genres/horror", titles: shelves.horror },
+            ]}
+          />
+        </Chapter>
+
+        <ClosingChapter>
           {home.because && (
             <Row
               id="because"
@@ -40,58 +98,19 @@ export default async function HomePage() {
               titles={home.because.titles}
             />
           )}
-        </Stack>
-
-        <Chapter scene="truck-highway" id="action" show={shelves.action.length > 0} title="Action on the highway" description="Chases, clashes and engines running hot." href="/genres/action" link="All action">
-          <Row id="action-row" heading="Action" titles={shelves.action} />
-        </Chapter>
-
-        <Stack>
-          {home.spotlight && <Spotlight title={home.spotlight.title} trailer={home.spotlight.trailer} />}
-          <ComingSoonRow titles={home.upcoming} />
-        </Stack>
-
-        <Chapter scene="chai-dhaba" id="drama" show={shelves.drama.length > 0} title="Drama over chai" description="Stories that keep you talking long after the tea goes cold." href="/genres/drama" link="All drama">
-          <Row id="drama-row" heading="Drama" titles={shelves.drama} />
-        </Chapter>
-
-        <Chapter scene="cinema-hall" id="classics" show={home.classics.length > 0} title="Classics at the old cinema" description="The best-rated films from before 2000, the ones people still talk about." href="/genres/history" link="Browse history">
-          <Row id="classics-row" heading="Top-rated classics" titles={home.classics} badge="rating" />
-        </Chapter>
-
-        <Chapter scene="mountains-dawn" id="adventure" show={shelves.adventure.length > 0} title="Adventure at dawn" description="Long roads, high passes and stories that keep climbing." href="/genres/adventure" link="All adventure">
-          <Row id="adventure-row" heading="Adventure" titles={shelves.adventure} />
-        </Chapter>
-
-        <Chapter scene="rooftop-kites" id="family" show={shelves.family.length + shelves.animation.length > 0} title="Kites on the rooftops" description="Family films and animation for the whole house." href="/genres/family" link="All family">
-          <Row id="family-row" heading="Family" titles={shelves.family} />
-          <Row id="animation-row" heading="Animation" titles={shelves.animation} />
-        </Chapter>
-
-        <Chapter scene="rain-neon" id="after-dark" show={shelves.thriller.length + shelves.horror.length > 0} title="After dark" description="Thrillers and horror for a properly restless night." href="/genres/thriller" link="All thrillers">
-          <Row id="thriller-row" heading="Thriller" titles={shelves.thriller} />
-          <Row id="horror-row" heading="Horror" titles={shelves.horror} />
-        </Chapter>
-
-        <AboutSection />
+        </ClosingChapter>
       </NightGround>
     </>
   );
 }
 
-function Stack({ children }: { children: ReactNode }) {
-  return <div className="mt-6 flex flex-col gap-10 md:mt-10 md:gap-14">{children}</div>;
+/** Quiet space around a section that has no scene: generous air above and below. */
+function Breath({ children }: { children: ReactNode }) {
+  return <div className="py-(--space-block)">{children}</div>;
 }
 
-type ChapterProps = { scene: SceneId; id: string; title: string; description: string; href: string; link: string; show: boolean; children: ReactNode };
-
-/** A scene band and the rows under it. Left out when TMDB returned no titles for it. */
-function Chapter({ scene, id, title, description, href, link, show, children }: ChapterProps) {
+/** A chapter: its scene, then its shelves, with room to breathe before the next one. Left out when empty. */
+function Chapter({ show, children }: { show: boolean; children: ReactNode }) {
   if (!show) return null;
-  return (
-    <>
-      <SceneBand id={id} scene={scene} title={title} description={description} href={href} linkLabel={link} />
-      <div className="mt-2 flex flex-col gap-8 md:gap-10">{children}</div>
-    </>
-  );
+  return <div className="mt-(--space-section) flex flex-col gap-(--space-block)">{children}</div>;
 }

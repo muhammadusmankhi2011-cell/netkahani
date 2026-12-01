@@ -28,6 +28,8 @@
      phone floor and a desktop ceiling. Used as text-hero / text-row-title. */
   --text-hero: clamp(2.375rem, 4.8vw, 4.25rem);
   --text-hero--line-height: 1.04;
+  --text-chapter: clamp(2.25rem, 5.2vw, 4.75rem);
+  --text-chapter--line-height: 1.02;
   --text-section: clamp(1.875rem, 3.4vw, 3rem);
   --text-section--line-height: 1.1;
   --text-row-title: clamp(1.25rem, 1.6vw, 1.625rem);
@@ -37,6 +39,8 @@
      ease-out-soft: arrivals and hovers. ease-in-out-soft: things that travel. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  /* taste-skill's UI curve, for hovers and presses (shorter, crisper). */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --animate-rise: rise 700ms var(--ease-out-soft) both;
 
@@ -109,6 +113,11 @@
   --radius: 0.75rem;
   /* The page's one side margin, shared by .gutter and the rows' scroll-padding. */
   --gutter: clamp(1rem, 4vw, 3.5rem);
+  /* Spacing rhythm (4px base). Tight inside a group, generous between
+     groups: block = between a heading and its content or two shelves;
+     section = between chapters and page sections. */
+  --space-block: clamp(1.5rem, 3vw, 2.5rem);
+  --space-section: clamp(4rem, 9vw, 8rem);
   color-scheme: dark;
 }
 
@@ -152,6 +161,94 @@
 @layer components {
   .gutter {
     padding-inline: var(--gutter);
+  }
+
+  /* The one link look (taste-skill): a faint hairline at rest, and an ink
+     line that draws in from the left on hover and leaves to the right.
+     Transform only (CLAUDE.md motion rules). */
+  .nk-link {
+    position: relative;
+    text-decoration: none;
+  }
+  .nk-link::before,
+  .nk-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.55rem;
+    height: 1px;
+    background: currentColor;
+    pointer-events: none;
+  }
+  .nk-link::before {
+    opacity: 0.3;
+  }
+  .nk-link::after {
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 220ms var(--ease-ui);
+  }
+  .nk-link:hover::after,
+  .nk-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* The one chip (genre moods, filters, cast facts that link): a pill with
+     a hairline edge; on hover the edge brightens and a faint tint fades in
+     (opacity), on press it sinks a touch (taste-skill press: scale .985). */
+  .nk-chip {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: 9999px;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    background: rgb(20 27 51 / 0.7);
+    box-shadow: inset 0 0 0 1px rgb(244 239 230 / 0.2);
+    transition: transform 150ms var(--ease-ui);
+  }
+  .nk-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(244 239 230 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(244 239 230 / 0.5);
+    opacity: 0;
+    transition: opacity 150ms var(--ease-ui);
+  }
+  .nk-chip:hover::after,
+  .nk-chip[aria-current]::after {
+    opacity: 1;
+  }
+  .nk-chip:active {
+    transform: scale(0.985);
+  }
+
+  /* Skeletons: a soft light sweeping across (transform only), so loading
+     reads as "working" rather than "broken". Still under reduced motion. */
+  .nk-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .nk-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(244 239 230 / 0.06) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: nk-sweep 1.6s var(--ease-in-out-soft) infinite;
+  }
+}
+@keyframes nk-sweep {
+  to {
+    transform: translateX(100%);
   }
 }
 
@@ -341,5 +438,20 @@
   .nk-hero-stage {
     position: sticky;
     top: 0;
+  }
+}
+
+/* Chapter scenes on the home page (ChapterMotion.tsx). A pinned chapter is
+   a taller track whose stage sticks for about half a screen of scroll, so
+   its signature (the truck driving across, the projector warming up) plays
+   while the scene holds still. Desktop with motion allowed only. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nk-chapter-track[data-pin] {
+    height: 150svh;
+  }
+  .nk-chapter-track[data-pin] > .nk-chapter-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
   }
 }

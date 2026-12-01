@@ -11,7 +11,7 @@ import { TRUCK_HIGHWAY } from "./TruckHighwayScene";
 /** Every genre scene as its layers, back to front (see scene-kit.tsx). */
 export const SCENES: Record<SceneId, SceneLayer[]> = {
   // The first scene was drawn as one picture; it moves as a single plane.
-  "mountains-dawn": [{ depth: 14, art: <MountainsDawnArt /> }],
+  "mountains-dawn": [{ depth: 14, art: <MountainsDawnArt />, move: { scale: [1.14, 1] } }],
   "truck-highway": TRUCK_HIGHWAY,
   "chai-dhaba": CHAI_DHABA,
   "cinema-hall": CINEMA_HALL,

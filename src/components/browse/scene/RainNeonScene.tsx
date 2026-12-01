@@ -110,7 +110,8 @@ const rain = (
 
 export const RAIN_NEON: SceneLayer[] = [
   { depth: 22, art: sky },
-  { depth: 12, art: city },
+  { depth: 12, art: city, move: { scale: [1.08, 1] } },
   { depth: 5, art: street },
-  { depth: -14, art: rain },
+  // Rain sweeps down past the camera faster than the page.
+  { depth: -14, art: rain, move: { y: [-8, 8] } },
 ];

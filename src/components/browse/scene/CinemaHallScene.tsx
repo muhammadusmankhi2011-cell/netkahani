@@ -95,8 +95,9 @@ const seatsFront = (
 );
 
 export const CINEMA_HALL: SceneLayer[] = [
-  { depth: 22, art: screen },
-  { depth: 14, art: beam },
+  { depth: 22, art: screen, move: { scale: [1.1, 1] } },
+  // The projector warms up: the beam brightens as the scene comes in.
+  { depth: 14, art: beam, move: { opacity: [0.25, 1] } },
   { depth: 6, art: seatsBack },
   { depth: -8, art: seatsFront },
 ];
