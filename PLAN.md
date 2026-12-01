@@ -38,7 +38,7 @@ Lane: Claude built it; Codex reviewed. Do this after Milestone 1 looks good and 
 - [x] Drifting marigold petals (few, slow, paused when off screen)
 - [x] Still hero for phones and `prefers-reduced-motion`; the page works fully with no animation
 - [x] Ornate hover/focus frame for title cards (jali or truck-art border, gold edge)
-- [ ] Framed detail view with a glowing Watch trailer button
+- [x] Framed detail view with a glowing Watch trailer button (title page, design quality pass)
 - [x] Optional: "Tonight's picks" carousel with card flip
 - [x] [Claude] Replace the hero's domed hall with a secular desi cinema-hall street scene (owner request, `feat/cinema-hall`)
 - [x] Later scenes (one per genre): mountains at dawn, painted truck on the highway, chai dhaba at night, plus old cinema (inside), rooftop kites, rain and neon (depth pass)
@@ -88,7 +88,7 @@ Exit check: a second test user cannot see or change the first user's list.
 - Cinematic teaser page: a separate mini-project (not inside the app) with a short scroll-driven intro video, abstract footage (light, steam, film-reel glow), linking to the app. Needs AI video credits, so do it only if there is budget. Techniques worth reusing: load the video as a Blob, ease the playback time, a still-image hero for phones and reduced motion, and a page that works fine if the video never loads.
 - Multiple profiles per account (kids, family)
 - Urdu / English UI toggle with RTL support
-- "More like this" row on the detail page
+- [x] "More like this" row on the detail page (done in the design quality pass)
 - Continue watching (needs real playback of owned videos)
 - Admin page to pick the hero title
 - Unit tests for `tmdb.ts` and Playwright smoke tests
@@ -181,4 +181,22 @@ Exit check: a second test user cannot see or change the first user's list.
   taste-skill dials. v2.5.1 has no numeric dials, so the classic 1-10 ones are set here and followed. Home: variance 8, motion 7, density 4. Browse pages (genres, genre, new & popular, trailers, search): variance 5, motion 4, density 7. Title page: variance 6, motion 5, density 5. Nav, footer, system pieces: variance 3, motion 3, density 5. Taste rules kept: buttons step 1px and press to scale .985; linked cards lift 2px; images zoom 1.03 inside their frame; underlines draw left to right; the current page gets a 2px bar; tab indicators slide by transform (240ms); menus open in 200ms with a 6px drop; UI curve (.2,.8,.2,1), entrance curve (.22,1,.36,1); scroll-linked motion lives only in the hero and the pinned chapter scenes. Taste rules waived (CLAUDE.md wins): its static-site kit, gate and photo rules, "never violet" (dusk sky), "no carousels" (Tonight's picks).
   Impeccable modes: home = Experience; every other page = Operate (precision over spectacle, known patterns).
   Hero diagnosis: no regression. Measured headless at 1440: the planes move (sky 0 to 47% at y=850), the veil reaches 0.88 and the headline fades. The cause of "not there": the hero is one screen tall in normal flow, so the whole effect plays in one flick while the section itself scrolls away; the sun's sink (44% vs the town's 16%) is hidden by the hero leaving; a zoom-through was never built (no scale anywhere in the hero code).
+  Impeccable loop per area (degraded single-context critique, then fix, then polish; detector before and after on the live pages at 1440x900 and 390x844). Scores out of 40 (all ten heuristics scored):
+
+  | Area | Before | After | What changed |
+  |---|---|---|---|
+  | Home | 26 | 29 | Pinned hero with push-in; picks on a theatre stage; Opening soon timeline; six chapters, each a scene with its own signature motion and a different shelf layout; closing night scene; titles de-duplicated |
+  | Genres index | 25 | 30 | Six corners of town as a bento of scenes, every genre a chip (was 19 identical tinted cards, detector: ai-color-palette) |
+  | Genre page | 26 | 29 (not re-scored formally) | Shared header, segmented sort with sliding pill, card skeletons, "More on the highway" neighbours |
+  | Title page | 27 | 30 | Full-bleed backdrop, framed poster, glowing Play trailer, facts row, linked genre chips, every official trailer as thumbnails, cast with photos, more like this |
+  | Trailers | 26 | 29 | Header scene, newest trailer featured, the rest grouped by month, retry when empty |
+  | New & Popular, Search | 25 | about 29 (not re-scored formally) | Sliding tabs, Coming soon by month with big opening days; search field in the header, trending before typing and on no match |
+  | Nav, footer | 28 | about 30 | Sliding current-page bar, Genres menu by corner, expanding search, pressed states, drawn underlines |
+
+  Detector after: no new slop findings. Remaining by design: shape-assembled-illustration (the brief pins original SVG scenes), overused-font (Instrument Sans, CLAUDE.md), radial-spotlight-glow (picks stage), ai-color-palette and dark-glow on the title page (the decided dusk wash and the glowing Play button the brief asks for). One false positive: low contrast on the active segmented option (the detector reads the track behind the sliding pill, not the pill). Fixed from the detector: text occlusion on phones (painted neon signs behind headings), decorative rank numbers under 3:1, a closing paragraph over 80 characters a line. Snapshots in `.impeccable/critique/` (not committed). taste-skill copy-lint on the rendered home, genres and title pages: 0 FAIL; its 2 WARNs are TMDB's own synopsis text.
+  Checks (all headless): lint, typecheck, tests 5/5, normal Turbopack `npm run build` pass. Production build, 16 routes at 360 and 1440: no console errors, no sideways scroll; 244 internal links, none broken. Reduced motion: hero not pinned, no plane moves, chapter words fully visible. Keyboard: skip link first, tabs by arrow keys (URL follows), Escape closes the nav search and returns focus, gold focus ring on cards. TMDB key: not in `.next/static`, prerendered pages or git history.
+  Performance (production build, compared with the old branch built the same way): home HTML 1.58 MB to 0.96 MB (196 KB to 113 KB gzip); throttled phone (4x CPU, ~1.6 Mbps): LCP 1.5 s, CLS 0, total blocking time 1.6-2.0 s before, about 1.0 s now. Scrolling at 1440 with the GPU: hero and chapters median 16.7 ms, p95 16.8 ms (60fps). Without the GPU (software compositing) the pinned hero runs at 30 to 50 ms a frame, because 14 full-screen layers stay on screen; real browsers composite on the GPU.
+  Lighthouse could not run: the session's permission system blocked the `npx lighthouse` command. To run it yourself: `npx lighthouse http://localhost:3000 --form-factor=mobile --view` with `npm run build && npm run start` running.
+  Gotchas: (1) Turbopack dev served a stale `globals.css` again (new classes missing); stop `next dev`, delete `.next/dev/cache`, restart. (2) TMDB's image CDN took 20+ s per uncached image from this network, longer than the image optimizer waits, so some stills 504 on a cold cache in dev; they load once cached. Big stills now use `w1280`, not `original`. (3) A single crossbar on a pole or antenna reads as a cross: antennas are fishbones (three bars), telegraph poles carry the bar at the top with insulators. (4) SceneStill needs `--art-h` on phones (the scene keeps its shape and slides to its subject); without it the scene doesn't render. (5) Next sends server markup twice (HTML and hydration data); heavy inline SVG below the fold belongs in a lazily loaded chunk.
+  Still weak (honest): the scenes are flat vector shapes, not painterly; the home page is long (about 16,000 px at 1440); the dusk header on /genres is soft and abstract; total blocking time on a slow phone is still about 1 s (hydration of a big page); headless frame timing on a GPU is not the owner's laptop. Placeholders: Sign in and My List (accounts, milestone 4); the billboard's painted "title" on the cinema.
 
