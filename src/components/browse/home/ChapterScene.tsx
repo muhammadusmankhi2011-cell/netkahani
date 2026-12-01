@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { SceneId } from "@/lib/genres";
-import { SCENES, SceneFrame } from "../scene/scenes";
-import { ChapterPlane, ChapterTrack, ChapterWords } from "./ChapterMotion";
+import { SceneFrame } from "../scene/scenes";
+import { ChapterArt } from "./ChapterArt";
+import { ChapterTrack, ChapterWords } from "./ChapterMotion";
 
 type ChapterSceneProps = {
   id: string;
@@ -31,11 +32,7 @@ export function ChapterScene({ id, scene, title, description, href, linkLabel, p
     >
       <div aria-hidden="true" className="relative -z-10 h-(--art-h) overflow-hidden sm:absolute sm:inset-0 sm:h-auto">
         <SceneFrame scene={scene}>
-          {SCENES[scene].map((layer, i) => (
-            <ChapterPlane key={i} depth={layer.depth} move={layer.move}>
-              {layer.art}
-            </ChapterPlane>
-          ))}
+          <ChapterArt scene={scene} />
         </SceneFrame>
         <div className="nk-grain absolute inset-0" />
         {/* The scene opens out of the midnight page and sinks back into it,

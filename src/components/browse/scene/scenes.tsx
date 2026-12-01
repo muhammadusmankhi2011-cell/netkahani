@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { SceneId } from "@/lib/genres";
 import { CHAI_DHABA } from "./ChaiDhabaScene";
 import { CINEMA_HALL } from "./CinemaHallScene";
-import { MountainsDawnArt } from "./MountainsDawnArt";
+import { MOUNTAINS_DAWN } from "./MountainsDawnScene";
 import { RAIN_NEON } from "./RainNeonScene";
 import { ROOFTOP_KITES } from "./RooftopKitesScene";
 import type { SceneLayer } from "./scene-kit";
@@ -10,8 +10,7 @@ import { TRUCK_HIGHWAY } from "./TruckHighwayScene";
 
 /** Every genre scene as its layers, back to front (see scene-kit.tsx). */
 export const SCENES: Record<SceneId, SceneLayer[]> = {
-  // The first scene was drawn as one picture; it moves as a single plane.
-  "mountains-dawn": [{ depth: 14, art: <MountainsDawnArt />, move: { scale: [1.14, 1] } }],
+  "mountains-dawn": MOUNTAINS_DAWN,
   "truck-highway": TRUCK_HIGHWAY,
   "chai-dhaba": CHAI_DHABA,
   "cinema-hall": CINEMA_HALL,

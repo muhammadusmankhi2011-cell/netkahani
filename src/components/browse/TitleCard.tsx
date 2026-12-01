@@ -57,13 +57,16 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
         {/* Preview on hover/focus (mouse and trackpad only; touch taps go
             straight to the title). It waits 180ms for the pointer to settle,
             so sweeping across a row doesn't flash every card; leaving is
-            immediate (the delay is on the hover state only). */}
+            immediate (the delay is on the hover state only). It is only
+            rendered after the first hover or focus: 60 hidden previews in
+            the page's HTML cost more than they gave. */}
+        {previewed && (
         <span
           aria-hidden="true"
-          className="absolute inset-0 hidden flex-col bg-midnight/94 opacity-0 transition-opacity duration-200 ease-(--ease-ui) group-focus-within/card:opacity-100 group-hover/card:opacity-100 group-hover/card:[transition-delay:180ms] pointer-fine:flex"
+          className="absolute inset-0 hidden flex-col bg-midnight/94 opacity-0 transition-opacity starting:opacity-0 duration-200 ease-(--ease-ui) group-focus-within/card:opacity-100 group-hover/card:opacity-100 group-hover/card:[transition-delay:180ms] pointer-fine:flex"
         >
           <span className="relative block aspect-video w-full shrink-0 bg-surface">
-            {previewed && backdrop && <Image src={backdrop} alt="" fill sizes="240px" className="object-cover" />}
+            {backdrop && <Image src={backdrop} alt="" fill sizes="240px" className="object-cover" />}
             <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-midnight/94" />
           </span>
           <span className="flex min-h-0 flex-1 flex-col gap-1.5 px-3 pt-1 pb-3">
@@ -87,6 +90,7 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
             <span className="line-clamp-3 text-xs leading-relaxed text-ink/80">{title.overview || "No synopsis yet."}</span>
           </span>
         </span>
+        )}
       </Link>
       {index !== undefined && (
         <div className="absolute top-2 right-2 opacity-100 transition-opacity duration-200 ease-(--ease-ui) pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
