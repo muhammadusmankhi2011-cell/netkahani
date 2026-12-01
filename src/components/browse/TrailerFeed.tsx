@@ -15,10 +15,33 @@ const FEED_GRID = "grid gap-x-4 gap-y-10 sm:grid-cols-2 xl:grid-cols-3";
  * whole picture is the play button (it opens the player, which steps
  * through the feed with next/previous); the title links to its page.
  */
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
 export function TrailerFeed({ items }: { items: TitleWithTrailer[] }) {
-  if (items.length === 0) return <p className="text-ink-muted">No new trailers right now. Check back soon.</p>;
+  if (items.length === 0) {
+    // getTrailerFeed returns an empty list both when TMDB has nothing and
+    // when it didn't answer, so offer a reload either way.
+    return (
+      <div>
+        <p className="text-lg text-ink">No trailers came back from TMDB just now.</p>
+        <p className="mt-1 text-ink-muted">It may be busy. Reload the page in a moment, or browse a genre meanwhile.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/trailers" className="nk-chip font-semibold">Reload trailers</Link>
+          <Link href="/genres" className="nk-chip">Browse genres</Link>
+        </div>
+      </div>
+    );
+  }
   const queue = items.map(({ title, trailer }) => toPlayItem(title, trailer));
   const [first, ...rest] = items;
+  // The rest, grouped by the month each trailer was published (newest first,
+  // as the feed already is), so the page reads as a timeline, not one grid.
+  const months = new Map<string, number[]>();
+  rest.forEach((item, i) => {
+    const date = item.trailer?.publishedAt.slice(0, 10);
+    const key = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? MONTH.format(new Date(`${date}T00:00:00Z`)) : "Earlier";
+    months.set(key, [...(months.get(key) ?? []), i + 1]);
+  });
 
   return (
     <div className="flex flex-col gap-(--space-block)">
@@ -33,17 +56,28 @@ export function TrailerFeed({ items }: { items: TitleWithTrailer[] }) {
           <PlayTrailerButton queue={queue} index={0} className="mt-6" />
         </div>
       </article>
-      <ul className={FEED_GRID}>
-        {rest.map((item, i) => (
-          <li key={item.title.id}>
-            <TrailerTile item={item} index={i + 1} queue={queue} sizes="(max-width: 640px) 92vw, (max-width: 1280px) 46vw, 30vw" />
-            <h2 className="mt-3 font-display text-xl font-semibold text-balance text-ink">
-              <Link href={`/title/${item.title.id}?type=${item.title.mediaType}`} className="nk-link">{item.title.title}</Link>
-            </h2>
-            <TrailerMeta item={item} />
-          </li>
-        ))}
-      </ul>
+      {[...months].map(([month, indexes]) => (
+        <section key={month} aria-label={`Trailers from ${month}`}>
+          <h2 className="flex items-center gap-4 font-display text-row-title font-semibold text-ink">
+            {month}
+            <span aria-hidden="true" className="h-px flex-1 bg-ink/15" />
+          </h2>
+          <ul className={`mt-5 ${FEED_GRID}`}>
+            {indexes.map((index) => {
+              const item = items[index];
+              return (
+                <li key={item.title.id}>
+                  <TrailerTile item={item} index={index} queue={queue} sizes="(max-width: 640px) 92vw, (max-width: 1280px) 46vw, 30vw" />
+                  <h3 className="mt-3 font-display text-xl font-semibold text-balance text-ink">
+                    <Link href={`/title/${item.title.id}?type=${item.title.mediaType}`} className="nk-link">{item.title.title}</Link>
+                  </h3>
+                  <TrailerMeta item={item} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
