@@ -38,7 +38,7 @@ export function ClosingChapter({ children }: { children?: ReactNode }) {
             ))}
           </ul>
         </nav>
-        <p className="mx-auto mt-14 max-w-2xl text-sm leading-relaxed text-pretty text-ink-muted">
+        <p className="mx-auto mt-14 max-w-lg text-sm leading-relaxed text-pretty text-ink-muted">
           Kahani means “story” in Urdu. NetKahani is trailers only: films and their details come from TMDB, every trailer plays
           from its official YouTube upload, and the scenes along the way are original drawings made for this site.
         </p>

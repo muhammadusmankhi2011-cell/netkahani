@@ -48,7 +48,7 @@ function BillItem({ title, index }: { title: Title; index: number }) {
   const rating = formatRating(title.voteAverage);
   return (
     <li className="group/bill relative isolate grid grid-cols-[2.25rem_4rem_1fr_auto] items-center gap-4 border-b border-ink/8 py-3 sm:grid-cols-[2.5rem_4.5rem_1fr_auto]">
-      <span aria-hidden="true" className="font-display text-3xl font-semibold text-ink tabular-nums opacity-35 transition-opacity duration-200 ease-(--ease-ui) group-hover/bill:opacity-70">
+      <span aria-hidden="true" className="font-display text-3xl font-semibold text-ink tabular-nums opacity-50 transition-opacity duration-200 ease-(--ease-ui) group-hover/bill:opacity-80">
         {index + 1}
       </span>
       <span aria-hidden="true" className="relative aspect-2/3 overflow-hidden rounded-md bg-surface ring-1 ring-ink/10">

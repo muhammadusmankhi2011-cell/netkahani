@@ -30,13 +30,15 @@ export default function GenresPage() {
         {DISTRICTS.map((district, i) => (
           <li
             key={district.scene}
-            className={`nk-reveal group/district relative isolate flex min-h-64 flex-col [--art-h:20rem] justify-end overflow-hidden rounded-2xl ring-1 ring-ink/10 ${SPANS[i]} ${i === 0 ? "sm:col-span-2" : ""} ${i === 5 ? "sm:col-span-2" : ""}`}
+            className={`nk-reveal group/district relative isolate flex min-h-64 flex-col [--art-h:10rem] sm:[--art-h:20rem] justify-end overflow-hidden rounded-2xl ring-1 ring-ink/10 ${SPANS[i]} ${i === 0 ? "sm:col-span-2" : ""} ${i === 5 ? "sm:col-span-2" : ""}`}
           >
-            <div aria-hidden="true" className="absolute inset-0 -z-10 transition-transform duration-700 ease-(--ease-ui) group-hover/district:scale-[1.03]">
+            {/* Phones: the scene is a band at the top of the tile and the words
+                sit under it, so painted signs never land behind them. */}
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-(--art-h) overflow-hidden transition-transform duration-700 ease-(--ease-ui) group-hover/district:scale-[1.03] sm:inset-0 sm:h-auto">
               <SceneStill scene={district.scene} />
             </div>
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-midnight via-midnight/75 via-45% to-midnight/5" />
-            <div className="p-5 sm:p-6">
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-midnight via-midnight/80 via-50% to-midnight/5 max-sm:via-midnight/95 max-sm:via-60%" />
+            <div className="p-5 pt-36 sm:p-6">
               <h2 className="font-display text-2xl font-semibold text-ink md:text-3xl">{district.name}</h2>
               <p className="mt-1.5 max-w-md text-pretty text-ink/80">{district.line}</p>
               <ul className="mt-4 flex flex-wrap gap-2" aria-label={`Genres ${district.name.toLowerCase()}`}>

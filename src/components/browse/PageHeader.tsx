@@ -29,13 +29,16 @@ export function PageHeader({ title, description, scene, size = "tall", children,
       // --art-h: the scene's height on phones, where SceneStill keeps the
       // scene's own shape and slides it to its subject (globals.css,
       // .nk-scene-frame). It matches the header's minimum height.
+      // On phones the scene is a band across the top (--art-h tall) and the
+      // words sit below it on midnight, so painted signs in the art never
+      // land behind the text. From 640px the scene fills the header.
       className={`relative isolate flex flex-col justify-end overflow-hidden ${
         size === "tall"
-          ? "min-h-[clamp(340px,56svh,540px)] [--art-h:clamp(340px,56svh,540px)]"
-          : "min-h-[clamp(260px,38svh,380px)] [--art-h:clamp(260px,38svh,380px)]"
+          ? "min-h-[clamp(340px,56svh,540px)] [--art-h:15rem] sm:[--art-h:clamp(340px,56svh,540px)]"
+          : "min-h-[clamp(260px,38svh,380px)] [--art-h:10rem] sm:[--art-h:clamp(260px,38svh,380px)]"
       }`}
     >
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-(--art-h) overflow-hidden sm:inset-0 sm:h-auto">
         {scene === "dusk" ? <DuskBackdrop /> : <SceneStill scene={scene} />}
         <div className="nk-grain absolute inset-0" />
         {/* Midnight rises from the bottom and gathers in the lower-left
@@ -44,7 +47,7 @@ export function PageHeader({ title, description, scene, size = "tall", children,
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_0%_100%,rgb(11_16_32/0.9),rgb(11_16_32/0.55)_50%,transparent_80%)]" />
         <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-midnight/70 to-transparent" />
       </div>
-      <div className="gutter pt-28 pb-8 md:pb-10">
+      <div className={`gutter pb-8 md:pb-10 ${size === "tall" ? "pt-56 sm:pt-28" : "pt-36 sm:pt-28"}`}>
         <h1
           id={headingId}
           className="animate-rise font-display text-hero font-semibold tracking-[-0.02em] text-balance text-ink"
