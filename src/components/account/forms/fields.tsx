@@ -45,6 +45,7 @@ export function TextField({ name, label, serverError, check, hint, aside, endSlo
         id={id}
         name={name}
         type={type}
+        spellCheck={type === "email" ? false : undefined}
         invalid={Boolean(error)}
         describedBy={note}
         className={className}
@@ -86,7 +87,6 @@ export function PasswordField(props: Omit<FieldProps, "type" | "endSlot">) {
           variant="ghost"
           size="icon"
           onClick={() => setShown((value) => !value)}
-          aria-pressed={shown}
           aria-label={shown ? "Hide password" : "Show password"}
           className="absolute top-0.5 right-0.5 text-ink-muted hover:text-ink"
         >
