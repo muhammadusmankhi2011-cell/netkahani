@@ -6,6 +6,8 @@ node_modules/
 # next.js
 .next/
 .next-e2e*/
+.next-perf/
+.next-frames/
 out/
 build/
 

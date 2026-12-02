@@ -138,7 +138,7 @@ Mood reference (not to be copied): an illustrated landing page that scrolls from
 Store TMDB ids, not copies of movie data. Never import `src/lib/db` into client code or `proxy.ts`.
 
 ## 8. Definition of done (every task)
-- It runs: `npm run dev` shows the feature working with no console errors.
+- It runs: the feature works with no console errors (headless check).
 - `npm run lint` and `npm run build` both pass.
 - Loading, empty and error states exist where relevant.
 - Works at mobile and desktop widths.
@@ -156,6 +156,10 @@ Store TMDB ids, not copies of movie data. Never import `src/lib/db` into client 
 ## 10. When unsure
 Ask the owner a short question instead of guessing, especially for: new dependencies, schema changes, deleting files, anything touching auth or secrets.
 
+
+## Starting the site (from the owner)
+When the owner asks to start, run, open or show the site, use `npm run view` (never `npm run dev`). Never leave a dev server running after finishing a task unless asked. Never open a browser window.
+`npm run view` stops anything on ports 3000 and 3001, rebuilds, and serves the production site on http://localhost:3000 (`npm run view:fast` skips the rebuild when nothing changed). `npm run dev` is for coding only and is much slower.
 
 ## Browser rule (from the owner)
 Never open a browser window or tab on the owner's screen, and never tell the owner to open the site as part of a task. Do all checks headless (Playwright without a visible window). Start the dev server only if you need it for checks, and stop it when you're done unless asked. The owner opens the site themselves when they want to look. This replaces any earlier instruction to open the site in a browser.

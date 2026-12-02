@@ -13,6 +13,7 @@ Single source of truth: **`CLAUDE.md`**. It applies to every agent, not only Cla
 - Before you finish: `npm run lint` and `npm run build` must pass.
 - Claim a task in `PLAN.md` before editing, work on a `feat/*` branch, never on `main`.
 - Explain non-obvious changes in plain language; the owner is learning.
+- When the owner asks to start, run, open or show the site, use `npm run view` (never `npm run dev`). Never leave a dev server running after finishing a task unless asked. Never open a browser window.
 
 ## Who works on this project
 - Claude is the only active agent and owns everything: UI, data layer (TMDB, local accounts), routes, tests and docs.

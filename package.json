@@ -6,7 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
+    "view": "node scripts/view.mjs",
+    "view:fast": "node scripts/view.mjs --fast",
+    "dev": "node scripts/dev-note.mjs && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

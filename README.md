@@ -4,6 +4,18 @@ A desi-themed, illustrated trailer-discovery web app with a Netflix-style interf
 
 > Status: setup stage. Progress lives in [`PLAN.md`](PLAN.md). Rules for the AI agents live in [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md).
 
+## Look at the site (the smooth way)
+
+```bash
+npm run view
+```
+
+One command: it stops any old server, rebuilds the site and starts it on **http://localhost:3000**. Open that address yourself; press **Ctrl+C** in the terminal to stop. Use `npm run view:fast` to restart without rebuilding when no code changed.
+
+`npm run dev` is only for coding. Dev mode is much slower, so don't judge smoothness there.
+
+For agents: when the owner asks to start, run, open or show the site, use `npm run view` (never `npm run dev`). Never leave a dev server running after finishing a task unless asked. Never open a browser window.
+
 **Stack:** Next.js (App Router) · TypeScript · Tailwind CSS · SQLite (built into Node) · TMDB API
 
 ---

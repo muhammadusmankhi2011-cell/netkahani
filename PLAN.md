@@ -97,6 +97,7 @@ Lane: Claude. **Done with local accounts** (not Supabase): SQLite file on the ow
 
 ## Task claims
 (Add lines like `- [Claude] M3: genre sort control, branch feat/genre-sort`.)
+- [Claude] Ultra-smooth zoom (frame sequence), `npm run view`, Autopilot tour and the Intermission hub. Branch `feat/perf-autopilot` (from `feat/local-accounts`). Brief: `prompts/claude-ultra-smooth-and-autopilot.md`.
 - [Claude] Local accounts (replaces Supabase): `src/lib/db`, `src/lib/auth`, auth pages and actions, `/api/my-list`, `/api/account`, `src/proxy.ts`, account UI, e2e, README. Branch `feat/local-accounts` (from `feat/accounts`). Brief: `prompts/claude-local-accounts.md`.
 - [Claude] Milestone 4, job B: real sign in, sign up, password reset and My List (header menu, My List buttons, /my-list page, README setup, tests). Branch `feat/accounts` (from `feat/polish-shapes`, backend merged from `feat/codex-backend`). Brief: `prompts/claude-accounts-and-my-list.md`. Owns auth pages, `src/app/auth/`, `src/lib/auth/`, `src/lib/supabase/`, `src/proxy.ts`, account UI.
 - [Claude] Experience pass 3 (`feat/experience-3`, from `feat/smooth-and-scenes`): Home-click bug, smoothness, the zoom tour, every page cooked, side rail. Brief: `prompts/claude-experience-pass-3.md`. Owns `src/`, `scripts/`, `globals.css`.
