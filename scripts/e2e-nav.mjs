@@ -30,6 +30,7 @@ const { chromium } = (() => {
 })();
 
 const MAX_DIFF = 0.015;
+const ARRIVAL_WAIT = Number(process.env.EXTRA_WAIT ?? 0);
 const failures = [];
 const log = (ok, name, extra = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
@@ -87,7 +88,7 @@ const fresh = async (path) => {
 };
 
 const check = async (name, page, path) => {
-  await page.waitForTimeout(400); // a moment, as a person would take, for the arrival reset
+  await page.waitForTimeout(ARRIVAL_WAIT); // default 0: the page must already be right; EXTRA_WAIT=400 adds a grace period
   const y = await page.evaluate(() => Math.round(scrollY));
   const d = await diff(await shot(page), await fresh(path));
   log(y === 0 && d <= MAX_DIFF, name, `scrollY=${y} diff=${(d * 100).toFixed(2)}%`);
@@ -182,7 +183,7 @@ try {
     await page.waitForURL("**/trailers");
     await page.goBack();
     await page.waitForURL(base + "/");
-    await page.waitForTimeout(1500); // the reset looks a few times over the first second
+    await page.waitForTimeout(ARRIVAL_WAIT);
     await check("Back to home after being scrolled to 3000", page, "/");
     await page.evaluate(() => scrollTo(0, 2000));
     await page.waitForTimeout(500);
