@@ -31,7 +31,7 @@ export function Row({ id, heading, description, titles, badge, link, level }: Ro
 
   return (
     // scroll-mt keeps an anchored row clear of the fixed navbar.
-    <section id={id} aria-labelledby={headingId} className="nk-reveal scroll-mt-20">
+    <section id={id} aria-labelledby={headingId} className="nk-defer nk-reveal scroll-mt-20">
       <ShelfHeading id={headingId} title={heading} description={description} link={link} as={level} />
       <RowList label={heading} titles={titles} badge={badge} />
     </section>

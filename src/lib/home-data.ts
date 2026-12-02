@@ -19,6 +19,8 @@ export type HomeJourney = {
   spotlight: { title: Title; trailer: Trailer | null } | null;
   because: { seed: Title; titles: Title[] } | null;
   shelves: Record<ShelfName, Title[]>;
+  /** How many different titles the page holds (each has an official trailer to open): the number in the tour. */
+  total: number;
 };
 
 /**
@@ -71,7 +73,11 @@ export async function getHomeJourney(): Promise<HomeJourney> {
     seed ? getRecommendations(seed) : Promise.resolve([]),
   ]);
 
+  const everyTitle = new Set<number>([featured.id, ...picks.map((t) => t.id), ...trending.map((t) => t.id), ...upcoming.map((t) => t.id), ...classics.map((t) => t.id)]);
+  Object.values(shelves).forEach((list) => list.forEach((t) => everyTitle.add(t.id)));
+
   return {
+    total: everyTitle.size,
     featured,
     featuredTrailer: getBestTrailer(featuredVideos),
     picks,

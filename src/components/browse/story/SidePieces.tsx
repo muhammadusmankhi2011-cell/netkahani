@@ -10,31 +10,25 @@ import { useStory } from "./StoryTrack";
  * What the sides of the screen show while the camera walks to the door: the
  * evening's own street furniture, sliding past outward as you move in.
  *
- * - Left, after the headline has gone: two hand-framed film posters on the
- *   walls you pass (real posters of tonight's picks), nearer one bigger.
- * - Right: ticket stubs that drift out of the dusk: "Now showing" with the
- *   featured film, "Doors open 7 pm", "Trailers only".
+ * - Left, once tonight's number one (TourBeats) has gone by: a hand-framed
+ *   film poster on the wall you pass (a real poster of one of tonight's picks).
+ * - Right: a ticket stub that drifts out of the dusk: "Trailers only".
  *
- * Six pieces, transform and opacity only, each its own layer only while it
+ * Two pieces, transform and opacity only, each its own layer only while it
  * moves. Not drawn in the low quality tier. Decoration: aria-hidden.
  */
 type Piece = { from: number; to: number; x0: number; x1: number; y: number; scale: [number, number]; rotate: number };
 
-const LEFT: Piece[] = [
-  { from: 0.2, to: 0.44, x0: 5, x1: -24, y: 24, scale: [0.7, 1.5], rotate: -3 },
-  { from: 0.25, to: 0.44, x0: 20, x1: -10, y: 40, scale: [0.55, 1.2], rotate: 2 },
-];
-const RIGHT: Piece[] = [
-  { from: 0.1, to: 0.34, x0: 78, x1: 112, y: 22, scale: [0.9, 1.35], rotate: 5 },
-  { from: 0.15, to: 0.38, x0: 70, x1: 108, y: 40, scale: [0.8, 1.3], rotate: -4 },
-  { from: 0.2, to: 0.42, x0: 82, x1: 118, y: 56, scale: [0.8, 1.25], rotate: 3 },
-];
+// Only two pieces now: the guided tour (TourBeats) owns the rest of the sides. One poster on the left
+// (the near wall, after tonight's number one has gone by), one ticket stub on the right.
+const LEFT: Piece[] = [{ from: 0.3, to: 0.44, x0: 14, x1: -14, y: 44, scale: [0.55, 1.2], rotate: 2 }];
+const RIGHT: Piece[] = [{ from: 0.2, to: 0.42, x0: 82, x1: 118, y: 62, scale: [0.8, 1.25], rotate: 3 }];
 
-export function SidePieces({ posters, featured }: { posters: Title[]; featured: string }) {
+export function SidePieces({ posters }: { posters: Title[] }) {
   const quality = useQuality();
   const { pinned, progress } = useStory();
-  if (!pinned || quality === "low") return null;
-  const stubs = [`Now showing: ${featured}`, "Doors open 7 pm", "Trailers only, no full films"];
+  if (!pinned || quality !== "high") return null;
+  const stubs = ["Trailers only, no full films"];
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       {LEFT.map((piece, i) =>

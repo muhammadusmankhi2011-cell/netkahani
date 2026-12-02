@@ -17,7 +17,7 @@ export function TopTenRow({ id, heading, description, titles, level }: TopTenRow
   const top = titles.slice(0, 10);
   if (top.length === 0) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="nk-reveal scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-heading`} className="nk-defer nk-reveal scroll-mt-20">
       <ShelfHeading id={`${id}-heading`} title={heading} description={description} as={level} />
       <PlayQueue items={top.map((title) => toPlayItem(title))}>
         <RowScroller label={heading} cols="auto-cols-[74%] sm:auto-cols-[46%] md:auto-cols-[34%] lg:auto-cols-[25%] 2xl:auto-cols-[20%]">

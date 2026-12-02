@@ -594,3 +594,83 @@
 [data-quality="low"] .nk-grain {
   display: none;
 }
+
+/* The still version of the zoom tour (story/TourStill.tsx) is hidden where the zoom itself shows
+   the same content: desktop with motion allowed. Keep this query in step with PINNED_QUERY in StoryTrack. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nk-tour-still {
+    display: none;
+  }
+}
+
+/* Shelves far from the screen are not laid out, styled or hit-tested until you get near them
+   (content-visibility: auto). That is most of the page's DOM, and hit-testing a huge DOM was a
+   quarter of the main-thread time while scrolling. The reserved height is a guess that the browser
+   replaces with the real one ("auto") once a shelf has been drawn; shelves hold no scroll-linked
+   motion and no anchors, so a small correction cannot move anything that is being watched. */
+.nk-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 460px;
+}
+
+/* Scroll-driven moments for every page (the compositor does them; no JavaScript per frame). Only where the
+   browser supports animation-timeline, and only with motion allowed; elsewhere everything simply shows. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Page headers: the words rise and fade a little ahead of the header as it leaves. */
+    .nk-hdr-words {
+      animation: nk-hdr-out linear both;
+      animation-timeline: view();
+      animation-range: exit 10% exit 80%;
+    }
+    /* Anything marked nk-scrub eases up into place as it enters the screen, and stays put once there. */
+    .nk-scrub {
+      animation: nk-scrub-in linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 48%;
+    }
+  }
+}
+@keyframes nk-hdr-out {
+  to {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
+}
+@keyframes nk-scrub-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+/* A ticket stub that rocks from its top edge (ComingSoonPage), and the 404 clapper that claps once. */
+@keyframes nk-ticket-rock {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes nk-clap {
+  from {
+    transform: rotate(-24deg);
+  }
+  60% {
+    transform: rotate(2deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* The quality ladder's biggest saving (lib/quality.ts): whole full-screen planes of the street leave the page.
+   nk-q-high pieces are drawn only in the high tier (the foreground leaves and the petals); nk-q-mid pieces
+   in high and medium (the hanging lanterns and their mist). display: none, so they are no layer at all. */
+[data-quality="medium"] .nk-q-high,
+[data-quality="low"] .nk-q-high,
+[data-quality="low"] .nk-q-mid {
+  display: none !important;
+}

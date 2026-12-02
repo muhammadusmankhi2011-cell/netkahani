@@ -31,6 +31,22 @@ export const PHASE = {
   word: [0.46, 1],
 } as const satisfies Record<string, Range>;
 
+/**
+ * The guided tour on the way to the door (TourBeats.tsx, BehindWord.tsx): a few big lines and one thing to
+ * look at each, in a tight rhythm. They overlap a little on purpose. All of them are done before the door's
+ * light floods the screen (PHASE.flood starts at 0.38), so none can be left on top of the doorway.
+ */
+export const TOUR = {
+  /** "Tonight." and the doors-open line, while the marquee bulbs light. */
+  tonight: [0.115, 0.22],
+  /** The count of trailers waiting ticks up. */
+  counter: [0.17, 0.28],
+  /** Today's number one title, framed on the wall to the left. */
+  poster: [0.22, 0.34],
+  /** A line of giant letters slides across the sky, behind the cinema. */
+  behind: [0.1, 0.4],
+} as const satisfies Record<string, Range>;
+
 /** Total scroll length of the track, in screens. The stage sticks for (this - 1) screens. */
 export const TRACK_SCREENS = 7;
 

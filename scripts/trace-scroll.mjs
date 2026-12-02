@@ -22,7 +22,7 @@ await page.goto(url, { waitUntil: "load" });
 await page.waitForTimeout(2500);
 if (from) { await page.evaluate((y) => scrollTo(0, y), from); await page.waitForTimeout(1200); }
 if (cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
-const traceFile = "/private/tmp/claude-503/-Users-usmanmuneeb-Desktop-netkahani/22b416b2-8fa5-4fb0-a36b-0cc4a3c04932/scratchpad/trace.json";
+const traceFile = (process.env.TMPDIR ?? "/tmp") + "/nk-trace.json";
 await browser.startTracing(page, { path: traceFile, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "cc", "gpu", "blink"] });
 await page.mouse.move(width / 2, height / 2);
 for (let y = from; y < to; y += 40) { await page.mouse.wheel(0, 40); await page.waitForTimeout(16); }

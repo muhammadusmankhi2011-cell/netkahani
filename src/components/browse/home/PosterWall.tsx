@@ -20,7 +20,7 @@ type PosterWallProps = { id: string; heading: string; description?: string; titl
 export function PosterWall({ id, heading, description, titles, level }: PosterWallProps) {
   if (titles.length === 0) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="nk-reveal relative isolate scroll-mt-20 py-(--space-block)">
+    <section id={id} aria-labelledby={`${id}-heading`} className="nk-defer nk-reveal relative isolate scroll-mt-20 py-(--space-block)">
       {/* The lobby wall: deep maroon with a whisper of jali, fading into the
           page at the top and bottom so it reads as a room, not a box. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent,rgb(61_16_38/0.55)_18%,rgb(61_16_38/0.55)_82%,transparent)]">

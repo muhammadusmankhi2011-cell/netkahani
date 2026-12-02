@@ -9,6 +9,7 @@ import { HeroArt } from "./HeroArt";
 import { DoorFlood, LightSweep, ScrollCue, SplitHeadline, TextFade } from "../story/StoryEffects";
 import { Lobby } from "../story/Lobby";
 import { StoryTrack } from "../story/StoryTrack";
+import { TourBeats } from "../story/TourBeats";
 
 // Entrance choreography: each block rises in 90ms after the previous one.
 // The delay sits on wrappers, never on the buttons, so hovers never lag.
@@ -21,7 +22,7 @@ const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
  * at different speeds as you scroll and dusk deepens into night; phones and
  * reduced motion get the same scene, still.
  */
-export function Hero({ featured, trailer, picks }: { featured: Title; trailer: Trailer | null; picks: Title[] }) {
+export function Hero({ featured, trailer, picks, total }: { featured: Title; trailer: Trailer | null; picks: Title[]; total: number }) {
   const genre = featured.genres[0]?.toLowerCase() ?? "story";
   // "a 2026 sci-fi", "an action", "a story": the year can be missing in TMDB data.
   const kind = featured.year !== null ? `${featured.year} ${genre}` : genre;
@@ -42,7 +43,7 @@ export function Hero({ featured, trailer, picks }: { featured: Title; trailer: T
         aria-hidden="true"
         className="relative -z-20 h-[min(60svh,520px)] min-h-[360px] overflow-hidden [container-type:size] pointer-events-none sm:h-[min(66svh,620px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
       >
-        <HeroArt shade={<HeroShades />} posters={picks.filter((t) => t.posterPath && t.id !== featured.id).slice(0, 2)} featured={featured.title} />
+        <HeroArt shade={<HeroShades />} posters={picks.filter((t) => t.posterPath && t.id !== featured.id).slice(0, 1)} />
       </div>
 
       <TextFade className="gutter relative -mt-4 w-full pb-20 sm:-mt-8 lg:mt-0 lg:pb-16">
@@ -84,6 +85,7 @@ export function Hero({ featured, trailer, picks }: { featured: Title; trailer: T
         </div>
       </TextFade>
       {/* The doorway and the lobby (desktop with motion; see Lobby). */}
+      <TourBeats featured={featured} trailer={trailer} total={total} />
       <ScrollCue />
       <DoorFlood />
       <Lobby titles={picks} />

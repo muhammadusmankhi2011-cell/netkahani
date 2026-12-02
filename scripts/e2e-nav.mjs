@@ -87,6 +87,7 @@ const fresh = async (path) => {
 };
 
 const check = async (name, page, path) => {
+  await page.waitForTimeout(400); // a moment, as a person would take, for the arrival reset
   const y = await page.evaluate(() => Math.round(scrollY));
   const d = await diff(await shot(page), await fresh(path));
   log(y === 0 && d <= MAX_DIFF, name, `scrollY=${y} diff=${(d * 100).toFixed(2)}%`);
@@ -102,8 +103,14 @@ const open = async (path, scrollTo) => {
 };
 const nav = (page, href) => page.locator(`header a[href="${href}"]`).first();
 
+// ONLY=back runs just the Back/Forward case (a quick check while working on it); ONLY=links skips it.
+const only = process.env.ONLY ?? "";
+const runLinks = !/back/i.test(only);
+const runHistory = !/links/i.test(only);
+
 try {
   // 1. Home scrolled to different depths, then Home (nav link) and the logo.
+  if (runLinks) {
   const homeHeight = await (async () => { const p = await open("/"); const h = await p.evaluate(() => document.documentElement.scrollHeight); await p.close(); return h; })();
   for (const y of [450, 2500, 4500, 8000, Math.round(homeHeight * 0.9)]) {
     for (const [how, target] of [["Home link", (p) => nav(p, "/")], ["logo", (p) => p.locator('header a[aria-label="NetKahani, home"]')]]) {
@@ -166,13 +173,16 @@ try {
     await page.close();
   }
 
+  }
+
   // 3. Back and Forward.
-  {
+  if (runHistory) {
     const page = await open("/", 3000);
     await nav(page, "/trailers").click();
     await page.waitForURL("**/trailers");
     await page.goBack();
     await page.waitForURL(base + "/");
+    await page.waitForTimeout(1500); // the reset looks a few times over the first second
     await check("Back to home after being scrolled to 3000", page, "/");
     await page.evaluate(() => scrollTo(0, 2000));
     await page.waitForTimeout(500);

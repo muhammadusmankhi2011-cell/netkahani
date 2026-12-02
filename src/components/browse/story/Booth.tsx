@@ -18,7 +18,7 @@ export function Booth({ next }: { next: Title }) {
   const image = tmdbImageUrl(next.backdropPath ?? next.posterPath, "w1280");
   const date = next.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(next.releaseDate) ? next.releaseDate : null;
   return (
-    <section aria-labelledby="booth-heading" className="relative isolate overflow-hidden py-(--space-block)">
+    <section aria-labelledby="booth-heading" data-rail="booth" className="scroll-mt-16 relative isolate overflow-hidden py-(--space-block)">
       <Sprockets />
       <div className="gutter relative grid items-center gap-8 py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0">
         <div className="relative z-10 max-w-md">

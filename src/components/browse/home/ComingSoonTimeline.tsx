@@ -24,7 +24,7 @@ export function ComingSoonTimeline({ id, heading, description, titles, link, lev
   const dated = titles.filter((title) => title.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(title.releaseDate));
   if (dated.length === 0) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="nk-reveal scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-heading`} className="nk-defer nk-reveal scroll-mt-20">
       <ShelfHeading id={`${id}-heading`} title={heading} description={description} link={link} as={level} />
       <PlayQueue items={dated.map((title) => toPlayItem(title))}>
         <RowScroller label={heading} cols="auto-cols-[78%] sm:auto-cols-[44%] md:auto-cols-[34%] lg:auto-cols-[26%] 2xl:auto-cols-[21%]">

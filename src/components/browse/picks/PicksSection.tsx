@@ -12,7 +12,7 @@ import { TonightsPicks } from "./TonightsPicks";
  */
 export function PicksSection({ titles }: { titles: Title[] }) {
   return (
-    <section aria-labelledby="picks-heading" className="nk-picks-static pt-8 pb-16 md:pt-12 md:pb-20">
+    <section aria-labelledby="picks-heading" data-rail="lobby" className="nk-picks-static pt-8 pb-16 md:pt-12 md:pb-20">
       <div className="gutter text-center">
         <h2 id="picks-heading" className="font-display text-section font-semibold text-balance text-ink">
           Tonight’s picks

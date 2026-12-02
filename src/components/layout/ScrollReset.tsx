@@ -51,6 +51,8 @@ export function ScrollReset() {
     };
     const onPop = () => {
       viaHistory.current = true;
+      // Going back to the home page: start the jump now, before the page repaints at its old spot.
+      if (window.location.pathname === "/") jumpToTop();
     };
     document.addEventListener("click", onClick);
     window.addEventListener("popstate", onPop);
@@ -61,6 +63,11 @@ export function ScrollReset() {
   }, []);
 
   useEffect(() => {
+    // The home page's history entry asks the browser not to restore its old scroll when you come Back
+    // to it. Without this the page first appears already scrolled to the middle of the story (with the
+    // door-light layer switched on) and only then jumps up, and that jump can leave part of the light
+    // painted on the street. The setting belongs to the history entry, so other pages keep their own.
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = pathname === "/" ? "manual" : "auto";
     const before = previous.current;
     previous.current = pathname;
     const fromHistory = viaHistory.current;
@@ -68,13 +75,26 @@ export function ScrollReset() {
     if (before === null || before === pathname) return;
     if (fromHistory && pathname !== "/") return;
     if (window.location.hash) return;
-    // Next restores or resets the scroll a moment after the page renders, so wait for that, then check.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        if (window.scrollY > 0) jumpToTop();
-      });
-    });
-    return () => cancelAnimationFrame(frame);
+    // Next restores or resets the scroll a moment after the page renders (how long depends on the page),
+    // so look a few times over the next second and put the page back at the top if it is not there.
+    // If the visitor starts scrolling themselves, stop: their hand wins.
+    let hands = false;
+    const touched = () => {
+      hands = true;
+    };
+    const events = ["wheel", "touchstart", "keydown"] as const;
+    events.forEach((name) => window.addEventListener(name, touched, { passive: true, once: true }));
+    // Now, so a page Next left scrolled (it skips pages whose first element is sticky) is not seen there at all.
+    if (window.scrollY > 0) jumpToTop();
+    const timers = [60, 160, 320, 600, 1000].map((ms) =>
+      window.setTimeout(() => {
+        if (!hands && window.scrollY > 0) jumpToTop();
+      }, ms),
+    );
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      events.forEach((name) => window.removeEventListener(name, touched));
+    };
   }, [pathname]);
 
   return null;

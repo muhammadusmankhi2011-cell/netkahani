@@ -20,7 +20,7 @@ export function MosaicGrid({ id, heading, description, titles, link, level }: Mo
   const tiles = titles.filter((title) => title.backdropPath).slice(0, 5);
   if (tiles.length < 3) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="nk-reveal scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-heading`} className="nk-defer nk-reveal scroll-mt-20">
       <ShelfHeading id={`${id}-heading`} title={heading} description={description} link={link} as={level} />
       <PlayQueue items={tiles.map((title) => toPlayItem(title))}>
         <ul className="gutter mt-5 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">

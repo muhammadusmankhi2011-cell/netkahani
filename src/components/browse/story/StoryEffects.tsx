@@ -162,9 +162,12 @@ export function LobbyReveal({ children }: { children: ReactNode }) {
   // a lobby that is merely invisible still costs a frame budget (its
   // lanterns keep swaying, its cards keep their own layers).
   const display = useTransform(progress, (p) => (p < PHASE.flood[0] - 0.13 ? "none" : "block"));
+  // Drawn early but not yet seen: "hidden" also takes it out of the click and Tab order, so it cannot
+  // swallow clicks meant for the tour's genre signs underneath, or hold focus nobody can see.
+  const visibility = useTransform(progress, (p) => (p < l0 ? "hidden" : "visible"));
   const willChange = useMoving([l0, l1 + 0.06], "transform, opacity");
   return (
-    <motion.div className="nk-story-lobby absolute inset-0 z-20" style={{ opacity, scale, display, transformOrigin: "50% 62%", willChange }}>
+    <motion.div className="nk-story-lobby absolute inset-0 z-20" style={{ opacity, scale, display, visibility, transformOrigin: "50% 62%", willChange }}>
       {children}
     </motion.div>
   );

@@ -15,7 +15,7 @@ export function TabbedShelf({ id, heading, description, panels }: { id: string; 
   const [value, setValue] = useState(panels[0]?.value ?? "");
   if (panels.length === 0) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="nk-reveal scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-heading`} className="nk-defer nk-reveal scroll-mt-20">
       <Tabs.Root value={value} onValueChange={setValue}>
         <div className="gutter flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>

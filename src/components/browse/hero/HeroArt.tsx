@@ -8,6 +8,7 @@ import { SceneSvg } from "./SceneSvg";
 import { CameraPlane } from "../story/CameraPlane";
 import { SceneBox } from "../story/SceneBox";
 import { ScenePicture } from "../story/ScenePicture";
+import { BehindWord } from "../story/BehindWord";
 import { SidePieces } from "../story/SidePieces";
 import type { Title } from "@/types/title";
 import { CameraFade, DuskOnly, MarqueeBulbs, NightFade, NightVeil, StreetGone } from "../story/StoryEffects";
@@ -41,7 +42,7 @@ const CAMERA = {
   petals: { zoom: 2, lift: 0.3 },
 } as const;
 
-export function HeroArt({ shade, posters, featured }: { shade?: ReactNode; posters: Title[]; featured: string }) {
+export function HeroArt({ shade, posters }: { shade?: ReactNode; posters: Title[] }) {
   return (
     <>
       {/* Gradients used by the live frame pieces (lanterns, leaves). Hidden but
@@ -50,7 +51,13 @@ export function HeroArt({ shade, posters, featured }: { shade?: ReactNode; poste
         <HeroDefs />
       </svg>
       <StreetGone>
-        <CameraPlane {...CAMERA.backdrop}><SceneBox>{picture("backdrop", true)}</SceneBox></CameraPlane>
+        <CameraPlane {...CAMERA.backdrop}>
+          <SceneBox>
+            {picture("backdrop", true)}
+            {/* Giant letters that slide across the sky and pass behind the cinema (the town plane covers them). */}
+            <BehindWord />
+          </SceneBox>
+        </CameraPlane>
         <CameraPlane {...CAMERA.town}>
           <SceneBox>
             <CameraFade from={0.55} to={0.65} out>{picture("town", true)}</CameraFade>
@@ -59,13 +66,13 @@ export function HeroArt({ shade, posters, featured }: { shade?: ReactNode; poste
         </CameraPlane>
         {shade && <DuskOnly>{shade}</DuskOnly>}
         <CameraPlane {...CAMERA.pillars}><PillarsLayer /></CameraPlane>
-        <CameraPlane {...CAMERA.lanterns}>
+        <CameraPlane {...CAMERA.lanterns} className="nk-q-mid">
           <SceneBox>{picture("mist")}</SceneBox>
           <SceneSvg><LanternsLayer /></SceneSvg>
         </CameraPlane>
-        <CameraPlane {...CAMERA.leaves}><ForegroundLayer /></CameraPlane>
-        <CameraPlane {...CAMERA.petals}><DriftingPetals /></CameraPlane>
-        <SidePieces posters={posters} featured={featured} />
+        <CameraPlane {...CAMERA.leaves} className="nk-q-high"><ForegroundLayer /></CameraPlane>
+        <CameraPlane {...CAMERA.petals} className="nk-q-high"><DriftingPetals /></CameraPlane>
+        <SidePieces posters={posters} />
         <NightVeil />
         {/* Above the veil, so the lights brighten while the sky darkens. */}
         <CameraPlane {...CAMERA.town}>

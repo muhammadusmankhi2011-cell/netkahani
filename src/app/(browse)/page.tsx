@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { EndCredits } from "@/components/browse/story/EndCredits";
-import { ProgressStrip } from "@/components/browse/story/ProgressStrip";
+import { ChapterRail, type RailItem } from "@/components/browse/ChapterRail";
 import { Booth } from "@/components/browse/story/Booth";
 import { Hero } from "@/components/browse/hero/Hero";
+import { TourStill } from "@/components/browse/story/TourStill";
 import { ChapterScene } from "@/components/browse/home/ChapterScene";
 import { ClosingChapter } from "@/components/browse/home/ClosingChapter";
 import { ComingSoonTimeline } from "@/components/browse/home/ComingSoonTimeline";
@@ -16,6 +17,19 @@ import { NightGround } from "@/components/browse/NightGround";
 import { PicksSection } from "@/components/browse/picks/PicksSection";
 import { Row, RowList } from "@/components/browse/Row";
 import { getHomeJourney } from "@/lib/home-data";
+
+/** The side rail's chapters, in page order (a chapter whose titles did not load drops out by itself). */
+const HOME_CHAPTERS: RailItem[] = [
+  { id: "street", label: "The street" },
+  { id: "lobby", label: "Tonight’s picks" },
+  { id: "booth", label: "Coming soon" },
+  { id: "action", label: "Action" },
+  { id: "drama", label: "Drama" },
+  { id: "adventure", label: "Adventure" },
+  { id: "family", label: "Family" },
+  { id: "after-dark", label: "Thriller" },
+  { id: "credits", label: "Credits" },
+];
 
 /**
  * The home page as a journey in chapters. The dusk hero plays out as you
@@ -34,8 +48,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <ProgressStrip />
-      <Hero featured={home.featured} trailer={home.featuredTrailer} picks={home.picks} />
+      <ChapterRail items={HOME_CHAPTERS} label="Chapters of the evening" />
+      <Hero featured={home.featured} trailer={home.featuredTrailer} picks={home.picks} total={home.total} />
+      <TourStill featured={home.featured} trailer={home.featuredTrailer} total={home.total} />
       <NightGround>
         <PicksSection titles={home.picks} />
 

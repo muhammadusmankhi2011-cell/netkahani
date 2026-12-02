@@ -72,8 +72,11 @@ export function StoryTrack({ labelledBy, className, children }: { labelledBy: st
 
   return (
     <StoryContext value={{ progress: scrollYProgress, rise, pinned, scrollToProgress, trackRef: ref }}>
-      <section ref={ref} aria-labelledby={labelledBy} data-paused={!onScreen} className="nk-story-track relative">
+      <section ref={ref} aria-labelledby={labelledBy} data-paused={!onScreen} data-rail="street" className="nk-story-track relative">
         <div className={`nk-story-stage ${className}`}>{children}</div>
+        {/* Marks where the lobby begins on the clock, for the side rail (ChapterRail): from the moment the
+            cards start to the end of the track. Only exists where the track is tall. */}
+        {pinned && <div aria-hidden="true" data-rail="lobby" data-rail-line className="pointer-events-none absolute inset-x-0 bottom-0" style={{ top: "calc(0.52 * (100% - 100svh) + 45svh)" }} />}
       </section>
     </StoryContext>
   );

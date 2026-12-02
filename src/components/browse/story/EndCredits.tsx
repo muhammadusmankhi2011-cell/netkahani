@@ -16,7 +16,7 @@ const CREDITS: Array<[role: string, name: string]> = [
  */
 export function EndCredits() {
   return (
-    <section aria-labelledby="credits-heading" className="nk-credits-track relative mt-(--space-section)">
+    <section aria-labelledby="credits-heading" data-rail="credits" className="nk-credits-track relative mt-(--space-section)">
       <div className="nk-credits-stage relative flex flex-col items-center justify-center overflow-hidden py-24 text-center">
         <CreditsRoll>
           <p className="text-xs font-semibold tracking-[0.4em] text-gold-soft uppercase">Fin</p>

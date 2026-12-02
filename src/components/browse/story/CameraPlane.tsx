@@ -37,7 +37,7 @@ export function CameraPlane({ zoom, lift, className = "", style, children }: { z
   return (
     <motion.div
       aria-hidden="true"
-      className={`absolute inset-0 ${className}`}
+      className={`pointer-events-none absolute inset-0 ${className}`}
       style={pinned ? { scale, y, transformOrigin: origin, willChange: "transform", ...style } : style}
     >
       {children}
