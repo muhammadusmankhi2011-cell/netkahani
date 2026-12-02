@@ -13,7 +13,7 @@ Goal: a clean repo with the AI skills installed and both agents reading the same
 - [x] Verify the agents can see the skills and read `CLAUDE.md` / `AGENTS.md` (only Claude remains)
 - [x] Scaffold Next.js app (README, "Step 3")
 - [x] Install UI foundations: shadcn/ui and `motion` (README, "Step 3b")
-- [ ] Get TMDB API key; create Supabase project (keys into `.env.local` only)
+- [ ] Get TMDB API key (into `.env.local` only); no other keys are needed
 - [ ] First commit and push to `main`; from now on, branches only
 
 Exit check: `npm run dev` opens the default page; `npm run lint` and `npm run build` pass.
@@ -65,14 +65,14 @@ Exit check: no API key visible in the browser's network tab or bundle.
 - [x] URL reflects search/filter (shareable links: `/search?q=…`, `/genres/action`)
 
 ## Milestone 4: Accounts and My List
-Lane: Claude. Code complete and tested against a local fake account service; **not yet verified against a real Supabase project** (`.env.local` has no keys).
-- [x] Supabase client and session refresh (`src/lib/supabase/`, `src/proxy.ts`)
-- [x] Sign up, sign in, sign out (email + password, magic link, forgot/reset password; Google not done, optional)
+Lane: Claude. **Done with local accounts** (not Supabase): SQLite file on the owner's computer, no keys, no setup.
+- [x] Local database and sessions (`src/lib/db/`, `src/lib/auth/`, `src/proxy.ts`)
+- [x] Sign up, sign in, sign out, sign out everywhere, forgot password with a recovery code (no email; no Google)
 - [x] Protected routes (My List requires login, with a return path)
-- [x] `profiles` and `my_list` tables with RLS (migrations written; owner still has to run them)
+- [x] Users, sessions and My List tables
 - [x] Add/remove "My List" button on cards, title page and player, optimistic UI
 - [x] My List page
-- [ ] Exit check on a real project: a second test user cannot see or change the first user's list (`supabase/tests/my_list_rls_test.sql`, or two real accounts)
+- [x] Exit check: a second test user cannot see or change the first user's list (`e2e/accounts.spec.ts`, real local database)
 
 ## Milestone 5: Polish and ship
 - [ ] Accessibility pass against the "Quality floor" in `CLAUDE.md` (contrast, landmarks, skip link, focus order, alt text, reduced motion, 44px touch targets)

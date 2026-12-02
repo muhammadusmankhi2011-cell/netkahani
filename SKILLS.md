@@ -26,8 +26,8 @@ Everything below is installed for Claude Code and Codex. The "Use" column says w
 | `webapp-testing` | anthropics/skills | Opens the running app with Playwright, clicks through it, and checks the result instead of guessing. | Before calling UI work done |
 | `vercel-react-best-practices` | vercel-labs/agent-skills | React and Next.js performance rules. | Writing and reviewing React code |
 | `vercel-composition-patterns` | vercel-labs/agent-skills | Component API design: compound components, avoiding piles of boolean props. | Designing or refactoring components |
-| `supabase` | supabase/agent-skills | Supabase Auth, client setup for Next.js, CLI. | Milestone 4 |
-| `supabase-postgres-best-practices` | supabase/agent-skills | Schema, migrations, Row Level Security policies, indexes. | Milestone 4 |
+| `supabase` | supabase/agent-skills | Supabase Auth, client setup for Next.js, CLI. | Not used (local accounts) |
+| `supabase-postgres-best-practices` | supabase/agent-skills | Schema, migrations, Row Level Security policies, indexes. | Not used (local accounts) |
 | `web-quality-audit`, `performance`, `core-web-vitals`, `accessibility`, `seo`, `best-practices` | addyosmani/web-quality-skills | Six audit skills installed together from one repo. Targets: LCP 2.5s or less, INP 200ms or less, CLS 0.1 or less, Lighthouse accessibility 100. | Milestone 5 |
 
 ### Install commands

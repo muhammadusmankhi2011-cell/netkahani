@@ -5,8 +5,8 @@ Single source of truth: **`CLAUDE.md`**. It applies to every agent, not only Cla
 2. `PLAN.md` (current milestone, task claims, notes log)
 
 ## Quick rules (any agent)
-- Stack: Next.js App Router + TypeScript (strict) + Tailwind + Supabase + TMDB.
-- Use the project's installed skills (`frontend-design`, `vercel-react-best-practices`, `supabase-postgres-best-practices`) before writing code in those areas. For Next.js, read the bundled docs in `node_modules/next/dist/docs/`. Don't write framework code from memory.
+- Stack: Next.js App Router + TypeScript (strict) + Tailwind + local SQLite accounts (`node:sqlite`) + TMDB.
+- Use the project's installed skills (`frontend-design`, `vercel-react-best-practices`) before writing code in those areas. For Next.js, read the bundled docs in `node_modules/next/dist/docs/`. Don't write framework code from memory.
 - Server Components by default. TMDB calls only in `src/lib/tmdb.ts`, server-side.
 - Secrets only in `.env.local`. Never print or commit them.
 - Original branding only: midnight blue, maroon and gold. No Netflix red, logo or font.
@@ -15,7 +15,7 @@ Single source of truth: **`CLAUDE.md`**. It applies to every agent, not only Cla
 - Explain non-obvious changes in plain language; the owner is learning.
 
 ## Who works on this project
-- Claude is the only active agent and owns everything: UI, data layer (TMDB, Supabase), routes, tests and docs.
+- Claude is the only active agent and owns everything: UI, data layer (TMDB, local accounts), routes, tests and docs.
 - Codex built the TMDB data layer, the Supabase schema and the first title, genre, search and trailer work, then ran out of usage for good (2026-11-30). It owns nothing now.
 - If another agent is ever added: one agent per working folder (`git worktree add`), stage files by name, and review each other's diff before merge.
 

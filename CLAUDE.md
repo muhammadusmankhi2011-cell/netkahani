@@ -20,11 +20,11 @@ Out of scope: hosting or linking to full-length movies (licensed or not), paymen
 | Animation | `motion` package, used sparingly |
 | Fonts | `next/font` (Google Fonts), weights trimmed |
 | Data | TMDB API v3, called server-side only |
-| Auth + DB | Supabase (Postgres, Auth, Row Level Security) |
-| Hosting | Vercel |
+| Auth + DB | Local only: Node's built-in `node:sqlite`, our own sessions (`src/lib/db`, `src/lib/auth`). No online service (owner decision, 2026-12-02) |
+| Hosting | Runs on the owner's computer; not published. A hosted version would need a hosted database |
 | Package manager | npm |
 
-Use the versions that `package.json` pins. Before using any API from Next.js, React, Tailwind or Supabase, check the installed version's docs or the skill for it. Do not write code from memory for fast-moving APIs.
+Use the versions that `package.json` pins. Before using any API from Next.js, React, Tailwind or Node, check the installed version's docs or the skill for it. Do not write code from memory for fast-moving APIs.
 
 ## 3. Skills to use (installed in this project)
 Load the relevant skill before doing that kind of work:
@@ -36,7 +36,7 @@ Load the relevant skill before doing that kind of work:
 - `web-design-guidelines`: run as a review pass after every UI task (accessibility, spacing, typography, interaction states, forms).
 - `userinterface-wiki`: review animation, timing, typography and interface details; it reports file and line findings.
 - `webapp-testing`: after UI work, open the running app with Playwright and check it in a real browser at 360px and desktop widths before calling a task done.
-- `supabase` and `supabase-postgres-best-practices`: schema, RLS policies, client setup (milestone 4).
+- `supabase` and `supabase-postgres-best-practices`: installed but no longer used (accounts are local since 2026-12-02).
 - Web quality skills (`web-quality-audit`, `accessibility`, `performance`, `core-web-vitals`, `seo`, `best-practices`): final pass in milestone 5.
 
 **Next.js APIs (no skill):** Vercel retired the `next-best-practices` skill. Use the docs that ship with the installed Next.js version, in `node_modules/next/dist/docs/` (verified: 475 guides for the installed `next@16.4.6`). `next dev` keeps a managed block between `<!-- BEGIN:nextjs-agent-rules -->` and `<!-- END:nextjs-agent-rules -->` at the end of `AGENTS.md`, and re-adds it if removed. It never touches `CLAUDE.md` or the rest of `AGENTS.md`. Leave that block as it is and commit it.
@@ -62,7 +62,8 @@ src/
     layout/            Navbar, Footer
   lib/
     tmdb.ts            all TMDB calls and response types
-    supabase/          server.ts, client.ts, middleware helpers
+    db/                the only SQL (store.ts) and the one shared connection
+    auth/              passwords, sessions, rate limit, server actions
     utils.ts
   types/               shared TypeScript types
 public/                logo, favicon, static images
@@ -129,11 +130,12 @@ Mood reference (not to be copied): an illustrated landing page that scrolls from
 - Decorations never collide with content, and hide on short screens when they have no room.
 - Text rows align on the baseline when they sit side by side.
 
-## 7. Data model (Supabase, milestone 4)
-- `profiles` (id uuid pk = auth.users.id, display_name, created_at)
-- `watchlist` (id, user_id fk, tmdb_id int, media_type text, added_at; unique on user_id + tmdb_id + media_type)
-- RLS on every table: a user can read, insert and delete only their own rows.
-Store TMDB ids, not copies of movie data.
+## 7. Data model (local SQLite, `.data/netkahani.db`)
+- `users` (id, email unique and lowercased, display_name, password_hash, recovery_hash, created_at)
+- `sessions` (id = SHA-256 of the cookie token, user_id, expires_at)
+- `my_list` (id, user_id, tmdb_id, media_type, added_at; unique on user_id + tmdb_id + media_type)
+- There is no Row Level Security here, so every My List query must take the user id from the verified session, never from the request.
+Store TMDB ids, not copies of movie data. Never import `src/lib/db` into client code or `proxy.ts`.
 
 ## 8. Definition of done (every task)
 - It runs: `npm run dev` shows the feature working with no console errors.

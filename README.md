@@ -4,7 +4,7 @@ A desi-themed, illustrated trailer-discovery web app with a Netflix-style interf
 
 > Status: setup stage. Progress lives in [`PLAN.md`](PLAN.md). Rules for the AI agents live in [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md).
 
-**Stack:** Next.js (App Router) · TypeScript · Tailwind CSS · Supabase · TMDB API · Vercel
+**Stack:** Next.js (App Router) · TypeScript · Tailwind CSS · SQLite (built into Node) · TMDB API
 
 ---
 
@@ -13,11 +13,11 @@ A desi-themed, illustrated trailer-discovery web app with a Netflix-style interf
 Do the steps in order. Total time: about 20 minutes.
 
 ### Step 0: Requirements
-- Node.js 20 or newer (`node -v`)
+- Node.js 24 or newer (`node -v`); the accounts database is built into it
 - Git (`git --version`)
 - VS Code
 - Claude Code and Codex installed and signed in
-- Free accounts: GitHub, TMDB (themoviedb.org), Supabase, Vercel
+- Free accounts: GitHub and TMDB (themoviedb.org)
 
 ### Step 1: Put the starter files in place
 This folder (`netkahani`) already contains `CLAUDE.md`, `AGENTS.md`, `PLAN.md`, `README.md`, `.gitignore` and `.env.example`. Open it in VS Code (File → Open Folder), then open the integrated terminal and start the repo:
@@ -47,7 +47,6 @@ The installer asks which agents to install for. Select both **Claude Code** and 
 
 Add these two when you reach the matching milestone (search the skill name on skills.sh or GitHub to get the current install command, and read it before installing):
 - `vercel-react-best-practices` (performance and review pass, Milestone 2 onward)
-- `supabase-postgres-best-practices` (database and RLS, Milestone 4)
 
 **Check it worked:** start Claude Code in this folder and ask, "Which skills do you have in this project?" Do the same with Codex. If one doesn't list them, re-run the installer and select that agent.
 
@@ -89,7 +88,7 @@ cp .env.example .env.local
 ```
 Fill in `.env.local` (never commit it):
 - `TMDB_API_KEY`: TMDB account → Settings → API. Use the "API Read Access Token" or the API key, whichever your `tmdb.ts` expects.
-- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: see [Set up Supabase in 10 minutes](#set-up-supabase-in-10-minutes) below. The site works without them; only accounts and My List stay off.
+That is the only key. Accounts and My List need no setup: see [Accounts (local)](#accounts-local) below.
 
 ### Step 5: First commit and GitHub
 ```bash
@@ -111,50 +110,25 @@ Reviewer prompt for the other agent:
 
 ---
 
-## Set up Supabase in 10 minutes
+## Accounts (local)
 
-Accounts and My List need a free [Supabase](https://supabase.com) project. Without it, everything else still works and the account pages say "Accounts are not set up yet". Supabase changes its screens now and then; if a button has moved, search the dashboard for the name in **bold**.
+Accounts and My List work as soon as you run `npm run dev`. No online service, no keys, no setup.
 
-**1. Create the project.** Sign in at supabase.com, click **New project**, name it `netkahani`, let it generate a database password (save it in your password manager), pick the region closest to you, choose the **Free** plan, and wait about two minutes.
+**How it works**
+- Your accounts are saved in a SQLite database file, `.data/netkahani.db`, inside the project folder. It is made the first time someone uses an account page or button.
+- Passwords are never saved. Only a salted `scrypt` fingerprint of each password is.
+- Signing in puts a random token in a cookie that page scripts cannot read. It lasts 30 days and renews while you keep visiting. The account menu has **Sign out** and **Sign out everywhere**.
+- No email is ever sent. When you create an account you are shown a **recovery code** once. If you forget your password, **Forgot password** asks for your email and that code, then gives you a new code. Lose both and that account cannot be recovered.
+- After 5 wrong tries for one email, you wait 15 minutes (restarting the server also clears this).
 
-**2. Create the tables (copy and paste SQL).** In the left sidebar click **SQL Editor**, then **New query**. Open each file below in VS Code, copy everything, paste it into the query box and click **Run**. Do them **one at a time, in this order** (each should say "Success"):
+**Where your data is, and how to reset it**
+- Everything stays on this computer. `.data/` is in `.gitignore`, so it is never committed or pushed.
+- To delete every account and list: stop the server, delete the `.data` folder, start again. (It holds the database file and two small helper files beside it.)
+- To keep it somewhere else, set `NETKAHANI_DATA_DIR` to a folder before starting the server.
 
-1. `supabase/migrations/20261130134254_profiles.sql`
-2. `supabase/migrations/20261130134508_watchlist.sql`
-3. `supabase/migrations/20261130134522_user_rls.sql`
-4. `supabase/migrations/20261201175242_my_list_compatibility.sql` (renames `watchlist` to `my_list`)
+**One honest limit:** this design is for running on your own computer. A hosted version (Vercel and other serverless hosting) cannot keep a local file between visits, so publishing the site with accounts would need a real hosted database. All the database code is in `src/lib/db/`, so that is the part you would replace.
 
-If Supabase warns about a "destructive" statement on file 4, that is the `drop policy` lines; they are replaced right below, so run it. Run each file only once. Do **not** run `supabase/tests/my_list_rls_test.sql`: that is a test, not a table.
-
-Check: **Table Editor** should now list `profiles` and `my_list`, both marked as having RLS (Row Level Security, the rule that each person only sees their own rows).
-
-**3. Copy the URL and key.** Click **Connect** at the top of the project (or **Project Settings → API Keys**). You need:
-- the **Project URL** (looks like `https://abcdefgh.supabase.co`)
-- the **publishable** key (starts with `sb_publishable_`; the older **anon** key also works)
-
-Never use the **secret** or **service_role** key here.
-
-**4. Put them in `.env.local`** (in the project folder; if it does not exist, run `cp .env.example .env.local`):
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=paste-the-project-url-here
-NEXT_PUBLIC_SUPABASE_ANON_KEY=paste-the-publishable-key-here
-```
-
-Then stop `npm run dev` (Ctrl+C) and start it again. These values are read when the app starts. Never commit this file or paste its contents into a chat.
-
-**5. Tell Supabase where your site lives.** Go to **Authentication → URL Configuration**:
-- **Site URL:** `http://localhost:3000`
-- **Redirect URLs** → **Add URL**: add both `http://localhost:3000/auth/callback` and `http://localhost:3000/**` (the second one lets our links carry "where to go next" after the address)
-
-**6. Make local testing easy (optional).** Go to **Authentication → Sign In / Providers → Email** and switch **Confirm email** off, then save. New accounts are then signed in at once. Switch it back on before you publish the site. With it on, new users see "Check your email" and must click the link.
-
-**Try it:** open http://localhost:3000/sign-up, make an account, press the **+** on a poster, then open **My List**.
-
-**Good to know**
-- Supabase's built-in email sender allows only a few emails per hour. If you see "Too many tries", wait, or add your own SMTP sender later.
-- Email links (confirm, magic link, reset password) must be opened in the **same browser** that asked for them.
-- When you deploy, set `NEXT_PUBLIC_SITE_URL` to your site's address and add `https://your-site/**` to the Redirect URLs.
+While `npm run dev` runs, other devices on your Wi-Fi can also open the site at the "Network" address it prints, and make accounts there.
 
 ---
 
@@ -165,8 +139,8 @@ Then stop `npm run dev` (Ctrl+C) and start it again. These values are read when 
 | `npm run lint` | Check code quality |
 | `npm run build` | Production build (run before merging) |
 | `npm run typecheck` | Check the TypeScript types |
-| `npm test` | Unit tests (validation, redirects, errors, TMDB helpers) |
-| `npm run e2e` | Headless browser tests; uses a fake account service, so no keys are needed |
+| `npm test` | Unit tests (passwords, sessions, rate limit, validation, TMDB helpers) |
+| `npm run e2e` | Headless browser tests; accounts go in a temporary folder, never your `.data` |
 | `git switch -c feat/<name>` | Start a new task branch |
 
 ## Project structure

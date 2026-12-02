@@ -14,6 +14,12 @@ export function RecoveryCode({ code, next }: { code: string; next: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [note, setNote] = useState("");
   useEffect(() => headingRef.current?.focus(), []);
+  // The code cannot be shown again, so the browser asks before a reload or a closed tab throws it away.
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
 
   const copy = async () => {
     try {

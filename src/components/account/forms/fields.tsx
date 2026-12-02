@@ -35,7 +35,8 @@ export function TextField({ name, label, serverError, check, hint, aside, endSlo
   const note = `${id}-note`;
 
   return (
-    <div>
+    // The bottom padding keeps a hint clear of the next field's label.
+    <div className="pb-1.5">
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-semibold text-ink">{label}</label>
         {aside}
