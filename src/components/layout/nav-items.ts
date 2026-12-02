@@ -1,4 +1,4 @@
-/** Main navigation. Every href is a real page (My List is a "coming soon" page). */
+/** Main navigation. Every href is a real page (My List sends signed-out visitors to sign-in). */
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/trailers", label: "Trailers" },

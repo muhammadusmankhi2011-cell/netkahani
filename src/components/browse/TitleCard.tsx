@@ -7,6 +7,7 @@ import { StarIcon } from "lucide-react";
 import { formatRating } from "@/lib/format";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
 import type { Title } from "@/types/title";
+import { MyListButton } from "@/components/account/MyListButton";
 import { PlayTrailerButton } from "./player/PlayTrailerButton";
 import { TitlePoster } from "./TitlePoster";
 
@@ -55,7 +56,7 @@ export function TitleCard({ title, index, badge, morph = false }: TitleCardProps
           {rating && `, rated ${rating} out of 10`}
         </span>
         {badge === "rating" && rating && (
-          <span aria-hidden="true" className="nk-tag absolute top-2 left-2 tabular-nums">
+          <span aria-hidden="true" className="nk-tag absolute bottom-2 left-2 tabular-nums">
             <StarIcon className="size-3 fill-current text-gold-soft" />
             {rating}
           </span>
@@ -98,6 +99,11 @@ export function TitleCard({ title, index, badge, morph = false }: TitleCardProps
         </span>
         )}
       </Link>
+      {/* Beside the poster link, never inside it (a button inside a link is invalid). Always visible on touch screens
+          and once saved; on mouse devices it fades in with the card's hover or focus, like Play. */}
+      <div className="absolute top-2 left-2 opacity-100 transition-opacity duration-200 ease-(--ease-ui) pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:has-[[aria-pressed=true]]:opacity-100">
+        <MyListButton id={title.id} mediaType={title.mediaType} title={title.title} className="size-10" />
+      </div>
       {index !== undefined && (
         <div className="absolute top-2 right-2 opacity-100 transition-opacity duration-200 ease-(--ease-ui) pointer-fine:opacity-0 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
           <PlayTrailerButton index={index} variant="icon" className="size-10" />

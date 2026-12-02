@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { StarIcon } from "lucide-react";
 import { FactList } from "@/components/browse/FactList";
 import { OrnateFrame } from "@/components/browse/frame/OrnateFrame";
+import { MyListButton } from "@/components/account/MyListButton";
 import { PlayTrailerButton } from "@/components/browse/player/PlayTrailerButton";
 import { toPlayItem } from "@/components/browse/player/types";
 import { RowList } from "@/components/browse/Row";
@@ -125,9 +126,10 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
             <p className="mt-6 max-w-2xl animate-rise text-lg leading-relaxed text-pretty text-ink/90 [animation-delay:240ms]">
               {title.overview || "No synopsis is available for this title."}
             </p>
-            <div className="mt-8 animate-rise [animation-delay:300ms]">
+            <div className="mt-8 flex animate-rise flex-wrap items-center gap-x-5 gap-y-4 [animation-delay:300ms]">
               {/* The glowing Watch trailer button: a soft gold halo behind it. */}
               <PlayTrailerButton queue={[toPlayItem(title, trailer)]} index={0} className="h-14 px-8 text-lg shadow-[0_0_44px_-6px_rgb(230_180_80/0.6)]" />
+              <MyListButton variant="stub" id={title.id} mediaType={title.mediaType} title={title.title} className="h-14 px-7 text-lg" />
             </div>
           </div>
         </div>

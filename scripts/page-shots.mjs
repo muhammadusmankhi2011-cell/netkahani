@@ -7,7 +7,7 @@ import { join } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = (() => { for (const w of ["playwright", process.env.PLAYWRIGHT_PATH, join(homedir(), ".npm/_npx/2334a3ea0ef73d73/node_modules/playwright")]) { try { if (w) return require(w); } catch {} } throw new Error("no playwright"); })();
 const [out, base = "http://localhost:3101", prefix = "page"] = process.argv.slice(2);
-const PAGES = { home: "/", trailers: "/trailers", "trailers-upcoming": "/trailers?filter=upcoming", genres: "/genres", "genre-action": "/genres/action", "new-popular": "/new-and-popular", search: "/search", "search-q": "/search?q=dune", title: "/title/27205?type=movie", "my-list": "/my-list", signin: "/signin", "not-found": "/no-such-page" };
+const PAGES = { home: "/", trailers: "/trailers", "trailers-upcoming": "/trailers?filter=upcoming", genres: "/genres", "genre-action": "/genres/action", "new-popular": "/new-and-popular", search: "/search", "search-q": "/search?q=dune", title: "/title/27205?type=movie", "my-list": "/my-list", "sign-in": "/sign-in", "sign-up": "/sign-up", "forgot-password": "/forgot-password", "not-found": "/no-such-page" };
 const browser = await chromium.launch({ headless: true });
 const errors = {};
 for (const [w, h] of [[1440, 900], [360, 800]]) {

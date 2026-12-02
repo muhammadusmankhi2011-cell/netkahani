@@ -25,8 +25,8 @@ const COLUMNS = [
     heading: "NetKahani",
     links: [
       { href: "/#about", label: "About NetKahani" },
-      { href: "/my-list", label: "My List (coming soon)" },
-      { href: "/signin", label: "Sign in (coming soon)" },
+      { href: "/my-list", label: "My List" },
+      { href: "/sign-in", label: "Sign in" },
     ],
   },
 ] as const;

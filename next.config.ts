@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
+  // The first backend used /signin; the real pages are /sign-in and /sign-up.
+  async redirects() {
+    return [{ source: "/signin", destination: "/sign-in", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

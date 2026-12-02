@@ -111,6 +111,26 @@ export async function forgotPasswordAction(_previous: AuthActionState, formData:
   return { redirectTo: checkEmailPath("reset", parsed.data.email, "/my-list"), stamp: stamp() };
 }
 
+/** The "Send it again" button on the check-your-email page. Same quiet answer for every address. */
+export async function resendEmailAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
+  const next = safeNext(text(formData, "next"));
+  const kind = text(formData, "kind");
+  const parsed = emailOnlySchema.safeParse({ email: text(formData, "email") });
+  if (!parsed.success) return { error: "That email address looks wrong. Go back and try again.", stamp: stamp() };
+
+  const client = await createClient();
+  if (!client) return { error: NOT_SET_UP, stamp: stamp() };
+
+  const { error } =
+    kind === "signup"
+      ? await client.auth.resend({ type: "signup", email: parsed.data.email, options: { emailRedirectTo: callbackUrl(next, "signup") } })
+      : kind === "reset"
+        ? await client.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: callbackUrl("/reset-password", "recovery") })
+        : await client.auth.signInWithOtp({ email: parsed.data.email, options: { emailRedirectTo: callbackUrl(next, "magic"), shouldCreateUser: false } });
+  if (error && error.code !== "otp_disabled" && !/signups? not allowed/i.test(error.message)) return { error: friendlyAuthError(error), stamp: stamp() };
+  return { notice: "Sent again. Give it a minute, and check your spam folder too.", stamp: stamp() };
+}
+
 export async function updatePasswordAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const parsed = newPasswordSchema.safeParse({ password: text(formData, "password") });
   if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), stamp: stamp() };

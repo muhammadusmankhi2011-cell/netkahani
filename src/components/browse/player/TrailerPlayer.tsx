@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 
 import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, Volume2Icon, XIcon } from "lucide-react";
 import { Dialog } from "radix-ui";
 import type { Trailer } from "@/types/tmdb";
+import { MyListButton } from "@/components/account/MyListButton";
 import { formatRating } from "@/lib/format";
 import { itemKey, type PlayItem } from "./types";
 import { YT_ORIGIN, useYouTubeEmbed } from "./useYouTubeEmbed";
@@ -173,6 +174,7 @@ export function TrailerPlayer({ queue, index, found, onLookUp, onIndexChange, on
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
               )}
+              <MyListButton id={item.id} mediaType={item.mediaType} title={item.title} onSignInRequired={onClose} />
               <Dialog.Close ref={closeRef} aria-label="Close trailer" className={roundButton}>
                 <XIcon aria-hidden="true" className="size-5" />
               </Dialog.Close>

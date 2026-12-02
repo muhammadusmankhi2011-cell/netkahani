@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { AccountSnapshot } from "@/lib/account-types";
@@ -13,6 +13,8 @@ const privateHeaders = { "Cache-Control": "private, no-store" };
  * with the header and every My List button.
  */
 export async function GET() {
+  // Always answer for this request, never from a build-time copy (a build without keys would freeze "unconfigured").
+  await connection();
   if (!isSupabaseConfigured()) return json({ status: "unconfigured" });
 
   const { client, user } = await getCurrentUser();
