@@ -520,6 +520,20 @@
   }
 }
 
+/* The end credits (story/EndCredits.tsx): on desktop the stage is held for a
+   screen and a half while the names roll. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nk-credits-track {
+    height: 220svh;
+  }
+  .nk-credits-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: 0;
+  }
+}
+
 /* Screening rooms: posters that live in a chapter's scene (RoomPosters.tsx). */
 .nk-room-posters {
   display: none;

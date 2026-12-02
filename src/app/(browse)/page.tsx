@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { EndCredits } from "@/components/browse/story/EndCredits";
+import { ProgressStrip } from "@/components/browse/story/ProgressStrip";
+import { Booth } from "@/components/browse/story/Booth";
 import { Hero } from "@/components/browse/hero/Hero";
 import { ChapterScene } from "@/components/browse/home/ChapterScene";
 import { ClosingChapter } from "@/components/browse/home/ClosingChapter";
@@ -31,10 +34,12 @@ export default async function HomePage() {
 
   return (
     <>
+      <ProgressStrip />
       <Hero featured={home.featured} trailer={home.featuredTrailer} picks={home.picks} />
       <NightGround>
         <PicksSection titles={home.picks} />
 
+        {home.upcoming[0] && <Booth next={home.upcoming.find((t) => t.releaseDate) ?? home.upcoming[0]} />}
         <Breath>
           <ComingSoonTimeline
             id="coming-soon"
@@ -99,6 +104,7 @@ export default async function HomePage() {
             />
           )}
         </ClosingChapter>
+        <EndCredits />
       </NightGround>
     </>
   );
