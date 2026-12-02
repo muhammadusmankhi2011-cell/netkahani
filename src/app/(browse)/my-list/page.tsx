@@ -22,6 +22,8 @@ export const metadata: Metadata = {
  * Signed-out visitors never get here (src/proxy.ts sends them to sign-in first); the redirect below is a second lock.
  */
 export default function MyListPage() {
+  // The setup screen is a whole page of its own, so it must not sit under the My List header.
+  if (!isSupabaseConfigured()) return <AccountsNotSetUp />;
   return (
     <>
       <PageHeader scene="rooftop-kites" size="short" title="My List" description="Trailers you saved for later, newest first." />
@@ -35,7 +37,6 @@ export default function MyListPage() {
 }
 
 async function MyListContent() {
-  if (!isSupabaseConfigured()) return <AccountsNotSetUp />;
   // Only for a real visit: Next's link prefetching must not run the sign-in library ahead of time.
   await connection();
   const { client, user } = await getCurrentUser();

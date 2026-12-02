@@ -6,6 +6,8 @@ for (const path of ["/sign-in", "/sign-up", "/forgot-password", "/reset-password
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "Accounts are not set up yet" })).toBeVisible();
     await expect(page.getByText("Set up Supabase in 10 minutes")).toBeVisible();
+    // One page, not two stacked: exactly one main heading.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   });
 }
 

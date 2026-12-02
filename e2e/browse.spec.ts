@@ -41,7 +41,8 @@ test("the trailer player fills the screen, closes on Escape, and returns focus",
   test.skip(!process.env.TMDB_API_KEY, "Requires a configured TMDB key and a title with an official trailer.");
 
   await page.goto("/title/27205?type=movie");
-  const opener = page.getByRole("button", { name: /play trailer/i });
+  // The main button; every card under "More like it" has its own too.
+  const opener = page.locator("#overview").getByRole("button", { name: /play trailer/i });
   await expect(opener).toBeVisible();
   await opener.click();
 
