@@ -42,7 +42,6 @@ export function Booth({ next }: { next: Title }) {
           <BoothBeam />
           <div className="relative aspect-video overflow-hidden rounded-md bg-surface shadow-[0_0_0_6px_#1b0b26,0_0_0_8px_rgb(230_180_80/0.5),0_40px_80px_-30px_rgb(247_191_122/0.35)]">
             {image && <Image src={image} alt="" fill sizes="(max-width: 1024px) 92vw, 54vw" className="object-cover" />}
-            <div aria-hidden="true" className="nk-grain absolute inset-0" />
           </div>
         </div>
       </div>

@@ -224,7 +224,7 @@ export function ScrollCue() {
   return (
     <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-2 text-xs font-medium tracking-[0.25em] text-ink/80 uppercase" style={{ opacity }}>
       <span>Scroll to walk in</span>
-      <span className="block h-8 w-px origin-top animate-[nk-cue_2.4s_var(--ease-in-out-soft)_infinite] bg-gold-soft" />
+      <span className="nk-loop block h-8 w-px origin-top animate-[nk-cue_2.4s_var(--ease-in-out-soft)_infinite] bg-gold-soft" />
     </motion.div>
   );
 }

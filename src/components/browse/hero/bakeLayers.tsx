@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { FarRooftopsLayer, MistLayer } from "./AtmosphereLayers";
-import { CloudsLayer, HazeLayer, KitesLayer, MountainsLayer, SkyLayer, SunLayer } from "./BackLayers";
+import { CloudsLayer, KitesLayer, SkyLayer, SunLayer } from "./BackLayers";
 import { CinemaHallLayer } from "./CinemaHall";
 import { TreesLayer } from "./FrontLayers";
 import { NightLightsLayer } from "./NightLights";
@@ -39,10 +39,8 @@ function TownStack() {
 }
 
 export const BAKE_LAYERS: BakeLayer[] = [
-  { name: "sky", box: [0, 0, 1600, 900], scale: 1.25, node: <><SkyLayer /><CloudsLayer /><KitesLayer /></> },
-  // Rays are drawn up past the top of the frame.
-  { name: "sun", box: [0, -120, 1600, 1020], scale: 1.25, node: <SunLayer /> },
-  { name: "mountains", box: [0, 0, 1600, 900], scale: 1.25, node: <><MountainsLayer /><HazeLayer /></> },
+  // Sky, kites and the low sun with its rays (drawn up past the top of the frame), as ONE far picture.
+  { name: "backdrop", box: [0, -120, 1600, 1020], scale: 1.25, node: <><SkyLayer /><CloudsLayer /><KitesLayer /><SunLayer /></> },
   { name: "town", box: [0, 0, 1600, 900], scale: 1.5, node: <TownStack /> },
   // The cinema's front, sharper: the camera ends its push-in here.
   { name: "cinema", box: [560, 440, 480, 360], scale: 4, node: <TownStack /> },

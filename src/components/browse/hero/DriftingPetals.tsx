@@ -11,10 +11,8 @@ import type { CSSProperties } from "react";
  */
 const PETALS: Array<[x: number, size: number, fall: number, delay: number, drift: number, colour: string]> = [
   [8, 11, 19, -3, 60, "gold"], [17, 8, 23, -14, -40, "orange"], [29, 13, 17, -8, 80, "gold"],
-  [38, 9, 25, -20, 50, "orange"], [47, 12, 21, -5, -70, "gold"], [55, 7, 27, -11, 40, "orange"],
-  [63, 14, 18, -16, 90, "gold"], [71, 9, 22, -2, -50, "orange"], [79, 12, 20, -9, 70, "gold"],
-  [86, 8, 26, -18, -30, "orange"], [93, 11, 19, -12, 60, "gold"], [24, 16, 15, -6, 110, "orange"],
-  [68, 17, 16, -13, -90, "gold"], [52, 10, 24, -22, 30, "gold"],
+  [47, 12, 21, -5, -70, "gold"], [63, 14, 18, -16, 90, "gold"], [79, 12, 20, -9, 70, "orange"],
+  [93, 11, 19, -12, 60, "gold"],
 ];
 
 export function DriftingPetals() {
@@ -22,7 +20,7 @@ export function DriftingPetals() {
     // container-type: size lets the fall distance use cqh (% of this box's
     // height), so petals cross the whole hero at any screen size.
     // Hidden on phones and under reduced motion: the still scene has its own petals.
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden [container-type:size] motion-safe:md:block">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden [container-type:size] motion-safe:md:[[data-quality=high]_&]:block">
       {PETALS.map(([x, size, fall, delay, drift, colour], i) => (
         <span
           key={i}

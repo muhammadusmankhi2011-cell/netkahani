@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
+import { QUALITY_SCRIPT } from "@/lib/quality";
+import { QualitySampler } from "@/components/layout/QualitySampler";
 import "./globals.css";
 
 // All three are variable fonts: one file covers every weight we use,
@@ -40,8 +42,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`dark ${fraunces.variable} ${instrumentSans.variable} ${nastaliq.variable}`}
+      // The quality script sets data-quality on this element before first paint.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: QUALITY_SCRIPT }} />
+      </head>
       <body>
+        <QualitySampler />
         {/* First Tab stop on every page. Each layout must render <main id="main">. */}
         <a
           href="#main"

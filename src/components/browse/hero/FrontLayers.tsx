@@ -76,16 +76,16 @@ export function PillarsLayer() {
 }
 
 /**
- * A hanging lantern. The outer <g> places it; the inner one sways from the
- * top of its string (CSS transform on a separate group, so it doesn't fight
- * the placement). The glow flickers like a flame. Both pause off screen and
- * stop under reduced motion (globals.css). `phase` offsets the two lanterns.
+ * A hanging lantern, still. It used to sway and flicker with CSS on parts of
+ * the SVG, but the browser cannot move parts of an SVG on the graphics chip:
+ * it repainted the whole full-screen plane about 120 times a second, even
+ * with nobody scrolling, which is what heated the laptop.
  */
-function Lantern({ x, drop, phase }: { x: number; drop: number; phase: string }) {
+function Lantern({ x, drop }: { x: number; drop: number }) {
   return (
     <g transform={`translate(${x} ${drop})`}>
-      <g className="nk-sway" style={{ animationDelay: phase }}>
-        <circle cy="210" r="120" fill="url(#nk-lantern-glow)" className="nk-flicker" style={{ animationDelay: phase }} />
+      <g>
+        <circle cy="210" r="120" fill="url(#nk-lantern-glow)" />
         <line y1={-drop - 120} y2="150" stroke="#0f0719" strokeWidth="3" />
         <path d="M-18 150 L18 150 L10 138 L-10 138 Z" fill="#0f0719" />
         <path d="M-26 150 H26 L34 206 Q0 236 -34 206 Z" fill="url(#nk-lantern-body)" />
@@ -101,8 +101,8 @@ export function LanternsLayer() {
     <g id="lanterns">
       {/* The left lantern hangs right of the headline (desktop) and below the
           navbar (phones), so it never touches text. */}
-      <Lantern x={760} drop={-20} phase="0s" />
-      <Lantern x={1392} drop={40} phase="-2.3s" />
+      <Lantern x={760} drop={-20} />
+      <Lantern x={1392} drop={40} />
     </g>
   );
 }

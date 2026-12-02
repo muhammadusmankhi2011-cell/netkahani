@@ -74,7 +74,6 @@ function NightSky() {
           <rect x="900" y="470" width="10" height="14" /><rect x="1180" y="452" width="10" height="14" /><rect x="1420" y="476" width="10" height="14" />
         </g>
       </svg>
-      <div className="nk-grain absolute inset-0" />
       {/* The rooftops sink into the footer's midnight. */}
       <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-midnight" />
     </div>

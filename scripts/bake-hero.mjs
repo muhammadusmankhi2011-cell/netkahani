@@ -18,10 +18,10 @@ const sharp = require("sharp");
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const names = process.argv.slice(3);
-const all = ["sky", "sun", "mountains", "town", "cinema", "mist", "night", "night-cinema"];
+const all = ["backdrop", "town", "cinema", "mist", "night", "night-cinema"];
 const out = "public/art/hero";
 // Soft glows band when squeezed too hard, so only the sun (huge, smooth) gets a lower setting.
-const quality = { sun: 74, night: 80, "night-cinema": 80 };
+const quality = { backdrop: 74, night: 80, "night-cinema": 80 };
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });

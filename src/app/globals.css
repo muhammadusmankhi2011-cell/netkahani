@@ -446,28 +446,10 @@
   opacity: 0.1;
 }
 
-/* Scroll reveals: sections rise and fade in as they enter the viewport.
-   Driven by the scroll position itself (animation-timeline: view()), so it
-   runs off the main thread and costs no JavaScript. Browsers without scroll
-   timelines, phones and reduced motion simply show everything in place. */
-@supports (animation-timeline: view()) {
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    .nk-reveal {
-      animation: nk-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
-@keyframes nk-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* (Scroll reveals were cut: each one made its section a separate layer with its own running
+   animation, and a long page had about 25 of them.) */
+.nk-reveal {
+  /* kept as a no-op class name so markup stays valid */
 }
 
 /* Genre scene framing (scenes.tsx). Phones: the scene keeps its 8:3 aspect
@@ -597,4 +579,15 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* Low quality tier (lib/quality.ts): no ambient loops. Everything that only
+   decorates and keeps moving by itself is switched off. */
+[data-quality="low"] .nk-loop,
+[data-quality="low"] .nk-petal-fall,
+[data-quality="low"] .nk-petal {
+  animation: none !important;
+}
+[data-quality="low"] .nk-grain {
+  display: none;
 }

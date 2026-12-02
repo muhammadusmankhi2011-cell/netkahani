@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from "react";
-import { useMotionValue, useScroll, type MotionValue } from "motion/react";
+import { useInView, useMotionValue, useScroll, type MotionValue } from "motion/react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 
 /**
@@ -39,6 +39,8 @@ export function useStory(): StoryState {
 export function StoryTrack({ labelledBy, className, children }: { labelledBy: string; className: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const pinned = useMediaQuery(PINNED_QUERY);
+  // Petals and other loops stop while the street is off screen (the pause rule in globals.css reads data-paused).
+  const onScreen = useInView(ref);
   // 0 when the track's top meets the top of the screen, 1 when its end meets the screen's end.
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
@@ -70,7 +72,7 @@ export function StoryTrack({ labelledBy, className, children }: { labelledBy: st
 
   return (
     <StoryContext value={{ progress: scrollYProgress, rise, pinned, scrollToProgress, trackRef: ref }}>
-      <section ref={ref} aria-labelledby={labelledBy} className="nk-story-track relative">
+      <section ref={ref} aria-labelledby={labelledBy} data-paused={!onScreen} className="nk-story-track relative">
         <div className={`nk-story-stage ${className}`}>{children}</div>
       </section>
     </StoryContext>

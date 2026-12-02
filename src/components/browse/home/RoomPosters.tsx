@@ -77,12 +77,14 @@ function RoomPoster({ title, index, total, mode, progress }: { title: Title; ind
   const rotate = useTransform(pose, (v) => v.rotate);
   const scale = useTransform(pose, (v) => v.scale);
   const opacity = useTransform(pose, (v) => v.opacity);
+  // Its own layer only while the room is on screen: 25 permanent layers are 25 pictures in graphics memory.
+  const willChange = useTransform(progress, (p) => (p > 0.05 && p < 0.95 ? "transform, opacity" : "auto"));
   const hangs = mode === "lamps" || mode === "kites";
   const board = mode === "billboards";
   return (
     <motion.div
       className="pointer-events-auto absolute top-0 left-0 w-[clamp(120px,12.5vw,200px)]"
-      style={{ x, y, rotate, scale, opacity, transformOrigin: hangs ? "50% 0%" : "50% 50%", willChange: "transform, opacity" }}
+      style={{ x, y, rotate, scale, opacity, transformOrigin: hangs ? "50% 0%" : "50% 50%", willChange }}
     >
       {mode === "kites" && <span aria-hidden="true" className="absolute top-full left-1/2 h-[46vh] w-px origin-top bg-linear-to-b from-gold-soft/70 to-transparent" />}
       {mode === "lamps" && <span aria-hidden="true" className="absolute -top-[14vh] left-1/2 h-[14vh] w-px bg-gold/50" />}

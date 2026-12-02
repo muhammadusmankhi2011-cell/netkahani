@@ -31,9 +31,7 @@ const picture = (name: string, priority = false) => <ScenePicture {...layer(name
 
 // How far each plane grows by the end of the push-in, and how much of the door's rise it follows.
 const CAMERA = {
-  sky: { zoom: 1.12, lift: 0.1 },
-  sun: { zoom: 1.2, lift: 0.14 },
-  hills: { zoom: 1.6, lift: 0.3 },
+  backdrop: { zoom: 1.3, lift: 0.2 },
   town: { zoom: 10, lift: 1 },
   pillars: { zoom: 3, lift: 0.4 },
   lanterns: { zoom: 4.5, lift: 0.5 },
@@ -50,9 +48,7 @@ export function HeroArt({ shade }: { shade?: ReactNode }) {
         <HeroDefs />
       </svg>
       <StreetGone>
-        <CameraPlane {...CAMERA.sky}><SceneBox>{picture("sky", true)}</SceneBox></CameraPlane>
-        <CameraPlane {...CAMERA.sun}><SceneBox>{picture("sun", true)}</SceneBox></CameraPlane>
-        <CameraPlane {...CAMERA.hills}><SceneBox>{picture("mountains")}</SceneBox></CameraPlane>
+        <CameraPlane {...CAMERA.backdrop}><SceneBox>{picture("backdrop", true)}</SceneBox></CameraPlane>
         <CameraPlane {...CAMERA.town}>
           <SceneBox>
             <CameraFade from={0.55} to={0.65} out>{picture("town", true)}</CameraFade>
@@ -79,8 +75,6 @@ export function HeroArt({ shade }: { shade?: ReactNode }) {
           </SceneBox>
         </CameraPlane>
       </StreetGone>
-      {/* Film grain: one static tile, no blend mode, so it costs nothing per frame. */}
-      <div className="nk-grain pointer-events-none absolute inset-0" />
     </>
   );
 }
