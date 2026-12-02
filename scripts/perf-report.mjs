@@ -64,8 +64,8 @@ if (cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
 await cdp.send("Performance.enable");
 const m0 = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 await page.evaluate(() => {
-  window.__f = []; window.__l = [];
-  new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__l.push(e.duration))).observe({ type: "longtask" });
+  window.__f = []; window.__l = []; window.__ly = [];
+  new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__l.push(e.duration); window.__ly.push(Math.round(scrollY)); })).observe({ type: "longtask" });
   let last = performance.now();
   const tick = (t) => { window.__f.push(t - last); last = t; window.__r = requestAnimationFrame(tick); };
   window.__r = requestAnimationFrame(tick);
@@ -73,7 +73,7 @@ await page.evaluate(() => {
 await page.mouse.move(768, 480);
 for (let y = 0; y < to; y += step) { await page.mouse.wheel(0, step); await page.waitForTimeout(step > 100 ? 8 : 16); }
 await page.waitForTimeout(500);
-const { f, l } = await page.evaluate(() => { cancelAnimationFrame(window.__r); return { f: window.__f.slice(1), l: window.__l }; });
+const { f, l, ly } = await page.evaluate(() => { cancelAnimationFrame(window.__r); return { f: window.__f.slice(1), l: window.__l, ly: window.__ly }; });
 const m1 = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 await browser.close();
 
@@ -83,7 +83,7 @@ const d = (k) => Math.round((m1[k] - m0[k]) * (k.endsWith("Duration") ? 1000 : 1
 console.log(JSON.stringify({
   label, dpr, cpu, step,
   frames: fr.length, medianMs: +q(0.5).toFixed(1), p95Ms: +q(0.95).toFixed(1), slowOver25: fr.filter((x) => x > 25).length, badOver50: fr.filter((x) => x > 50).length,
-  longTasks: l.length, longTaskMs: Math.round(l.reduce((a, b) => a + b, 0)),
+  longTasks: l.length, longTaskAtScrollY: ly, longTaskMs: Math.round(l.reduce((a, b) => a + b, 0)),
   layoutCount: d("LayoutCount"), recalcStyleCount: d("RecalcStyleCount"), layoutMs: d("LayoutDuration"), recalcMs: d("RecalcStyleDuration"), taskMs: d("TaskDuration"),
   idlePaints5s: idlePaints, animationsRunning: animations, spots: spotStats,
 }));

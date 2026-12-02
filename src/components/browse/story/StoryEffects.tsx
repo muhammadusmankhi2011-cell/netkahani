@@ -161,7 +161,7 @@ export function LobbyReveal({ children }: { children: ReactNode }) {
   // Not drawn at all until the door's light is about to cover the street:
   // a lobby that is merely invisible still costs a frame budget (its
   // lanterns keep swaying, its cards keep their own layers).
-  const display = useTransform(progress, (p) => (p < PHASE.flood[0] - 0.03 ? "none" : "block"));
+  const display = useTransform(progress, (p) => (p < PHASE.flood[0] - 0.13 ? "none" : "block"));
   const willChange = useMoving([l0, l1 + 0.06], "transform, opacity");
   return (
     <motion.div className="nk-story-lobby absolute inset-0 z-20" style={{ opacity, scale, display, transformOrigin: "50% 62%", willChange }}>

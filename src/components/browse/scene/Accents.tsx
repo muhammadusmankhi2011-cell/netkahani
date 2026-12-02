@@ -8,13 +8,13 @@ import type { MoodId } from "@/lib/art";
  * photograph does the work), all still pictures with soft gradients and
  * irregular edges, no blur filters. Decoration only: aria-hidden, no pointer.
  */
-export function Accent({ mood }: { mood: MoodId }) {
+export function Accent({ mood, wordsAtTop = false }: { mood: MoodId; wordsAtTop?: boolean }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {mood === "ember" && <Truck />}
       {mood === "dawn" && <Cedars />}
-      {mood === "chai" && <LampString />}
-      {mood === "kite" && <Kites />}
+      {mood === "chai" && <LampString lower={wordsAtTop} />}
+      {mood === "kite" && <Kites rightOnly={wordsAtTop} />}
       {mood === "neon" && <Rain />}
       {mood === "film" && <Beam />}
       {mood === "dusk" && <LowSun />}
@@ -85,9 +85,9 @@ function Cedars() {
 }
 
 /** A string of lamps strung across the top: a slack line and a warm lamp at every post. */
-function LampString() {
+function LampString({ lower }: { lower: boolean }) {
   return (
-    <svg viewBox="0 0 1000 120" preserveAspectRatio="none" className="absolute inset-x-0 top-[6%] h-[22%] w-full" focusable="false">
+    <svg viewBox="0 0 1000 120" preserveAspectRatio="none" className={`absolute inset-x-0 h-[16%] w-full ${lower ? "top-[27%]" : "top-[17%] h-[18%]"}`} focusable="false">
       <defs>
         <radialGradient id="acc-lamp" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#ffd27a" stopOpacity="0.95" />
@@ -110,16 +110,18 @@ function LampString() {
 }
 
 /** Kites on the wind, each a different colour, with a tail of bows and a string running to the ground. */
-function Kites() {
+function Kites({ rightOnly }: { rightOnly: boolean }) {
   const kites = [
     { x: 14, y: 22, s: 34, c: "#e6455f", r: -12 },
     { x: 30, y: 42, s: 26, c: "#3f8f8a", r: 8 },
     { x: 66, y: 18, s: 38, c: "#f2b84a", r: 14 },
     { x: 84, y: 40, s: 28, c: "#8a5ac8", r: -6 },
   ];
+  // With words at the top left, only the right-hand kites fly.
+  const flying = rightOnly ? kites.filter((k) => k.x > 55) : kites;
   return (
     <>
-      {kites.map((k) => (
+      {flying.map((k) => (
         <svg key={k.x} viewBox="-60 -60 120 320" className="absolute h-[42%] w-auto opacity-95" style={{ left: `${k.x}%`, top: `${k.y - 20}%`, transform: `rotate(${k.r}deg)` }} focusable="false">
           <path d={`M0 ${-k.s} C${k.s * 0.55} ${-k.s * 0.4} ${k.s * 0.5} ${k.s * 0.2} 0 ${k.s * 1.05} C${-k.s * 0.5} ${k.s * 0.2} ${-k.s * 0.55} ${-k.s * 0.4} 0 ${-k.s} Z`} fill={k.c} />
           <path d={`M0 ${-k.s} V${k.s * 1.05} M${-k.s * 0.5} ${-k.s * 0.05} H${k.s * 0.5}`} stroke="#1b0b26" strokeWidth="1.4" opacity="0.55" />

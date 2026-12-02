@@ -7,6 +7,7 @@ import { PageHeader, PageHeaderSkeleton } from "@/components/browse/PageHeader";
 import { TitleGridSkeleton } from "@/components/browse/TitleGrid";
 import { SegmentedLinks } from "@/components/ui/segmented";
 import { DISTRICTS, GENRE_SORTS, genresIn, getGenre, parseSort, type Genre, type GenreSort } from "@/lib/genres";
+import { genreBackdrop } from "@/lib/art-pool";
 import { discoverGenre } from "@/lib/tmdb-browse";
 
 type GenrePageProps = {
@@ -36,7 +37,7 @@ async function GenrePageContent({ params, searchParams }: GenrePageProps) {
 
   return (
     <>
-      <PageHeader scene={genre.scene} backdrop={first.titles.find((t) => t.backdropPath)?.backdropPath} title={genre.label} description={genre.description}>
+      <PageHeader scene={genre.scene} backdrop={await genreBackdrop(first.titles, genre.label)} title={genre.label} description={genre.description}>
         <SortLinks slug={genre.slug} current={sort} />
       </PageHeader>
       <section aria-label={`${genre.label} titles`} className="gutter mx-auto max-w-[1600px] pt-4">

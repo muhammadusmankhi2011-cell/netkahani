@@ -50,7 +50,7 @@ export const SCENE_MOOD: Record<SceneId | "dusk", MoodId> = {
   dusk: "dusk",
 };
 
-/** The URL of a graded backdrop: /art/<mood>/<width>/<tmdb file>. Served by app/art (see lib/grade.ts). */
+/** The URL of a graded backdrop: /art/v1/<mood>/<width>/<tmdb file>. Served by app/art (see lib/grade.ts). The v1 is the version of the colour maps: the pictures are cached for a year, so a change to lib/art.ts or lib/grade.ts needs a new version here and a renamed folder in app/art. */
 export function artUrl(mood: MoodId, path: string, width: 640 | 1280 = 1280): string {
-  return `/art/${mood}/${width}${path}`;
+  return `/art/v1/${mood}/${width}${path}`;
 }

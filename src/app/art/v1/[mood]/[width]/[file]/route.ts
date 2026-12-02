@@ -2,7 +2,7 @@ import { MOODS, type MoodId } from "@/lib/art";
 import { gradeBackdrop } from "@/lib/grade";
 
 /**
- * GET /art/<mood>/<width>/<tmdb file>: a TMDB backdrop painted in one of our
+ * GET /art/v1/<mood>/<width>/<tmdb file>: a TMDB backdrop painted in one of our
  * moods (lib/grade.ts). Only those exact shapes are accepted (a known mood,
  * 640 or 1280, and a TMDB-style file name), so this cannot be used to make
  * the server fetch anything else. The TMDB image CDN can be slow from some

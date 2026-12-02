@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { MOODS, type MoodId } from "@/lib/art";
 import { genreShelf, getPopularPage } from "@/lib/tmdb-browse";
+import type { Title } from "@/types/title";
 
 /**
  * Backdrops available for each mood: the TMDB backdrop paths of the popular
@@ -39,4 +40,21 @@ export function seedOf(text: string): number {
   let h = 7;
   for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 9973;
   return h;
+}
+
+const plain = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "").replace("sciencefiction", "scifi");
+
+/**
+ * The backdrop for a genre's own header or room. Big films top several
+ * genres (the same burning forest headed both Action and Adventure), so:
+ * first a film whose FIRST listed genre is this one; failing that, the
+ * first film that is not among the popular titles the dusk headers use;
+ * failing that, the first film with a backdrop.
+ */
+export async function genreBackdrop(titles: Title[], genreLabel: string): Promise<string | null> {
+  const withArt = titles.filter((t) => t.backdropPath);
+  const own = withArt.find((t) => t.genres[0] && plain(t.genres[0]) === plain(genreLabel));
+  if (own) return own.backdropPath;
+  const popular = new Set((await getArtPool()).dusk.slice(0, 12));
+  return (withArt.find((t) => !popular.has(t.backdropPath ?? "")) ?? withArt[0])?.backdropPath ?? null;
 }
