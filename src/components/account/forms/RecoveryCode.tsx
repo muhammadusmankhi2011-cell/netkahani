@@ -38,7 +38,7 @@ export function RecoveryCode({ code, next }: { code: string; next: string }) {
     link.click();
     // Freed a moment later: some browsers cancel the download if it is freed at once.
     window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    setNote("Saved to your downloads folder.");
+    setNote("Download started.");
   };
 
   return (

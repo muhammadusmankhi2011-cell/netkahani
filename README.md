@@ -128,7 +128,7 @@ Accounts and My List work as soon as you run `npm run dev`. No online service, n
 
 **One honest limit:** this design is for running on your own computer. A hosted version (Vercel and other serverless hosting) cannot keep a local file between visits, so publishing the site with accounts would need a real hosted database. All the database code is in `src/lib/db/`, so that is the part you would replace.
 
-While `npm run dev` runs, other devices on your Wi-Fi can also open the site at the "Network" address it prints, and make accounts there.
+`npm run dev` also prints a "Network" address. Other devices on your Wi-Fi may be able to reach the site there, so stop the server when you are done.
 
 ---
 
