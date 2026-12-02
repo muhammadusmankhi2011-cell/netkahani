@@ -470,19 +470,34 @@
   }
 }
 
-/* The pinned hero (HeroParallax.tsx, "pinned" mode). Unlayered, so sticky
-   beats the stage's Tailwind `relative` (utilities live in a layer). From 1024px with
-   motion allowed, the hero is a tall track and its stage sticks to the top
-   of the screen while the scene plays out: about 1.4 extra screens of
-   scroll. Phones, tablets and reduced motion keep a normal-height hero, so
-   nothing is held and nothing has to be scrolled past. */
+/* The story track (story/StoryTrack.tsx): the street, the doorway and the
+   lobby share one tall track and one sticky stage. Unlayered, so sticky
+   beats the stage's Tailwind `relative` (utilities live in a layer). From
+   1024px with motion allowed the track is --story-screens tall and the
+   stage sticks to the top of the screen while the evening plays out;
+   the lobby shows and the plain picks section (nk-picks-static) hides.
+   Phones, tablets and reduced motion keep a normal-height hero, with the
+   plain picks below it, so nothing is held and nothing has to be scrolled
+   past. Keep the query in step with PINNED_QUERY in StoryTrack.tsx. */
+.nk-story-lobby {
+  display: none;
+}
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .nk-hero-track {
-    height: 240svh;
+  .nk-story-track {
+    height: calc(var(--story-screens, 7) * 100svh);
   }
-  .nk-hero-stage {
+  .nk-story-stage {
     position: sticky;
     top: 0;
+    height: 100svh;
+    min-height: 0;
+    max-height: none;
+  }
+  .nk-story-lobby {
+    display: block;
+  }
+  .nk-picks-static {
+    display: none;
   }
 }
 

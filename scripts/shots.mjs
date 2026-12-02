@@ -17,7 +17,9 @@ const flag = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const [url, prefix, positions] = args;
+// Positional arguments are the ones that are not flags or a flag's value.
+const positional = args.filter((a, i) => !a.startsWith("--") && !(args[i - 1]?.startsWith("--") && args[i - 1] !== "--reduced"));
+const [url, prefix, positions] = positional;
 const width = Number(flag("width", 1440));
 const height = Number(flag("height", 900));
 const dir = flag("dir", "design/progress");

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FarRooftopsLayer } from "./AtmosphereLayers";
+import { FarRooftopsLayer, MistLayer } from "./AtmosphereLayers";
 import { CloudsLayer, HazeLayer, KitesLayer, MountainsLayer, SkyLayer, SunLayer } from "./BackLayers";
 import { CinemaHallLayer } from "./CinemaHall";
 import { TreesLayer } from "./FrontLayers";
@@ -39,13 +39,15 @@ function TownStack() {
 }
 
 export const BAKE_LAYERS: BakeLayer[] = [
-  { name: "sky", box: [0, 0, 1600, 900], scale: 2, node: <><SkyLayer /><CloudsLayer /><KitesLayer /></> },
+  { name: "sky", box: [0, 0, 1600, 900], scale: 1.25, node: <><SkyLayer /><CloudsLayer /><KitesLayer /></> },
   // Rays are drawn up past the top of the frame.
-  { name: "sun", box: [0, -120, 1600, 1020], scale: 2, node: <SunLayer /> },
-  { name: "mountains", box: [0, 0, 1600, 900], scale: 2, node: <><MountainsLayer /><HazeLayer /></> },
-  { name: "town", box: [0, 0, 1600, 900], scale: 2, node: <TownStack /> },
+  { name: "sun", box: [0, -120, 1600, 1020], scale: 1.25, node: <SunLayer /> },
+  { name: "mountains", box: [0, 0, 1600, 900], scale: 1.25, node: <><MountainsLayer /><HazeLayer /></> },
+  { name: "town", box: [0, 0, 1600, 900], scale: 1.5, node: <TownStack /> },
   // The cinema's front, sharper: the camera ends its push-in here.
   { name: "cinema", box: [560, 440, 480, 360], scale: 4, node: <TownStack /> },
-  { name: "night", box: [0, 0, 1600, 900], scale: 2, node: <NightLightsLayer marqueeBulbs={false} /> },
-  { name: "night-cinema", box: [560, 440, 480, 360], scale: 4, node: <NightLightsLayer marqueeBulbs={false} /> },
+  // Low mist over the street, drawn wider than the frame.
+  { name: "mist", box: [-40, 660, 1680, 160], scale: 2, node: <MistLayer /> },
+  { name: "night", box: [0, 0, 1600, 900], scale: 1.5, node: <NightLightsLayer marqueeBulbs={false} /> },
+  { name: "night-cinema", box: [560, 440, 480, 360], scale: 3, node: <NightLightsLayer marqueeBulbs={false} /> },
 ];

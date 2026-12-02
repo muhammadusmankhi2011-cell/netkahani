@@ -20,7 +20,7 @@ export function PicksStage() {
   );
 }
 
-function Valance() {
+export function Valance() {
   // One scallop as a 50x72 tile, repeated across the width (a pattern, so
   // the beads stay round at any width).
   return (
@@ -41,7 +41,7 @@ function Valance() {
   );
 }
 
-function Curtain({ side }: { side: "left" | "right" }) {
+export function Curtain({ side }: { side: "left" | "right" }) {
   return (
     <svg
       viewBox="0 0 220 700"

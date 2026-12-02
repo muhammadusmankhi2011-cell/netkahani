@@ -18,6 +18,9 @@ const eslintConfig = defineConfig([
     ".claude/**",
     ".playwright-mcp/**",
   ]),
+  // Dev scripts (headless Chromium drivers) run page code inside the browser,
+  // which the type checker cannot follow, so they opt out of type checking.
+  { files: ["scripts/**/*.mjs"], rules: { "@typescript-eslint/ban-ts-comment": "off" } },
 ]);
 
 export default eslintConfig;

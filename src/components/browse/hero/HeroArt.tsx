@@ -1,89 +1,85 @@
 import type { ReactNode } from "react";
-import { FarRooftopsLayer, MistLayer } from "./AtmosphereLayers";
-import { CloudsLayer, HazeLayer, KitesLayer, MountainsLayer, SkyLayer, SunLayer } from "./BackLayers";
-import { CinemaHallLayer } from "./CinemaHall";
+import { BAKE_LAYERS } from "./bakeLayers";
 import { DriftingPetals } from "./DriftingPetals";
 import { ForegroundLayer } from "./ForegroundLayer";
-import { LanternsLayer, PetalsLayer, PillarsLayer, TreesLayer } from "./FrontLayers";
+import { LanternsLayer, PetalsLayer, PillarsLayer } from "./FrontLayers";
 import { HeroDefs } from "./HeroDefs";
-import { NightLightsLayer } from "./NightLights";
-import { DuskOnly, ParallaxLayer, ScrollArrival, ScrollGlow, ScrollVeil } from "./HeroParallax";
 import { SceneSvg } from "./SceneSvg";
-import { ChaiStallLayer, StreetLayer, TruckLayer } from "./StreetLayers";
-import { StringLightsLayer, TownLayer } from "./TownLayers";
+import { CameraPlane } from "../story/CameraPlane";
+import { SceneBox } from "../story/SceneBox";
+import { ScenePicture } from "../story/ScenePicture";
+import { CameraFade, DuskOnly, MarqueeBulbs, NightFade, NightVeil, StreetGone } from "../story/StoryEffects";
 
 /**
- * The illustrated dusk scene as planes, back to front. `shift` = how far a
- * plane travels (% of hero height) as the hero scrolls away: far planes lag,
- * near planes run ahead, which reads as depth. The town, cinema, street and
- * its reflection share one plane so the reflection stays under the cinema.
- * The sun's plane lags more than the town's, so on scroll the sun sinks
- * behind the rooftops. The pillars are the frame and stay put.
+ * The illustrated dusk street: baked pictures of the scene's planes, back to
+ * front, each riding the camera (CameraPlane) by its own depth. Far planes
+ * (sky, sun, hills) barely move; the town, the cinema and the street rush
+ * past; the frame (pillars, lanterns, leaves) flies by fastest. The art box
+ * must be a size container (see Hero). The town and the cinema are the same
+ * drawing at two sharpnesses: the sharper crop takes over as the camera
+ * closes in on the door (CameraFade).
  *
- * `shade` is slotted in after the town and before the pillars, lanterns and
- * foreground: the text shade darkens the sky behind the headline but never
- * the frame, the lanterns or the parapet, so the left third stays crisp.
- *
- * Night falls on scroll: the veil darkens everything, then the night-lights
- * plane (same shift as the town, so it lines up) fades in above it.
+ * `shade` darkens the sky behind the headline; it sits above the town but
+ * below the frame, so the pillars and lanterns stay crisp.
  */
-// Pinned mode (desktop): `sink` is how far a plane drops while night falls,
-// `grow` how much it scales during the push-in towards the cinema. Far planes
-// barely move, near ones rush past the camera. The town and its night
-// lights share values so the lit windows stay on their walls.
-const TOWN = { shift: 16, sink: 0, grow: 1.25 } as const;
+const layer = (name: string) => {
+  const spec = BAKE_LAYERS.find((l) => l.name === name);
+  if (!spec) throw new Error(`No baked layer called ${name}`);
+  return { name, box: spec.box, width: spec.box[2] * spec.scale, height: spec.box[3] * spec.scale };
+};
+const picture = (name: string, priority = false) => <ScenePicture {...layer(name)} priority={priority} />;
+
+// How far each plane grows by the end of the push-in, and how much of the door's rise it follows.
+const CAMERA = {
+  sky: { zoom: 1.12, lift: 0.1 },
+  sun: { zoom: 1.2, lift: 0.14 },
+  hills: { zoom: 1.6, lift: 0.3 },
+  town: { zoom: 10, lift: 1 },
+  pillars: { zoom: 3, lift: 0.4 },
+  lanterns: { zoom: 4.5, lift: 0.5 },
+  leaves: { zoom: 6, lift: 0.5 },
+  petals: { zoom: 2, lift: 0.3 },
+} as const;
 
 export function HeroArt({ shade }: { shade?: ReactNode }) {
   return (
     <>
-      {/* Gradients and shapes used by every plane. Hidden but not display:none,
-          which would stop browsers resolving the url(#…) references. */}
+      {/* Gradients used by the live frame pieces (lanterns, leaves). Hidden but
+          not display:none, which would stop browsers resolving url(#…). */}
       <svg aria-hidden="true" focusable="false" className="absolute size-0">
         <HeroDefs />
       </svg>
-      <ParallaxLayer shift={50} sink={4} grow={0.18}>
-        <SceneSvg><SkyLayer /><CloudsLayer /><KitesLayer /></SceneSvg>
-      </ParallaxLayer>
-      {/* The sun sinks behind the rooftops as night falls. */}
-      <ParallaxLayer shift={44} sink={26} grow={0.26}>
-        <SceneSvg><SunLayer /></SceneSvg>
-      </ParallaxLayer>
-      <ParallaxLayer shift={32} sink={5} grow={0.45}>
-        <SceneSvg><MountainsLayer /><HazeLayer /></SceneSvg>
-      </ParallaxLayer>
-      <ParallaxLayer {...TOWN}>
-        <SceneSvg>
-          <FarRooftopsLayer /><TreesLayer /><TownLayer /><CinemaHallLayer /><StringLightsLayer />
-          <StreetLayer />
-          {/* Chai stall on the right, where its bulb glows beside the sun;
-              the truck parks on the left facing the cinema, big enough to
-              read under the headline shade. */}
-          <g transform="translate(600 0)"><ChaiStallLayer /></g>
-          <g transform="translate(1554 0) scale(-1 1)"><TruckLayer /></g>
-        </SceneSvg>
-      </ParallaxLayer>
-      {shade && <DuskOnly>{shade}</DuskOnly>}
-      <ParallaxLayer shift={0} grow={2.3}>
-        <PillarsLayer />
-      </ParallaxLayer>
-      <ParallaxLayer shift={-8} sink={-6} grow={2.5}>
-        <SceneSvg><MistLayer /><LanternsLayer /><PetalsLayer /></SceneSvg>
-      </ParallaxLayer>
-      <ParallaxLayer shift={-16} sink={10} grow={3}>
-        <ForegroundLayer />
-      </ParallaxLayer>
-      <ParallaxLayer shift={-26} grow={2}>
-        <DriftingPetals />
-      </ParallaxLayer>
-      <ScrollVeil />
-      <ParallaxLayer {...TOWN}>
-        <ScrollGlow>
-          <SceneSvg><NightLightsLayer /></SceneSvg>
-        </ScrollGlow>
-      </ParallaxLayer>
-      <ScrollArrival />
-      {/* Film grain over everything: one static tile, no blend mode, so it
-          costs nothing per frame. It softens the vector edges toward paint. */}
+      <StreetGone>
+        <CameraPlane {...CAMERA.sky}><SceneBox>{picture("sky", true)}</SceneBox></CameraPlane>
+        <CameraPlane {...CAMERA.sun}><SceneBox>{picture("sun", true)}</SceneBox></CameraPlane>
+        <CameraPlane {...CAMERA.hills}><SceneBox>{picture("mountains")}</SceneBox></CameraPlane>
+        <CameraPlane {...CAMERA.town}>
+          <SceneBox>
+            <CameraFade from={0.55} to={0.65} out>{picture("town", true)}</CameraFade>
+            <CameraFade from={0.4} to={0.48}>{picture("cinema")}</CameraFade>
+          </SceneBox>
+        </CameraPlane>
+        {shade && <DuskOnly>{shade}</DuskOnly>}
+        <CameraPlane {...CAMERA.pillars}><PillarsLayer /></CameraPlane>
+        <CameraPlane {...CAMERA.lanterns}>
+          <SceneBox>{picture("mist")}</SceneBox>
+          <SceneSvg><LanternsLayer /><PetalsLayer /></SceneSvg>
+        </CameraPlane>
+        <CameraPlane {...CAMERA.leaves}><ForegroundLayer /></CameraPlane>
+        <CameraPlane {...CAMERA.petals}><DriftingPetals /></CameraPlane>
+        <NightVeil />
+        {/* Above the veil, so the lights brighten while the sky darkens. */}
+        <CameraPlane {...CAMERA.town}>
+          <SceneBox>
+            <NightFade>
+              <CameraFade from={0.55} to={0.65} out>{picture("night")}</CameraFade>
+              <CameraFade from={0.4} to={0.48}>{picture("night-cinema")}</CameraFade>
+            </NightFade>
+            <MarqueeBulbs />
+          </SceneBox>
+        </CameraPlane>
+      </StreetGone>
+      {/* Film grain: one static tile, no blend mode, so it costs nothing per frame. */}
       <div className="nk-grain pointer-events-none absolute inset-0" />
     </>
   );

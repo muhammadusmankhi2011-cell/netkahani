@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Headless scroll smoothness test (no window opens on the owner's screen).
 //
-//   node scripts/measure-scroll.mjs <url> [--width 1440] [--height 900] [--to 6000] [--cpu 4] [--label name]
+//   node scripts/measure-scroll.mjs <url> [--width 1440] [--height 900] [--from 0] [--to 6000] [--cpu 4] [--label name]
 //
 // It scrolls the page with real mouse-wheel events (like a trackpad), and
 // records the time between every animation frame plus any "long task" (a
@@ -29,6 +29,7 @@ const flag = (name, fallback) => {
 const width = Number(flag("width", 1440));
 const height = Number(flag("height", 900));
 const to = Number(flag("to", 6000));
+const from = Number(flag("from", 0));
 const cpu = Number(flag("cpu", 1));
 const label = flag("label", "run");
 const noGpu = args.includes("--no-gpu");
@@ -64,8 +65,12 @@ await page.evaluate(() => {
 });
 
 await page.mouse.move(width / 2, height / 2);
+if (from > 0) {
+  await page.evaluate((y) => window.scrollTo(0, y), from);
+  await page.waitForTimeout(1200);
+}
 const step = 40;
-for (let y = 0; y < to; y += step) {
+for (let y = from; y < to; y += step) {
   await page.mouse.wheel(0, step);
   await page.waitForTimeout(16);
 }

@@ -1,0 +1,27 @@
+import Image from "next/image";
+import type { BakeLayer } from "../hero/bakeLayers";
+
+/**
+ * A baked plane of the street (see hero/bakeLayers.tsx), put back exactly
+ * where it was drawn: `box` is the slice of the 1600 x 900 scene it shows,
+ * so its position and size are plain percentages of the scene box.
+ *
+ * `unoptimized`: these WebP files were already sized and compressed by the
+ * bake script, and the image optimizer would only re-encode them.
+ */
+export function ScenePicture({ name, box, width, height, priority = false }: { name: string; box: BakeLayer["box"]; width: number; height: number; priority?: boolean }) {
+  const [x, y, w, h] = box;
+  return (
+    <Image
+      unoptimized
+      src={`/art/hero/${name}.webp`}
+      alt=""
+      width={width}
+      height={height}
+      priority={priority}
+      draggable={false}
+      className="pointer-events-none absolute max-w-none select-none"
+      style={{ left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%`, width: `${(w / 1600) * 100}%`, height: `${(h / 900) * 100}%` }}
+    />
+  );
+}

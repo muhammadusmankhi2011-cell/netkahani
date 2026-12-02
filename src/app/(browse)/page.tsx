@@ -31,7 +31,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero featured={home.featured} trailer={home.featuredTrailer} />
+      <Hero featured={home.featured} trailer={home.featuredTrailer} picks={home.picks} />
       <NightGround>
         <PicksSection titles={home.picks} />
 

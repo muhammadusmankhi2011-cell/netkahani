@@ -6,7 +6,9 @@ import type { Trailer } from "@/types/tmdb";
 import { PlayTrailerButton } from "../player/PlayTrailerButton";
 import { toPlayItem } from "../player/types";
 import { HeroArt } from "./HeroArt";
-import { ParallaxSection, ScrollFade } from "./HeroParallax";
+import { DoorFlood, LightSweep, SplitHeadline, TextFade } from "../story/StoryEffects";
+import { Lobby } from "../story/Lobby";
+import { StoryTrack } from "../story/StoryTrack";
 
 // Entrance choreography: each block rises in 90ms after the previous one.
 // The delay sits on wrappers, never on the buttons, so hovers never lag.
@@ -19,7 +21,7 @@ const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
  * at different speeds as you scroll and dusk deepens into night; phones and
  * reduced motion get the same scene, still.
  */
-export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer | null }) {
+export function Hero({ featured, trailer, picks }: { featured: Title; trailer: Trailer | null; picks: Title[] }) {
   const genre = featured.genres[0]?.toLowerCase() ?? "story";
   // "a 2026 sci-fi", "an action", "a story": the year can be missing in TMDB data.
   const kind = featured.year !== null ? `${featured.year} ${genre}` : genre;
@@ -27,7 +29,7 @@ export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer 
   const detailHref = `/title/${featured.id}?type=${featured.mediaType}`;
 
   return (
-    <ParallaxSection
+    <StoryTrack
       labelledBy="hero-title"
       className="relative isolate flex flex-col overflow-hidden lg:h-svh lg:min-h-[640px] lg:max-h-[1080px] lg:flex-row lg:items-center"
     >
@@ -38,12 +40,12 @@ export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer 
           overflow-hidden: planes are drawn past the frame so they can move. */}
       <div
         aria-hidden="true"
-        className="relative -z-20 h-[min(60svh,520px)] min-h-[360px] overflow-hidden sm:h-[min(66svh,620px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
+        className="relative -z-20 h-[min(60svh,520px)] min-h-[360px] overflow-hidden [container-type:size] pointer-events-none sm:h-[min(66svh,620px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
       >
         <HeroArt shade={<HeroShades />} />
       </div>
 
-      <ScrollFade className="gutter relative -mt-4 w-full pb-20 sm:-mt-8 lg:mt-0 lg:pb-16">
+      <TextFade className="gutter relative -mt-4 w-full pb-20 sm:-mt-8 lg:mt-0 lg:pb-16">
         <div className="max-w-xl">
           <div className={rise} style={delay(0)}>
             {/* Decorative: the Urdu for "story", the brand's accent word. */}
@@ -51,13 +53,14 @@ export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer 
               کہانی
             </span>
           </div>
-          <h1
-            id="hero-title"
-            className={`${rise} font-display text-hero font-semibold tracking-[-0.02em] text-balance`}
-            style={delay(90)}
-          >
-            Every story starts with a trailer.
-          </h1>
+          {/* The headline splits and leaves as you walk towards the door. */}
+          <div className={rise} style={delay(90)}>
+            <SplitHeadline
+              id="hero-title"
+              text="Every story starts with a trailer."
+              className="font-display text-hero font-semibold tracking-[-0.02em] text-balance"
+            />
+          </div>
           <p className={`${rise} mt-5 max-w-md text-lg leading-relaxed text-pretty text-ink/90`} style={delay(180)}>
             Discover what to watch next, one trailer at a time.
           </p>
@@ -79,8 +82,12 @@ export function Hero({ featured, trailer }: { featured: Title; trailer: Trailer 
             </Button>
           </div>
         </div>
-      </ScrollFade>
-    </ParallaxSection>
+      </TextFade>
+      {/* The doorway and the lobby (desktop with motion; see Lobby). */}
+      <DoorFlood />
+      <Lobby titles={picks} />
+      <LightSweep />
+    </StoryTrack>
   );
 }
 
@@ -100,8 +107,6 @@ function HeroShades() {
           band, so the left lantern, pillar and parapet stay clear. Keeps
           body text above 4.5:1 over the rose and coral sky. */}
       <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_54%_58%_at_18%_50%,rgb(11_16_32/0.9),rgb(11_16_32/0.72)_45%,transparent)] lg:block" />
-      {/* Desktop: the street sinks into the browse area (start of the journey). */}
-      <div className="absolute inset-x-0 bottom-0 hidden h-56 bg-linear-to-b from-transparent via-midnight/70 via-60% to-midnight lg:block" />
     </>
   );
 }
