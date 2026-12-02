@@ -75,7 +75,7 @@ function LeftPiece() {
       {/* A clay diya on the rail: the foreground's own small light. */}
       <circle cx="440" cy="792" r="46" fill="url(#nk-diya-glow)" />
       <path d="M424 804 Q440 816 456 804 L452 798 H428 Z" fill="#5a2a1e" />
-      <path d="M440 798 Q434 788 440 776 Q446 788 440 798 Z" fill="#ffd27a" filter="url(#nk-bloom)" />
+      <path d="M440 798 Q434 788 440 776 Q446 788 440 798 Z" fill="#ffd27a" />
     </svg>
   );
 }

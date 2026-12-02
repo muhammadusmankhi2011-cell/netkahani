@@ -19,6 +19,7 @@ export function ScenePicture({ name, box, width, height, priority = false }: { n
       width={width}
       height={height}
       priority={priority}
+      loading={priority ? undefined : "eager"}
       draggable={false}
       className="pointer-events-none absolute max-w-none select-none"
       style={{ left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%`, width: `${(w / 1600) * 100}%`, height: `${(h / 900) * 100}%` }}

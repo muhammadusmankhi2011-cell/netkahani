@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { BAKE_LAYERS } from "./bakeLayers";
 import { DriftingPetals } from "./DriftingPetals";
 import { ForegroundLayer } from "./ForegroundLayer";
-import { LanternsLayer, PetalsLayer, PillarsLayer } from "./FrontLayers";
+import { LanternsLayer, PillarsLayer } from "./FrontLayers";
 import { HeroDefs } from "./HeroDefs";
 import { SceneSvg } from "./SceneSvg";
 import { CameraPlane } from "../story/CameraPlane";
@@ -61,7 +61,7 @@ export function HeroArt({ shade, posters, featured }: { shade?: ReactNode; poste
         <CameraPlane {...CAMERA.pillars}><PillarsLayer /></CameraPlane>
         <CameraPlane {...CAMERA.lanterns}>
           <SceneBox>{picture("mist")}</SceneBox>
-          <SceneSvg><LanternsLayer /><PetalsLayer /></SceneSvg>
+          <SceneSvg><LanternsLayer /></SceneSvg>
         </CameraPlane>
         <CameraPlane {...CAMERA.leaves}><ForegroundLayer /></CameraPlane>
         <CameraPlane {...CAMERA.petals}><DriftingPetals /></CameraPlane>

@@ -43,7 +43,9 @@ for (const [name, at] of Object.entries(spots)) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const drawing = layers.filter((l) => l.drawsContent);
   const px = drawing.reduce((s, l) => s + l.width * l.height, 0);
-  spotStats[name] = { layers: layers.length, drawing: drawing.length, estMB: Math.round((px * 4) / 1e6) };
+  // Tall layers (the whole page) are only drawn a screen or two at a time, so cap each at 2 screens.
+  const near = drawing.reduce((s, l) => s + l.width * Math.min(l.height, 1920), 0);
+  spotStats[name] = { layers: layers.length, drawing: drawing.length, estMB: Math.round((px * 4) / 1e6), nearMB: Math.round((near * 4 * dpr * dpr) / 1e6) };
 }
 await cdp.send("LayerTree.disable");
 

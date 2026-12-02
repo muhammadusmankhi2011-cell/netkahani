@@ -47,7 +47,10 @@ export function StreetGone({ children }: { children: ReactNode }) {
 export function NightVeil() {
   const opacity = useRamp(PHASE.night, [0, 0.5]);
   const willChange = useMoving(PHASE.night, "opacity");
-  return <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-midnight" style={{ opacity: opacity ?? 0, willChange }} />;
+  const { progress } = useStory();
+  // Not drawn at all before night begins (a full-screen layer at zero opacity still costs graphics memory).
+  const display = useTransform(progress, (p) => (p < PHASE.night[0] ? "none" : "block"));
+  return <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-midnight" style={{ opacity: opacity ?? 0, willChange, display }} />;
 }
 
 /** The town's lights come up as the veil comes down: children sit above the veil. */
@@ -55,9 +58,11 @@ export function NightFade({ children, range = PHASE.night }: { children: ReactNo
   const { pinned } = useStory();
   const opacity = useRamp(range, [0, 1]);
   const willChange = useMoving(range, "opacity");
+  const { progress } = useStory();
+  const display = useTransform(progress, (p) => (p < range[0] ? "none" : "block"));
   if (!pinned) return null;
   // will-change: its own layer, so fading it never repaints the plane it sits in.
-  return <motion.div className="absolute inset-0" style={{ opacity: opacity ?? 0, willChange }}>{children}</motion.div>;
+  return <motion.div className="absolute inset-0" style={{ opacity: opacity ?? 0, willChange, display }}>{children}</motion.div>;
 }
 
 /** Fades a plane in or out by how far the camera has walked (e, 0 to 1), to cross one picture into a sharper one. */
@@ -66,9 +71,11 @@ export function CameraFade({ from, to, out = false, children }: { from: number; 
   const { pinned } = useStory();
   const opacity = useTransform(e, [from, to], out ? [1, 0] : [0, 1]);
   const willChange = useTransform(e, (v) => (pinned && v > from - 0.04 && v < to + 0.04 ? "opacity" : "auto"));
+  // The sharper pictures are not drawn until the camera is close enough to need them.
+  const display = useTransform(e, (v) => (pinned && !out && v < from - 0.04 ? "none" : "block"));
   // Still modes never need the sharper (or lit) pictures, so they are not loaded at all.
   if (!pinned && !out) return null;
-  return <motion.div className="absolute inset-0" style={{ opacity: pinned ? opacity : 1, willChange }}>{children}</motion.div>;
+  return <motion.div className="absolute inset-0" style={{ opacity: pinned ? opacity : 1, willChange, display }}>{children}</motion.div>;
 }
 
 /** The marquee's bulbs switching on one pair at a time, left to right. */

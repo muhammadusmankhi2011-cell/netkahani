@@ -36,7 +36,7 @@ export function ChapterScene({ id, scene, title, description, href, linkLabel, p
       className={`relative isolate flex flex-col overflow-hidden [--art-h:clamp(200px,58vw,340px)] sm:min-h-[clamp(380px,72svh,720px)] ${room ? "sm:justify-end lg:justify-start lg:pt-28" : "sm:justify-end"}`}
     >
       <div aria-hidden="true" className="relative -z-10 h-(--art-h) overflow-hidden sm:absolute sm:inset-0 sm:h-auto">
-        <SceneBackdrop mood={SCENE_MOOD[scene]} seed={seedOf(id)} backdrop={room?.titles.find((t) => t.backdropPath)?.backdropPath} />
+        <SceneBackdrop mood={SCENE_MOOD[scene]} seed={seedOf(id)} backdrop={room?.titles.find((t) => t.backdropPath)?.backdropPath} drift={false} />
         {/* The scene opens out of the midnight page and sinks back into it,
             so it reads as a window, not a box. The words get a corner shade
             (a band on phones, where they span the width). */}
