@@ -6,7 +6,7 @@ import type { Trailer } from "@/types/tmdb";
 import { PlayTrailerButton } from "../player/PlayTrailerButton";
 import { toPlayItem } from "../player/types";
 import { HeroArt } from "./HeroArt";
-import { DoorFlood, LightSweep, SplitHeadline, TextFade } from "../story/StoryEffects";
+import { DoorFlood, LightSweep, ScrollCue, SplitHeadline, TextFade } from "../story/StoryEffects";
 import { Lobby } from "../story/Lobby";
 import { StoryTrack } from "../story/StoryTrack";
 
@@ -84,6 +84,7 @@ export function Hero({ featured, trailer, picks }: { featured: Title; trailer: T
         </div>
       </TextFade>
       {/* The doorway and the lobby (desktop with motion; see Lobby). */}
+      <ScrollCue />
       <DoorFlood />
       <Lobby titles={picks} />
       <LightSweep />

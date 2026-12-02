@@ -114,8 +114,8 @@ export function DoorFlood() {
   const [f0, f1] = PHASE.flood;
   const [, l1] = PHASE.lobbyIn;
   // Full by the end of the flood, held while the lobby arrives under it, then gone.
-  const opacity = useTransform(progress, [f0, f1, f1 + 0.03, l1 + 0.03], [0, 1, 1, 0]);
-  const willChange = useMoving([f0, l1 + 0.03], "opacity");
+  const opacity = useTransform(progress, [f0, f1, f1 + 0.025, l1], [0, 1, 1, 0]);
+  const willChange = useMoving([f0, l1], "opacity");
   if (!pinned) return null;
   // Opacity only: a gradient that has to grow would be repainted every frame.
   // The growth is already on screen: the camera is closing on the lit doorway.
@@ -189,7 +189,11 @@ function SplitWord({ index, total, children }: { index: number; total: number; c
   const [a, b] = PHASE.headline;
   const left = index < total / 2;
   const start = a + index * 0.006;
-  const x = useTransform(progress, [start, b + index * 0.006], ["0vw", `${(left ? -1 : 1) * (22 + index * 5)}vw`]);
+  // The words fan outward from the middle, so they never cross: on the left
+  // the first word travels furthest, on the right the last one does.
+  const half = Math.floor(total / 2);
+  const distance = left ? 20 + (half - index) * 9 : 18 + (index - half) * 9;
+  const x = useTransform(progress, [start, b + index * 0.006], ["0vw", `${(left ? -1 : 1) * distance}vw`]);
   const y = useTransform(progress, [start, b + index * 0.006], ["0vh", `${-6 - index * 1.5}vh`]);
   const opacity = useTransform(progress, [start, b + index * 0.006 - 0.02], [1, 0]);
   const willChange = useMoving([a, b + 0.04], "transform, opacity");
@@ -206,4 +210,21 @@ export function DuskOnly({ children }: { children: ReactNode }) {
   const opacity = useRamp([0.05, 0.3], [1, 0]);
   const willChange = useMoving([0.05, 0.3], "opacity");
   return <motion.div aria-hidden="true" className="absolute inset-0" style={{ opacity, willChange }}>{children}</motion.div>;
+}
+
+/**
+ * A quiet "scroll to walk in" cue at the foot of the street. It is the only
+ * hint that the page is a journey, so it goes the moment you start.
+ * Desktop with motion only (that is the only place scrolling does anything here).
+ */
+export function ScrollCue() {
+  const { progress, pinned } = useStory();
+  const opacity = useTransform(progress, [0, 0.04], [1, 0]);
+  if (!pinned) return null;
+  return (
+    <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-2 text-xs font-medium tracking-[0.25em] text-ink/80 uppercase" style={{ opacity }}>
+      <span>Scroll to walk in</span>
+      <span className="block h-8 w-px origin-top animate-[nk-cue_2.4s_var(--ease-in-out-soft)_infinite] bg-gold-soft" />
+    </motion.div>
+  );
 }

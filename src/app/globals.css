@@ -291,6 +291,25 @@
     animation: nk-sweep 1.6s var(--ease-in-out-soft) infinite;
   }
 }
+/* The scroll cue's line: draws downward, then lets go. Transform only. */
+@keyframes nk-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
 @keyframes nk-sweep {
   to {
     transform: translateX(100%);

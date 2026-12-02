@@ -5,7 +5,7 @@
  * and the lobby are timed against each other in one place.
  *
  *   street  0.00 - 0.43   sun sinks, windows and bulbs light, camera pushes in
- *   doorway 0.36 - 0.54   the door's light floods the screen, the lobby arrives out of it
+ *   doorway 0.38 - 0.53   the door's light floods the screen, the lobby arrives out of it
  *   lobby   0.54 - 1.00   the five picks, scrubbed by scroll
  */
 export type Range = readonly [number, number];
@@ -19,11 +19,11 @@ export const PHASE = {
   /** The camera walks towards the cinema's door. */
   push: [0.07, 0.45],
   /** The warm light from the open door fills the screen. */
-  flood: [0.36, 0.47],
+  flood: [0.38, 0.44],
   /** A band of light sweeps across, hiding the join. */
-  sweep: [0.4, 0.52],
+  sweep: [0.42, 0.52],
   /** The street is gone behind the light; the lobby is arriving. */
-  lobbyIn: [0.42, 0.55],
+  lobbyIn: [0.445, 0.53],
   streetOut: [0.46, 0.49],
   /** Scroll turns the cards: position 0 (first pick) to 4 (last). */
   cards: [0.58, 0.96],

@@ -23,6 +23,9 @@ export function Lobby({ titles }: { titles: Title[] }) {
         <h2 id="picks-heading-lobby" className="absolute inset-x-0 top-[14%] text-center text-sm font-semibold tracking-[0.3em] text-gold-soft uppercase">
           Tonight’s picks
         </h2>
+        <p aria-hidden="true" className="absolute inset-x-0 top-[calc(14%+1.75rem)] text-center text-xs tracking-[0.2em] text-ink/70 uppercase">
+          Scroll to turn the cards
+        </p>
         <PlayQueue items={titles.map((title) => toPlayItem(title))}>
           <PicksScrub titles={titles} />
         </PlayQueue>
