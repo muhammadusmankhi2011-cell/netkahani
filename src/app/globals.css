@@ -566,3 +566,35 @@
     height: 100svh;
   }
 }
+
+/* Page changes (React <ViewTransition>, see (browse)/layout.tsx): the old
+   page leaves quickly and the new one arrives a little slower, with a short
+   rise. The poster that flies into the title page is named "nk-morph". */
+::view-transition-old(.nk-fade) {
+  animation: 160ms var(--ease-ui) both nk-vt-out;
+}
+::view-transition-new(.nk-fade) {
+  animation: 340ms var(--ease-out-soft) 60ms both nk-vt-in;
+}
+::view-transition-group(.nk-morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out-soft);
+}
+@keyframes nk-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes nk-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

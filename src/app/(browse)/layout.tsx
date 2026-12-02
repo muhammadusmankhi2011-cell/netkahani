@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { FrameSprite } from "@/components/browse/frame/OrnateFrame";
 import { PlayerProvider } from "@/components/browse/player/PlayerProvider";
 import { Footer } from "@/components/layout/Footer";
@@ -11,7 +12,14 @@ export default function BrowseLayout({ children }: LayoutProps<"/">) {
       {/* Shared SVG drawings (the ornate card frame), stamped by cards with <use>. */}
       <FrameSprite />
       <Navbar />
-      <main id="main">{children}</main>
+      {/* Page changes crossfade (View Transitions API; browsers without it just switch). */}
+      <main id="main">
+        {/* One wrapper element: a page is often several siblings, and a transition
+            that wraps siblings stamps the same name on each of them. */}
+        <ViewTransition default="nk-fade">
+          <div>{children}</div>
+        </ViewTransition>
+      </main>
       <Footer />
     </PlayerProvider>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { StarIcon } from "lucide-react";
@@ -40,9 +40,13 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
         className="relative block aspect-2/3 overflow-hidden rounded-xl bg-surface ring-1 ring-ink/8 shadow-[0_14px_30px_-18px_rgb(0_0_0/0.9)] transition-transform duration-200 ease-(--ease-ui) group-hover/card:-translate-y-0.5 focus-visible:-translate-y-0.5"
       >
         {/* The poster zooms a touch inside its frame; the frame never grows. */}
-        <span className="absolute inset-0 transition-transform duration-500 ease-(--ease-ui) group-hover/card:scale-[1.03]">
-          <TitlePoster title={title} alt="" sizes="(max-width: 640px) 44vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 15vw" />
-        </span>
+        {/* Opening the title page, this poster flies into the big one there
+            (same name on both ends; see title/[id]/page.tsx). */}
+        <ViewTransition name={`poster-${title.id}`} share="nk-morph" default="none">
+          <span className="absolute inset-0 transition-transform duration-500 ease-(--ease-ui) group-hover/card:scale-[1.03]">
+            <TitlePoster title={title} alt="" sizes="(max-width: 640px) 44vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 15vw" />
+          </span>
+        </ViewTransition>
         <span className="sr-only">
           {title.title}
           {title.year !== null && `, ${title.year}`}

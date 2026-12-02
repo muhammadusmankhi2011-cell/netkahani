@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -85,9 +85,11 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.92)_10%,rgb(11_16_32/0.55)_50%,transparent_85%)]" />
         <div className="gutter mx-auto grid max-w-[1400px] items-end gap-10 md:grid-cols-[minmax(13rem,19rem)_1fr] lg:gap-16">
           <div className="relative mx-auto aspect-2/3 w-[min(68vw,19rem)] animate-rise md:mx-0 md:w-full">
-            <div className="absolute inset-[3%] overflow-hidden rounded-lg bg-surface shadow-[0_30px_60px_-20px_rgb(0_0_0/0.9)]">
-              <TitlePoster title={title} alt={`Poster for ${title.title}`} sizes="(max-width: 768px) 68vw, 19rem" priority />
-            </div>
+            <ViewTransition name={`poster-${title.id}`} share="nk-morph" default="none">
+              <div className="absolute inset-[3%] overflow-hidden rounded-lg bg-surface shadow-[0_30px_60px_-20px_rgb(0_0_0/0.9)]">
+                <TitlePoster title={title} alt={`Poster for ${title.title}`} sizes="(max-width: 768px) 68vw, 19rem" priority />
+              </div>
+            </ViewTransition>
             <OrnateFrame />
           </div>
           <div className="max-w-3xl pb-2">
