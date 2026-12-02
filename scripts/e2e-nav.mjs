@@ -19,8 +19,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 
-// Playwright is not a project dependency yet (that needs the owner's OK, CLAUDE.md section 10). Use the copy in
-// node_modules if there is one, else PLAYWRIGHT_PATH, else the one `npx playwright` cached on this machine.
+// Playwright is a devDependency (pinned 1.57.0). The fallbacks below only matter if node_modules is missing it.
 const require = createRequire(import.meta.url);
 const { chromium } = (() => {
   for (const where of ["playwright", process.env.PLAYWRIGHT_PATH, join(homedir(), ".npm/_npx/2334a3ea0ef73d73/node_modules/playwright")]) {
