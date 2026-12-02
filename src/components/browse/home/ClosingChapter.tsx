@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { GENRES } from "@/lib/genres";
-import { seeded } from "../scene/scene-kit";
+import { seeded } from "../scene/seeded";
 
 // Stars for the closing sky, from a seed so server and browser agree.
 const next = seeded(2611);

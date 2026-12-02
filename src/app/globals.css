@@ -452,22 +452,25 @@
   /* kept as a no-op class name so markup stays valid */
 }
 
-/* Genre scene framing (scenes.tsx). Phones: the scene keeps its 8:3 aspect
-   at the height --art-h and slides sideways so its focus point (--focus,
-   0 to 1) is centred, clamped so the picture always covers the width.
-   From 640px up it simply fills its box. */
-.nk-scene-frame {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  width: calc(var(--art-h) * 8 / 3);
-  left: clamp(calc(100% - var(--art-h) * 8 / 3), calc(50% - var(--focus) * var(--art-h) * 8 / 3), 0px);
+/* The slow drift of a header or room picture as it passes through the screen.
+   Scroll-driven CSS (the compositor does it; no JavaScript runs per frame),
+   only where supported, on wider screens, with motion allowed, and not in
+   the low quality tier. The picture is drawn 14% larger so the drift never
+   shows an edge. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    [data-quality="high"] .nk-drift {
+      animation: nk-drift linear both;
+      animation-timeline: view();
+    }
+  }
 }
-@media (min-width: 640px) {
-  .nk-scene-frame {
-    inset: 0;
-    width: auto;
-    height: auto;
+@keyframes nk-drift {
+  from {
+    transform: translateY(-5%) scale(1.14);
+  }
+  to {
+    transform: translateY(5%) scale(1.14);
   }
 }
 

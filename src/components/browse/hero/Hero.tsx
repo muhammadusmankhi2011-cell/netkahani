@@ -42,7 +42,7 @@ export function Hero({ featured, trailer, picks }: { featured: Title; trailer: T
         aria-hidden="true"
         className="relative -z-20 h-[min(60svh,520px)] min-h-[360px] overflow-hidden [container-type:size] pointer-events-none sm:h-[min(66svh,620px)] lg:absolute lg:inset-0 lg:h-full lg:min-h-0"
       >
-        <HeroArt shade={<HeroShades />} />
+        <HeroArt shade={<HeroShades />} posters={picks.filter((t) => t.posterPath && t.id !== featured.id).slice(0, 2)} featured={featured.title} />
       </div>
 
       <TextFade className="gutter relative -mt-4 w-full pb-20 sm:-mt-8 lg:mt-0 lg:pb-16">

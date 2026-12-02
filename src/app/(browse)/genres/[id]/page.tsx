@@ -36,7 +36,7 @@ async function GenrePageContent({ params, searchParams }: GenrePageProps) {
 
   return (
     <>
-      <PageHeader scene={genre.scene} title={genre.label} description={genre.description}>
+      <PageHeader scene={genre.scene} backdrop={first.titles.find((t) => t.backdropPath)?.backdropPath} title={genre.label} description={genre.description}>
         <SortLinks slug={genre.slug} current={sort} />
       </PageHeader>
       <section aria-label={`${genre.label} titles`} className="gutter mx-auto max-w-[1600px] pt-4">

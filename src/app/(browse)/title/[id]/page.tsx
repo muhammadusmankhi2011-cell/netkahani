@@ -1,6 +1,5 @@
 import { Suspense, ViewTransition } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StarIcon } from "lucide-react";
@@ -9,12 +8,11 @@ import { OrnateFrame } from "@/components/browse/frame/OrnateFrame";
 import { PlayTrailerButton } from "@/components/browse/player/PlayTrailerButton";
 import { toPlayItem } from "@/components/browse/player/types";
 import { RowList } from "@/components/browse/Row";
-import { DuskBackdrop } from "@/components/browse/scene/DuskBackdrop";
+import { SceneBackdrop } from "@/components/browse/scene/SceneBackdrop";
 import { CastRow, TrailerThumbs } from "@/components/browse/title/TitleSections";
 import { TitlePoster } from "@/components/browse/TitlePoster";
 import { genreForName } from "@/lib/genres";
 import { getBestTrailer, getTitleDetailsById } from "@/lib/tmdb";
-import { tmdbImageUrl } from "@/lib/tmdb-image";
 import { getOfficialTrailers } from "@/lib/trailer";
 import type { MediaType } from "@/types/title";
 
@@ -74,13 +72,15 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
 
   const trailer = getBestTrailer(title.videos);
   const trailers = getOfficialTrailers(title.videos);
-  const backdrop = tmdbImageUrl(title.backdropPath, "w1280");
   const rating = title.voteAverage > 0 ? title.voteAverage.toFixed(1) : null;
 
   return (
     <>
       <section aria-labelledby="title-heading" className="relative isolate overflow-hidden pt-28 pb-(--space-block) sm:pt-36 lg:flex lg:min-h-[min(92svh,900px)] lg:flex-col lg:justify-end">
-        <DuskBackdrop image={backdrop ? <Image src={backdrop} alt="" fill priority sizes="100vw" className="object-cover object-[50%_20%] opacity-70" /> : undefined} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <SceneBackdrop mood="dusk" backdrop={title.backdropPath} priority />
+          <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-b from-transparent via-midnight/90 via-45% to-midnight" />
+        </div>
         {/* Night gathers on the left behind the words. */}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_16_32/0.92)_10%,rgb(11_16_32/0.55)_50%,transparent_85%)]" />
         <div className="gutter mx-auto grid max-w-[1400px] items-end gap-10 md:grid-cols-[minmax(13rem,19rem)_1fr] lg:gap-16">

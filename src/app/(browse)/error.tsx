@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { RotateCwIcon } from "lucide-react";
-import { PageHeader } from "@/components/browse/PageHeader";
+import { HeaderFrame } from "@/components/browse/HeaderFrame";
+import { MoodFallback } from "@/components/browse/scene/MoodFallback";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -16,8 +17,9 @@ export default function BrowseError({ error, retry }: { error: unknown; retry: (
   }, [error]);
 
   return (
-    <PageHeader
-      scene="rain-neon"
+    <HeaderFrame
+      mood="neon"
+      art={<MoodFallback mood="neon" />}
       title="These stories didn’t load"
       description="The film catalogue didn’t answer. Check your connection, then try again."
     >
@@ -25,6 +27,6 @@ export default function BrowseError({ error, retry }: { error: unknown; retry: (
         <RotateCwIcon aria-hidden="true" />
         Try again
       </Button>
-    </PageHeader>
+    </HeaderFrame>
   );
 }

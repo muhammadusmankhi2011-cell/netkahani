@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/browse/PageHeader";
-import { SceneStill } from "@/components/browse/scene/scenes";
+import { SceneBackdrop } from "@/components/browse/scene/SceneBackdrop";
+import { SCENE_MOOD } from "@/lib/art";
 import { DISTRICTS, GENRES, genresIn } from "@/lib/genres";
 
 export const metadata: Metadata = {
@@ -35,7 +36,7 @@ export default function GenresPage() {
             {/* Phones: the scene is a band at the top of the tile and the words
                 sit under it, so painted signs never land behind them. */}
             <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-(--art-h) overflow-hidden transition-transform duration-700 ease-(--ease-ui) group-hover/district:scale-[1.03] sm:inset-0 sm:h-auto">
-              <SceneStill scene={district.scene} />
+              <SceneBackdrop mood={SCENE_MOOD[district.scene]} seed={i * 3 + 1} width={640} />
             </div>
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-midnight via-midnight/80 via-50% to-midnight/5 max-sm:via-midnight/95 max-sm:via-60%" />
             <div className="p-5 pt-36 sm:p-6">

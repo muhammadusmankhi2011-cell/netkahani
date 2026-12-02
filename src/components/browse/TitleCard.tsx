@@ -16,6 +16,8 @@ type TitleCardProps = {
   index?: number;
   /** "rating": a rating badge on the poster (top-rated shelves). */
   badge?: "rating";
+  /** Name the poster for the page-change flight to the title page. Only where a film appears once on the page (grids), never in rows that can repeat it. */
+  morph?: boolean;
 };
 
 /**
@@ -26,7 +28,7 @@ type TitleCardProps = {
  * backdrop image loads only on the first hover, so rows stay light.
  * Ordinary cards have no ornate frame: that is kept for featured items.
  */
-export function TitleCard({ title, index, badge }: TitleCardProps) {
+export function TitleCard({ title, index, badge, morph = false }: TitleCardProps) {
   const [previewed, setPreviewed] = useState(false);
   const href = `/title/${title.id}?type=${title.mediaType}`;
   const rating = formatRating(title.voteAverage);
@@ -42,11 +44,11 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
         {/* The poster zooms a touch inside its frame; the frame never grows. */}
         {/* Opening the title page, this poster flies into the big one there
             (same name on both ends; see title/[id]/page.tsx). */}
-        <ViewTransition name={`poster-${title.id}`} share="nk-morph" default="none">
+        <Flight name={morph ? `poster-${title.id}` : null}>
           <span className="absolute inset-0 transition-transform duration-500 ease-(--ease-ui) group-hover/card:scale-[1.03]">
             <TitlePoster title={title} alt="" sizes="(max-width: 640px) 44vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 15vw" />
           </span>
-        </ViewTransition>
+        </Flight>
         <span className="sr-only">
           {title.title}
           {title.year !== null && `, ${title.year}`}
@@ -108,5 +110,15 @@ export function TitleCard({ title, index, badge }: TitleCardProps) {
         </p>
       </div>
     </article>
+  );
+}
+
+function Flight({ name, children }: { name: string | null; children: React.ReactNode }) {
+  return name ? (
+    <ViewTransition name={name} share="nk-morph" default="none">
+      {children}
+    </ViewTransition>
+  ) : (
+    children
   );
 }

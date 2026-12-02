@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { SceneId } from "@/lib/genres";
-import { SceneFrame } from "../scene/scenes";
-import { ChapterArt } from "./ChapterArt";
+import { SCENE_MOOD } from "@/lib/art";
+import { seedOf } from "@/lib/art-pool";
+import { SceneBackdrop } from "../scene/SceneBackdrop";
 import type { Title } from "@/types/title";
 import { ChapterTrack, ChapterWords } from "./ChapterMotion";
 import { RoomPosters, type RoomMode } from "./RoomPosters";
@@ -35,10 +36,7 @@ export function ChapterScene({ id, scene, title, description, href, linkLabel, p
       className={`relative isolate flex flex-col overflow-hidden [--art-h:clamp(200px,58vw,340px)] sm:min-h-[clamp(380px,72svh,720px)] ${room ? "sm:justify-end lg:justify-start lg:pt-28" : "sm:justify-end"}`}
     >
       <div aria-hidden="true" className="relative -z-10 h-(--art-h) overflow-hidden sm:absolute sm:inset-0 sm:h-auto">
-        <SceneFrame scene={scene}>
-          <ChapterArt scene={scene} />
-        </SceneFrame>
-        <div className="nk-grain absolute inset-0" />
+        <SceneBackdrop mood={SCENE_MOOD[scene]} seed={seedOf(id)} backdrop={room?.titles.find((t) => t.backdropPath)?.backdropPath} />
         {/* The scene opens out of the midnight page and sinks back into it,
             so it reads as a window, not a box. The words get a corner shade
             (a band on phones, where they span the width). */}

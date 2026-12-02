@@ -8,6 +8,8 @@ import { SceneSvg } from "./SceneSvg";
 import { CameraPlane } from "../story/CameraPlane";
 import { SceneBox } from "../story/SceneBox";
 import { ScenePicture } from "../story/ScenePicture";
+import { SidePieces } from "../story/SidePieces";
+import type { Title } from "@/types/title";
 import { CameraFade, DuskOnly, MarqueeBulbs, NightFade, NightVeil, StreetGone } from "../story/StoryEffects";
 
 /**
@@ -39,7 +41,7 @@ const CAMERA = {
   petals: { zoom: 2, lift: 0.3 },
 } as const;
 
-export function HeroArt({ shade }: { shade?: ReactNode }) {
+export function HeroArt({ shade, posters, featured }: { shade?: ReactNode; posters: Title[]; featured: string }) {
   return (
     <>
       {/* Gradients used by the live frame pieces (lanterns, leaves). Hidden but
@@ -63,6 +65,7 @@ export function HeroArt({ shade }: { shade?: ReactNode }) {
         </CameraPlane>
         <CameraPlane {...CAMERA.leaves}><ForegroundLayer /></CameraPlane>
         <CameraPlane {...CAMERA.petals}><DriftingPetals /></CameraPlane>
+        <SidePieces posters={posters} featured={featured} />
         <NightVeil />
         {/* Above the veil, so the lights brighten while the sky darkens. */}
         <CameraPlane {...CAMERA.town}>

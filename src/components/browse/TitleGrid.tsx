@@ -13,7 +13,7 @@ export function TitleGrid({ titles, badge }: { titles: Title[]; badge?: "rating"
       <ul className={TITLE_GRID}>
         {titles.map((title, index) => (
           <li key={`${title.mediaType}-${title.id}`}>
-            <TitleCard title={title} index={index} badge={badge} />
+            <TitleCard title={title} index={index} badge={badge} morph />
           </li>
         ))}
       </ul>

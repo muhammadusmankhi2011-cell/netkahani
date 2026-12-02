@@ -60,7 +60,7 @@ export function GenreResults({ genreId, genreLabel, sort, initial, initialHasMor
         <ul className={TITLE_GRID}>
           {titles.map((title, index) => (
             <li key={`${title.mediaType}-${title.id}`}>
-              <TitleCard title={title} index={index} badge={sort === "top-rated" ? "rating" : undefined} />
+              <TitleCard title={title} index={index} badge={sort === "top-rated" ? "rating" : undefined} morph />
             </li>
           ))}
           {status === "loading" &&
