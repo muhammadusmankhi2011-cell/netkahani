@@ -1,7 +1,10 @@
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
+
+// So tests that need movie data can tell whether there is a TMDB key (the site itself loads this file anyway).
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 // The tests run the real site and a real database, but in a throwaway folder: your own accounts in
 // .data/ are never touched. (Playwright loads this file in every worker, so the folder is made once

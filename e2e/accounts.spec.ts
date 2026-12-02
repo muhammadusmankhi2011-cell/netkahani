@@ -3,7 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 // Real accounts in a real (temporary) database: nothing here is faked except one forced save failure.
 
 const PASSWORD = "chai-time-7";
-const addButtons = (page: Page) => page.getByRole("button", { name: /^Add .+ to My List$/ });
 const removeButtons = (page: Page) => page.getByRole("button", { name: /^Remove .+ from My List$/ });
 const emptyList = (page: Page) => page.getByRole("heading", { name: "Your list is empty, for now." });
 const menu = (page: Page, name: string) => page.getByRole("button", { name: `Account menu for ${name}` });
@@ -17,6 +16,18 @@ const field = (page: Page, label: string) => page.getByLabel(label, { exact: tru
 async function open(page: Page, path: string) {
   await page.goto(path);
   await expect(headerSignIn(page).or(page.getByRole("button", { name: /^Account menu for/ })).first()).toBeVisible();
+}
+
+/**
+ * Open the first title on the home page. The home page has sample titles built in, so this works with or
+ * without a TMDB key. Returns its My List button and the button's name.
+ */
+async function openATitle(page: Page) {
+  await page.goto("/");
+  const href = await page.locator('a[href^="/title/"]').first().getAttribute("href");
+  await open(page, href!);
+  const button = page.locator("#overview").getByRole("button", { name: /to My List$/ }).filter({ visible: true });
+  return { href: href!, button, name: (await button.getAttribute("aria-label"))! };
 }
 
 /** Press a form's button and wait for the server's answer (React clears the password field after each try). */
@@ -153,10 +164,7 @@ test("add and remove titles; a second person never sees them", async ({ page, br
   page.on("pageerror", (error) => problems.push(error.message));
   await signUp(page, "Meera", "meera@example.com");
 
-  await open(page, "/genres/action");
-  await page.locator('a[href^="/title/"]').first().click();
-  await expect(page.locator("h1")).toBeVisible();
-  const toggle = page.locator("#overview").getByRole("button", { name: /to My List$/ });
+  const { button: toggle } = await openATitle(page);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await page.reload();
@@ -212,18 +220,15 @@ test("a cookie the server does not know goes to sign-in and stays there", async 
 });
 
 test("signed out, the plus leads through sign-up and the title is added on return", async ({ page }) => {
-  await open(page, "/genres/action");
-  const first = addButtons(page).first();
-  const name = await first.getAttribute("aria-label");
-  await first.focus();
-  await first.click();
+  const { href, button, name } = await openATitle(page);
+  await button.click();
   await expect(page).toHaveURL(/\/sign-in\?next=.*add%3D(movie|tv)/);
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL(/\/sign-up\?next=/);
   await fillSignUp(page, "Ada", "ada@example.com");
   await page.getByRole("button", { name: "I have saved it, continue" }).click();
-  await expect(page).toHaveURL(/\/genres\/action$/);
-  await expect(page.getByRole("button", { name: name!, pressed: true }).first()).toBeAttached();
+  await expect(page).toHaveURL(href);
+  await expect(page.getByRole("button", { name, pressed: true }).first()).toBeAttached();
   await page.goto("/my-list");
   await expect(removeButtons(page)).toHaveCount(1);
 });
@@ -276,10 +281,8 @@ test("sign out everywhere ends the session in the other browser too", async ({ p
 
 test("a failed save puts the button back and says so", async ({ page }) => {
   await signUp(page, "Dev", "dev@example.com");
-  await open(page, "/genres/action");
+  const { button: first } = await openATitle(page);
   await page.route("**/api/my-list", (route) => route.fulfill({ status: 500, json: { error: "nope" } }));
-  const first = addButtons(page).first();
-  await first.focus();
   await first.click();
   await expect(page.getByText(/Could not save .+ Please try again\./)).toBeVisible();
   await expect(first).toHaveAttribute("aria-pressed", "false");

@@ -13,6 +13,7 @@ test("home loads title rows without client-side errors", async ({ page }) => {
 });
 
 test("navigation, genre browsing, search, and title pages work", async ({ page }) => {
+  test.skip(!process.env.TMDB_API_KEY, "Requires a configured TMDB key: genre and search results come from TMDB.");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
