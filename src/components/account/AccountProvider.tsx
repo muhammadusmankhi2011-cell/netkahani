@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, Suspense, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { signOutAction } from "@/lib/auth/actions";
-import { accountHref, addParam, parseAddParam } from "@/lib/auth/safe-next";
+import { accountHref, addParam } from "@/lib/auth/safe-next";
 import type { AccountSnapshot, AccountUser } from "@/lib/account-types";
 import type { MyListItem, MyListItemInput } from "@/lib/validation/my-list";
+import { PendingAdd } from "./PendingAdd";
 
 type Status = "loading" | "signed-out" | "signed-in" | "unconfigured";
 
@@ -24,10 +25,17 @@ type Account = {
 
 const AccountContext = createContext<Account | null>(null);
 
+const never = () => () => {};
+
 export function useAccount(): Account {
   const value = use(AccountContext);
   if (!value) throw new Error("useAccount must be used inside <AccountProvider>.");
-  return value;
+  // Parts of a page can finish loading (hydrate) after the account answer has already arrived. During that
+  // first pass each of them must draw exactly what the server drew ("still finding out"), or React
+  // reports a hydration mismatch. This is false while hydrating and true right after.
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
+  if (hydrated || value.status === "unconfigured") return value;
+  return { ...value, status: "loading", user: null, items: [], has: () => false };
 }
 
 const keyOf = (item: MyListItemInput) => `${item.mediaType}:${item.tmdbId}`;
@@ -134,18 +142,12 @@ export function AccountProvider({ configured, children }: { configured: boolean;
     [router, save, status],
   );
 
-  // "Return and add": ?add=movie:27205 rides along inside `next`. Once signed in, add it and tidy the address.
-  useEffect(() => {
-    if (status !== "signed-in") return;
-    const url = new URL(window.location.href);
-    const pending = parseAddParam(url.searchParams.get("add"));
-    if (!pending) return;
-    url.searchParams.delete("add");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-    if (!itemsRef.current.some((entry) => keyOf(entry) === keyOf({ tmdbId: pending.tmdbId, mediaType: pending.mediaType }))) {
-      void save({ tmdbId: pending.tmdbId, mediaType: pending.mediaType }, "that title", false);
-    }
-  }, [status, save]);
+  const addPending = useCallback(
+    (item: MyListItemInput) => {
+      if (!itemsRef.current.some((entry) => keyOf(entry) === keyOf(item))) void save(item, "that title", false);
+    },
+    [save],
+  );
 
   const signOut = useCallback(async () => {
     await signOutAction();
@@ -162,6 +164,10 @@ export function AccountProvider({ configured, children }: { configured: boolean;
   return (
     <AccountContext value={value}>
       {children}
+      {/* Reads the address, so it waits inside Suspense. */}
+      <Suspense fallback={null}>
+        <PendingAdd ready={status === "signed-in"} onAdd={addPending} />
+      </Suspense>
       {/* Spoken and shown: the result of the last add or remove. */}
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4">
         {message && (

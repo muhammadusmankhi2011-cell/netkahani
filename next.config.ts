@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Lets the end-to-end tests run two servers at once (one without Supabase keys, one with fake keys),
+  // each with its own build folder. Normal development and builds use ".next".
+  distDir: process.env.NK_DIST_DIR ?? ".next",
+  // Next adds its type folders to tsconfig; test servers write into their own copy instead.
+  typescript: { tsconfigPath: process.env.NK_DIST_DIR ? "tsconfig.e2e.json" : "tsconfig.json" },
   cacheComponents: true,
   partialPrefetching: true,
   // Playwright uses 127.0.0.1 while the dev server may resolve localhost;

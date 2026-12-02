@@ -24,8 +24,11 @@ test("navigation, genre browsing, search, and title pages work", async ({ page }
   await expect(page.getByRole("heading", { name: "Action" })).toBeVisible();
 
   await page.goto("/search");
-  await page.getByRole("searchbox", { name: "Search films and series" }).fill("Chai");
-  await expect(page).toHaveURL(/\/search\?q=Chai/);
+  // Text typed before the page has finished loading its scripts is cleared, so try until it takes.
+  await expect(async () => {
+    await page.getByRole("searchbox", { name: "Search films and series" }).fill("Chai");
+    await expect(page).toHaveURL(/\/search\?q=Chai/, { timeout: 3_000 });
+  }).toPass();
   await expect(page.getByRole("heading", { name: /results for “Chai”/i })).toBeVisible();
 
   const titleHref = await page.locator('a[href^="/title/"]').first().getAttribute("href");
@@ -62,6 +65,7 @@ test("mobile has no horizontal scroll and reduced motion keeps the hero still", 
 });
 
 test("internal navigation links resolve", async ({ page, request }) => {
+  test.slow(); // many pages, each compiled on first request by the dev server
   await page.goto("/");
   const hrefs = await page.locator('a[href^="/"]').evaluateAll((links) => Array.from(new Set(
     links

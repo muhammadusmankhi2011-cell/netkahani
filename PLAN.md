@@ -65,14 +65,14 @@ Exit check: no API key visible in the browser's network tab or bundle.
 - [x] URL reflects search/filter (shareable links: `/search?q=…`, `/genres/action`)
 
 ## Milestone 4: Accounts and My List
-Lane: Claude (Codex wrote the schema, RLS migrations and clients before leaving; no live database has been contacted yet).
-- [~] Supabase clients (server/browser) and middleware for session refresh (clients exist in `src/lib/supabase/`; no session middleware yet)
-- [ ] Sign up, log in, log out (email + password; Google optional)
-- [ ] Protected routes (My List requires login)
-- [x] `profiles` and `watchlist` tables with RLS (see `CLAUDE.md`, section 7)
-- [ ] Add/remove "My List" button on cards and detail page, optimistic UI
-- [ ] My List page
-Exit check: a second test user cannot see or change the first user's list.
+Lane: Claude. Code complete and tested against a local fake account service; **not yet verified against a real Supabase project** (`.env.local` has no keys).
+- [x] Supabase client and session refresh (`src/lib/supabase/`, `src/proxy.ts`)
+- [x] Sign up, sign in, sign out (email + password, magic link, forgot/reset password; Google not done, optional)
+- [x] Protected routes (My List requires login, with a return path)
+- [x] `profiles` and `my_list` tables with RLS (migrations written; owner still has to run them)
+- [x] Add/remove "My List" button on cards, title page and player, optimistic UI
+- [x] My List page
+- [ ] Exit check on a real project: a second test user cannot see or change the first user's list (`supabase/tests/my_list_rls_test.sql`, or two real accounts)
 
 ## Milestone 5: Polish and ship
 - [ ] Accessibility pass against the "Quality floor" in `CLAUDE.md` (contrast, landmarks, skip link, focus order, alt text, reduced motion, 44px touch targets)
@@ -97,6 +97,7 @@ Exit check: a second test user cannot see or change the first user's list.
 
 ## Task claims
 (Add lines like `- [Claude] M3: genre sort control, branch feat/genre-sort`.)
+- [Claude] Milestone 4, job B: real sign in, sign up, password reset and My List (header menu, My List buttons, /my-list page, README setup, tests). Branch `feat/accounts` (from `feat/polish-shapes`, backend merged from `feat/codex-backend`). Brief: `prompts/claude-accounts-and-my-list.md`. Owns auth pages, `src/app/auth/`, `src/lib/auth/`, `src/lib/supabase/`, `src/proxy.ts`, account UI.
 - [Claude] Experience pass 3 (`feat/experience-3`, from `feat/smooth-and-scenes`): Home-click bug, smoothness, the zoom tour, every page cooked, side rail. Brief: `prompts/claude-experience-pass-3.md`. Owns `src/`, `scripts/`, `globals.css`.
 - [Claude] Design quality pass: hero pinned zoom-through, home as chapters, every other page on one design system. Branch `feat/design-quality` (from `feat/depth-pass`). Owns `src/app/`, `src/components/`, `src/lib/` (title details only), `globals.css`, `next.config.ts` (image hosts).
 - [Codex] Backend hardening: accounts, My List, automated tests, SEO/performance, security review and README setup guide. Branch `feat/codex-backend`. Backend-only scope; UI needs later styling by Claude.
@@ -275,3 +276,6 @@ Scroll moments use CSS scroll-driven animation (`animation-timeline: view()`), o
 **Checks done after the first write-up.** Still versions: at 360x800 and at 1440x900 with reduced motion, `TourStill` shows, its Play trailer button opens the player (Escape closes), all five genre links land on their rooms, and the 360 page shows the thin progress bar. Every `#hash` link on each page has a target (the rail's Street/Lobby/Booth/Credits use `data-rail` instead of an id, so with JS off those four do nothing: a small known gap). TMDB key: not in `.next/static`. The e2e now runs with no grace wait (`EXTRA_WAIT=0`, the default) and still passes 26 of 26, so the page is at the top as soon as the link or Back is used. Steps 2 to 5 went into two commits, not one per step.
 
 **Still weak.** (1) 4x slow CPU is still not smooth: style recalc about 1,150 per scroll pass, and long tasks at about scroll 40 and the first lobby draw. Real fixes not done: one shared scroll source, turning the story into CSS scroll-timeline animations, smooth-scroll library. (2) One unexplained ~27,000 px compositor layer in the layer audit. (3) The tour is desktop only; phones get a still. (4) Playwright 1.57.0 was added as a devDependency on 2026-12-02 (owner approved) so `test:e2e` works anywhere; the browser itself still needs `npx playwright install chromium` on a new machine. (5) My List and Sign in are still "coming soon" (Milestone 4).
+
+- 2026-12-02 [Claude] Job B, accounts and My List (`feat/accounts`). Job A (`feat/polish-shapes`) was found uncommitted; with the owner's OK it was committed as a "wip" commit before branching. Job A itself was never finished: no PLAN notes, no cursor test, no checker re-run. `feat/codex-backend` merged (its uncommitted tests and CI were committed there first). Built: `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`, `/auth/{callback,check-email,confirmed,error}`, header account menu, `AccountProvider` (one `GET /api/account` shared by every button; signed-out visitors make no request), `MyListButton`, `/my-list`. Decisions: `/signin` redirects to `/sign-in`; email links use `/auth/callback` (`/auth/confirm` still works); every `?next=` goes through `lib/auth/safe-next.ts`; a signed-out "add" travels as `?add=movie:ID` inside `next`; `@playwright/test` pinned to 1.57.0 to match `playwright`; `next.config.ts` reads `NK_DIST_DIR` so two test servers can run at once. **Fixed a job A bug:** the four `@property` rules in `globals.css` had `inherits: false`, so every secondary ticket stub painted gold (unreadable) and plaque hover/selected colours never showed.
+- 2026-12-02 [Claude] Checks: `npm run e2e` runs `e2e/accounts.spec.ts` against `e2e/fake-supabase.mjs` (real app code, fake account service, no RLS) and `accounts-off.spec.ts` with no keys. Still open: live auth unverified; no real email link has been clicked; text typed into a form or search box before the page is interactive can be cleared; headless dev logs "Transition was skipped" from view transitions; the web-design-guidelines review was not run on the new screens.

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { AccountsNotSetUp } from "@/components/account/AuthShell";
 import { MyListGrid, type MyListEntry } from "@/components/account/MyListGrid";
 import { PageHeader } from "@/components/browse/PageHeader";
@@ -35,6 +36,8 @@ export default function MyListPage() {
 
 async function MyListContent() {
   if (!isSupabaseConfigured()) return <AccountsNotSetUp />;
+  // Only for a real visit: Next's link prefetching must not run the sign-in library ahead of time.
+  await connection();
   const { client, user } = await getCurrentUser();
   if (!client || !user) redirect(accountHref("/sign-in", "/my-list"));
 

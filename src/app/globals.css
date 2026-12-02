@@ -121,11 +121,13 @@
   color-scheme: dark;
 }
 
-/* Lets the shapes' colours ease on hover (a custom property cannot transition unless it is registered). */
-@property --edge { syntax: "<color>"; inherits: false; initial-value: rgb(244 239 230 / 0.3); }
-@property --fill-top { syntax: "<color>"; inherits: false; initial-value: #1e2547; }
-@property --fill-bot { syntax: "<color>"; inherits: false; initial-value: #131931; }
-@property --stub-fill { syntax: "<color>"; inherits: false; initial-value: #e6b450; }
+/* Lets the shapes' colours ease on hover (a custom property cannot transition unless it is registered).
+   They must inherit: the shapes are painted by ::before and ::after, which only see the element's colour
+   by inheriting it (with inherits: false every stub fell back to gold). */
+@property --edge { syntax: "<color>"; inherits: true; initial-value: rgb(244 239 230 / 0.3); }
+@property --fill-top { syntax: "<color>"; inherits: true; initial-value: #1e2547; }
+@property --fill-bot { syntax: "<color>"; inherits: true; initial-value: #131931; }
+@property --stub-fill { syntax: "<color>"; inherits: true; initial-value: #e6b450; }
 
 @layer base {
   * {
