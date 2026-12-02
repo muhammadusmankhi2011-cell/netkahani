@@ -1,121 +1,143 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { z } from "zod";
+import type { AuthActionState } from "@/lib/auth/types";
+import { friendlyAuthError } from "@/lib/auth/errors";
+import { safeNext } from "@/lib/auth/safe-next";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
+import { emailOnlySchema, fieldErrorsFrom, newPasswordSchema, signInSchema, signUpSchema } from "@/lib/validation/auth";
 
-export type AuthActionState = {
-  error?: string;
-  notice?: string;
-  values?: { email?: string; displayName?: string };
-};
+// Only async functions can be exported from a "use server" file, so the schemas
+// and messages live in their own files (lib/validation/auth.ts, lib/auth/errors.ts).
 
-const emailSchema = z.string().trim().email("Enter a valid email address.").max(254);
-const passwordSchema = z.string().min(8, "Use at least 8 characters.").max(128);
-const credentialsSchema = z.object({
-  email: emailSchema,
-  password: passwordSchema,
-});
-const signupSchema = credentialsSchema.extend({
-  displayName: z.string().trim().min(1, "Enter a display name.").max(80),
-});
+const NOT_SET_UP = "Accounts are not set up yet. The README explains how to connect Supabase.";
 
-function unavailable(): AuthActionState {
-  return { error: "Accounts are not set up yet. Add the Supabase URL and publishable key to .env.local first." };
+function text(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
 }
 
-function messageFor(error: { message: string }): string {
-  // Provider messages can be technical or reveal account details. The UI keeps
-  // the useful guidance without echoing sensitive implementation information.
-  if (/invalid login credentials/i.test(error.message)) return "Email or password is incorrect.";
-  if (/email not confirmed/i.test(error.message)) return "Check your inbox and confirm your email first.";
-  if (/rate limit/i.test(error.message)) return "Please wait a moment before trying again.";
-  return "That did not work. Please try again.";
+function typed(formData: FormData): AuthActionState["values"] {
+  return { email: text(formData, "email"), displayName: text(formData, "displayName") };
 }
 
-function values(formData: FormData): AuthActionState["values"] {
-  const email = formData.get("email");
-  const displayName = formData.get("displayName");
-  return {
-    email: typeof email === "string" ? email : undefined,
-    displayName: typeof displayName === "string" ? displayName : undefined,
-  };
+/** A link that comes back to our /auth/callback, carrying where to go next. */
+function callbackUrl(next: string, flow: "signup" | "magic" | "recovery"): string {
+  const url = new URL("/auth/callback", getSiteUrl());
+  url.searchParams.set("next", next);
+  url.searchParams.set("flow", flow);
+  return url.toString();
 }
 
-async function addProfile(client: NonNullable<Awaited<ReturnType<typeof createClient>>>, userId: string, displayName: string | undefined) {
-  const name = displayName?.trim() || null;
-  const { error } = await client.from("profiles").upsert(
-    { id: userId, display_name: name },
-    { onConflict: "id", ignoreDuplicates: true },
-  );
-
-  // A profile is optional account metadata. Authentication should still succeed
-  // if a project has not yet applied the database migrations.
-  if (error) console.warn("Could not create the optional profile row.");
+function checkEmailPath(kind: "signup" | "magic" | "reset", email: string, next: string): string {
+  return `/auth/check-email?${new URLSearchParams({ kind, email, next }).toString()}`;
 }
 
-export async function signInAction(_previousState: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const parsed = credentialsSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your details.", values: values(formData) };
+const stamp = () => Date.now();
+
+export async function signInAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
+  const next = safeNext(text(formData, "next"));
+  const parsed = signInSchema.safeParse({ email: text(formData, "email"), password: text(formData, "password") });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), values: typed(formData), stamp: stamp() };
 
   const client = await createClient();
-  if (!client) return unavailable();
+  if (!client) return { error: NOT_SET_UP, values: typed(formData), stamp: stamp() };
 
   const { data, error } = await client.auth.signInWithPassword(parsed.data);
-  if (error) return { error: messageFor(error), values: values(formData) };
+  if (error) return { error: friendlyAuthError(error), values: typed(formData), stamp: stamp() };
 
-  await addProfile(client, data.user.id, typeof data.user.user_metadata.display_name === "string" ? data.user.user_metadata.display_name : undefined);
-  redirect("/my-list");
+  await ensureProfile(client, data.user.id, data.user.user_metadata?.display_name);
+  return { redirectTo: next, stamp: stamp() };
 }
 
-export async function signUpAction(_previousState: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const parsed = signupSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-    displayName: formData.get("displayName"),
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check your details.", values: values(formData) };
+export async function signUpAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
+  const next = safeNext(text(formData, "next"));
+  const parsed = signUpSchema.safeParse({ displayName: text(formData, "displayName"), email: text(formData, "email"), password: text(formData, "password") });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), values: typed(formData), stamp: stamp() };
 
   const client = await createClient();
-  if (!client) return unavailable();
+  if (!client) return { error: NOT_SET_UP, values: typed(formData), stamp: stamp() };
 
-  const callbackUrl = new URL("/auth/confirm", getSiteUrl());
-  callbackUrl.searchParams.set("next", "/my-list");
   const { data, error } = await client.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: {
-      emailRedirectTo: callbackUrl.toString(),
-      data: { display_name: parsed.data.displayName },
-    },
+    options: { emailRedirectTo: callbackUrl(next, "signup"), data: { display_name: parsed.data.displayName } },
   });
-  if (error) return { error: messageFor(error), values: values(formData) };
+  if (error) return { error: friendlyAuthError(error), values: typed(formData), stamp: stamp() };
 
-  if (data.user && data.session) await addProfile(client, data.user.id, parsed.data.displayName);
-  return { notice: "Check your inbox to confirm your account, then sign in.", values: { email: parsed.data.email } };
+  // With email confirmation on, Supabase answers an already-registered address with a user
+  // that has no identities (so it does not leak who has an account). We say it kindly.
+  if (data.user && data.user.identities?.length === 0) {
+    return { error: friendlyAuthError({ code: "user_already_exists" }), values: typed(formData), stamp: stamp() };
+  }
+  // Confirmation is off (local testing): the person is already signed in.
+  if (data.session && data.user) {
+    await ensureProfile(client, data.user.id, parsed.data.displayName);
+    return { redirectTo: next, stamp: stamp() };
+  }
+  return { redirectTo: checkEmailPath("signup", parsed.data.email, next), stamp: stamp() };
 }
 
-export async function sendMagicLinkAction(_previousState: AuthActionState, formData: FormData): Promise<AuthActionState> {
-  const parsed = emailSchema.safeParse(formData.get("email"));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address.", values: values(formData) };
+export async function sendMagicLinkAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
+  const next = safeNext(text(formData, "next"));
+  const parsed = emailOnlySchema.safeParse({ email: text(formData, "email") });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), values: typed(formData), stamp: stamp() };
 
   const client = await createClient();
-  if (!client) return unavailable();
+  if (!client) return { error: NOT_SET_UP, values: typed(formData), stamp: stamp() };
 
-  const callbackUrl = new URL("/auth/confirm", getSiteUrl());
-  callbackUrl.searchParams.set("next", "/my-list");
   const { error } = await client.auth.signInWithOtp({
-    email: parsed.data,
-    options: { emailRedirectTo: callbackUrl.toString(), shouldCreateUser: false },
+    email: parsed.data.email,
+    // Magic links sign existing people in; creating accounts goes through Create account.
+    options: { emailRedirectTo: callbackUrl(next, "magic"), shouldCreateUser: false },
   });
-  if (error) return { error: messageFor(error), values: values(formData) };
+  // "Signups not allowed for otp" is what an unknown email gets. Treat it like success so nobody can probe for accounts.
+  if (error && error.code !== "otp_disabled" && !/signups? not allowed/i.test(error.message)) {
+    return { error: friendlyAuthError(error), values: typed(formData), stamp: stamp() };
+  }
+  return { redirectTo: checkEmailPath("magic", parsed.data.email, next), stamp: stamp() };
+}
 
-  return { notice: "If that email has an account, a sign-in link is on its way.", values: { email: parsed.data } };
+export async function forgotPasswordAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
+  const parsed = emailOnlySchema.safeParse({ email: text(formData, "email") });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), values: typed(formData), stamp: stamp() };
+
+  const client = await createClient();
+  if (!client) return { error: NOT_SET_UP, values: typed(formData), stamp: stamp() };
+
+  const { error } = await client.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: callbackUrl("/reset-password", "recovery") });
+  if (error) return { error: friendlyAuthError(error), values: typed(formData), stamp: stamp() };
+  // Same answer whether or not the address has an account.
+  return { redirectTo: checkEmailPath("reset", parsed.data.email, "/my-list"), stamp: stamp() };
+}
+
+export async function updatePasswordAction(_previous: AuthActionState, formData: FormData): Promise<AuthActionState> {
+  const parsed = newPasswordSchema.safeParse({ password: text(formData, "password") });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error), stamp: stamp() };
+  if (text(formData, "confirm") !== parsed.data.password) {
+    return { fieldErrors: { confirm: "The two passwords do not match." }, stamp: stamp() };
+  }
+
+  const client = await createClient();
+  if (!client) return { error: NOT_SET_UP, stamp: stamp() };
+
+  // The recovery link signed the person in; without that session there is nothing to update.
+  const { data: current } = await client.auth.getUser();
+  if (!current.user) return { error: friendlyAuthError({ code: "session_not_found" }), stamp: stamp() };
+
+  const { error } = await client.auth.updateUser({ password: parsed.data.password });
+  if (error) return { error: friendlyAuthError(error), stamp: stamp() };
+  return { redirectTo: "/my-list", stamp: stamp() };
 }
 
 export async function signOutAction(): Promise<void> {
   const client = await createClient();
   if (client) await client.auth.signOut();
-  redirect("/signin");
+}
+
+/** The profile row is optional extra info: signing in must still work before the migrations are run. */
+async function ensureProfile(client: NonNullable<Awaited<ReturnType<typeof createClient>>>, userId: string, displayName: unknown) {
+  const name = typeof displayName === "string" && displayName.trim() ? displayName.trim() : null;
+  const { error } = await client.from("profiles").upsert({ id: userId, display_name: name }, { onConflict: "id", ignoreDuplicates: true });
+  if (error) console.warn("Could not create the optional profile row (have the migrations been run?).");
 }
