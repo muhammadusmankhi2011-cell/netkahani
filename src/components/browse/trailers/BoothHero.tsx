@@ -42,18 +42,17 @@ export function BoothHero({ latest, queue, filters }: { latest: TitleWithTrailer
         {latest && (
           <div className="animate-rise [animation-delay:200ms]">
             <p className="mb-3 flex flex-wrap items-center gap-x-3 text-xs font-semibold tracking-[0.22em] text-ink/85 uppercase">
-              <span aria-hidden="true" className="size-2 rounded-full bg-gold shadow-[0_0_12px_3px_rgb(230_180_80/0.7)]" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-gold" />
               Now showing
               <OpensIn date={opens} className="text-gold-soft" />
             </p>
             {/* The screen: marquee bulbs on top, a gold edge, the backdrop, a play disc. */}
-            <div className="rounded-[14px] bg-[#1b0f2a] p-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9),0_0_0_2px_rgb(230_180_80/0.8)] sm:p-3">
+            <div className="rounded-[3px] bg-[#1b0f2a] p-2 shadow-[0_30px_50px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(230_180_80/0.8),inset_0_1px_0_rgb(255_255_255/0.08)] sm:p-3">
               <div aria-hidden="true" className="mx-1 mb-2 h-2 bg-[radial-gradient(circle,#fff3c8_0_2.2px,transparent_3px)] bg-size-[18px_8px] bg-repeat-x opacity-90" />
               <PlayTrailerButton queue={queue} index={0} variant="bare" className="group/screen relative block aspect-video w-full overflow-hidden rounded-md bg-surface text-left">
                 {screen && <Image src={screen} alt="" fill priority sizes="(max-width: 1024px) 92vw, 52vw" className="object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover/screen:scale-[1.03]" />}
                 <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-midnight/85 via-transparent to-midnight/20" />
-                <span aria-hidden="true" className="absolute top-1/2 left-1/2 inline-flex size-20 -translate-1/2 items-center justify-center rounded-full bg-ink text-midnight shadow-[0_14px_30px_-10px_rgb(0_0_0/0.9)] transition-transform duration-200 ease-(--ease-ui) group-hover/screen:scale-110">
-                  <span className="absolute -inset-3 rounded-full bg-[radial-gradient(closest-side,rgb(247_191_122/0.55),transparent)] opacity-60 transition-opacity duration-300 group-hover/screen:opacity-100" />
+                <span aria-hidden="true" className="nk-plate absolute top-1/2 left-1/2 size-20 [--c:12px] -translate-1/2 [--edge:var(--color-ink)] group-hover/screen:[--edge:var(--color-gold-soft)]">
                   <PlayIcon className="relative size-8 translate-x-0.5 fill-current" />
                 </span>
                 <span className="absolute inset-x-4 bottom-3 block">

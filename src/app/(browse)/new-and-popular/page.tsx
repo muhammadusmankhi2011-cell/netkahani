@@ -54,8 +54,8 @@ function PanelSkeleton() {
   return (
     <div role="status">
       <span className="sr-only">Loading the list…</span>
-      <div aria-hidden="true" className="flex w-fit gap-1 rounded-full bg-surface/80 p-1 ring-1 ring-ink/10">
-        {NEW_TABS.map((item) => <div key={item.value} className="nk-skeleton h-11 w-28 rounded-full" />)}
+      <div aria-hidden="true" className="flex w-fit gap-1 rounded-[3px] bg-[#0c1124] p-1">
+        {NEW_TABS.map((item) => <div key={item.value} className="nk-skeleton h-11 w-28 rounded-[3px]" />)}
       </div>
       <div className="mt-10">
         <TitleGridSkeleton />

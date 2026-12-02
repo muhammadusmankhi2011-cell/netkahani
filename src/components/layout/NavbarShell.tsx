@@ -41,7 +41,7 @@ export function NavbarShell({ children }: { children: ReactNode }) {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-midnight/90 opacity-0 backdrop-blur-md transition-opacity duration-300 ease-(--ease-out-soft) group-data-[scrolled=true]/nav:opacity-100"
+        className="absolute inset-0 -z-10 bg-midnight/95 opacity-0 transition-opacity duration-300 ease-(--ease-out-soft) group-data-[scrolled=true]/nav:opacity-100"
       >
         {/* A hairline that fades out at both ends (off-white, not gold: gold is
             kept for focus, key borders and the primary button). */}

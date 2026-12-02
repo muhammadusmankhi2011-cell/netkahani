@@ -76,7 +76,7 @@ export function SearchField({ initialQuery }: { initialQuery: string }) {
           autoFocus
           enterKeyHint="search"
           placeholder="Search films and series, e.g. Inception"
-          className="nk-field min-h-15 w-full rounded-2xl pr-14 pl-14 text-lg"
+          className="nk-field min-h-15 w-full rounded-sm pr-14 pl-14 text-lg"
         />
         {value && (
           <button
@@ -86,7 +86,7 @@ export function SearchField({ initialQuery }: { initialQuery: string }) {
               change("");
               input.current?.focus();
             }}
-            className="absolute top-1/2 right-2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-ink opacity-70 transition-opacity duration-150 ease-(--ease-ui) hover:opacity-100 active:scale-95"
+            className="absolute top-1/2 right-2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-sm text-ink opacity-70 transition-opacity duration-150 ease-(--ease-ui) hover:opacity-100 active:scale-95"
           >
             <XIcon aria-hidden="true" className="size-5" />
           </button>

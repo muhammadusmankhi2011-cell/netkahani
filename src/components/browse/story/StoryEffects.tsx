@@ -100,11 +100,15 @@ function BulbPair({ progress, pinned, index, groups }: { progress: MotionValue<n
     <motion.div className="absolute inset-0" style={{ opacity: pinned ? opacity : 0 }}>
       {xs.flatMap((x) =>
         [611.5, 640.5].map((y) => (
+          // A bulb: a bright filament dot, a crisp warm glass ring, a thin dark brass rim, and a short
+          // spill on the wall below it (a hard-edged wedge, not a blur).
           <span
             key={`${x}-${y}`}
-            className="absolute aspect-square w-[0.9%] -translate-1/2 rounded-full bg-[radial-gradient(circle,#fffbe6_0_22%,rgb(255_214_140/0.75)_38%,rgb(255_190_100/0.25)_60%,transparent_72%)]"
+            className="absolute aspect-square w-[0.8%] -translate-1/2 rounded-full bg-[radial-gradient(circle,#fffdf2_0_26%,#ffd88a_30%_62%,#8a5a1c_66%_100%)]"
             style={{ left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%` }}
-          />
+          >
+            <span aria-hidden="true" className="absolute top-full left-1/2 mt-[10%] h-[210%] w-[170%] -translate-x-1/2 bg-linear-to-b from-[#ffd88a]/35 to-transparent [clip-path:polygon(30%_0,70%_0,100%_100%,0_100%)]" />
+          </span>
         )),
       )}
     </motion.div>

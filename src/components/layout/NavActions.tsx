@@ -8,7 +8,7 @@ import { NavSearch } from "./NavSearch";
 import { isActive } from "./nav-items";
 
 const iconLink =
-  "inline-flex size-11 items-center justify-center rounded-full text-ink opacity-85 transition-[opacity,transform] duration-150 ease-(--ease-ui) hover:-translate-y-px hover:opacity-100 active:translate-y-0 active:scale-95 aria-[current=page]:bg-ink/12 aria-[current=page]:opacity-100";
+  "inline-flex size-11 items-center justify-center rounded-sm text-ink opacity-85 transition-[opacity,transform] duration-150 ease-(--ease-ui) hover:-translate-y-px hover:opacity-100 active:translate-y-0 active:scale-95 aria-[current=page]:bg-ink/12 aria-[current=page]:opacity-100";
 
 /** Right side of the navbar: Search, Sign in (a "coming soon" page) and the phone menu. */
 export function NavActions() {

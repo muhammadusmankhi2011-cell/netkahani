@@ -28,8 +28,8 @@ export function TrailerFeed({ items }: { items: TitleWithTrailer[] }) {
         <p className="text-lg text-ink">No trailers came back from TMDB just now.</p>
         <p className="mt-1 text-ink-muted">It may be busy. Reload the page in a moment, or browse a genre meanwhile.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/trailers" className="nk-chip font-semibold">Reload trailers</Link>
-          <Link href="/genres" className="nk-chip">Browse genres</Link>
+          <Link href="/trailers" className="nk-plaque font-semibold">Reload trailers</Link>
+          <Link href="/genres" className="nk-plaque">Browse genres</Link>
         </div>
       </div>
     );
@@ -99,9 +99,8 @@ function TrailerTile({ item, index, queue, sizes, big = false }: TileProps) {
       {/* The play disc: ink, with a warm glow that fades in on hover. */}
       <span
         aria-hidden="true"
-        className={`absolute bottom-4 left-4 inline-flex items-center justify-center rounded-full bg-ink text-midnight shadow-[0_10px_24px_-10px_rgb(0_0_0/0.9)] transition-transform duration-200 ease-(--ease-ui) group-hover/tile:scale-105 ${big ? "size-16" : "size-12"}`}
+        className={`nk-plate absolute bottom-4 left-4 [--edge:var(--color-ink)] group-hover/tile:[--edge:var(--color-gold-soft)] ${big ? "size-16" : "size-12"}`}
       >
-        <span className="absolute -inset-2 rounded-full bg-[radial-gradient(closest-side,rgb(247_191_122/0.5),transparent)] opacity-0 transition-opacity duration-300 ease-(--ease-ui) group-hover/tile:opacity-100" />
         <PlayIcon className={`relative translate-x-px fill-current ${big ? "size-7" : "size-5"}`} />
       </span>
     </PlayTrailerButton>

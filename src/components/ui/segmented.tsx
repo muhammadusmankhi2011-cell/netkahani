@@ -17,9 +17,10 @@ import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 
 type Item = { value: string; label: string };
 
-const track = "relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface/80 p-1 ring-1 ring-ink/10 scrollbar-none";
+// The track is a dark trough set into the page; the current option is a light plaque sliding along it.
+const track = "relative inline-flex max-w-full gap-1 overflow-x-auto rounded-[3px] bg-[#0c1124] p-1 shadow-[inset_0_2px_3px_rgb(0_0_0/0.55),inset_0_0_0_1px_rgb(244_239_230/0.14)] scrollbar-none";
 const option =
-  "relative isolate inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap text-ink opacity-75 transition-opacity duration-200 ease-(--ease-ui) hover:opacity-100 data-[active=true]:text-midnight data-[active=true]:opacity-100 sm:px-5";
+  "relative isolate inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-semibold tracking-[0.04em] whitespace-nowrap text-ink opacity-75 transition-opacity duration-150 ease-(--ease-ui) hover:opacity-100 active:translate-y-px data-[active=true]:text-midnight data-[active=true]:opacity-100 sm:px-5";
 
 function Pill({ group }: { group: string }) {
   const motionOk = useMediaQuery(MOTION_OK, true);
@@ -27,7 +28,7 @@ function Pill({ group }: { group: string }) {
     <motion.span
       layoutId={`seg-${group}`}
       aria-hidden="true"
-      className="absolute inset-0 -z-10 rounded-full bg-ink shadow-[0_6px_16px_-8px_rgb(0_0_0/0.8)]"
+      className="absolute inset-0 -z-10 bg-linear-to-b from-ink to-[#d9d2c4] shadow-[inset_0_1px_0_#fff] [clip-path:polygon(7px_0,calc(100%-7px)_0,100%_7px,100%_calc(100%-7px),calc(100%-7px)_100%,7px_100%,0_calc(100%-7px),0_7px)]"
       transition={{ duration: motionOk ? 0.24 : 0, ease: [0.65, 0, 0.35, 1] }}
     />
   );

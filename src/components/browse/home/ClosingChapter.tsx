@@ -31,7 +31,7 @@ export function ClosingChapter({ children }: { children?: ReactNode }) {
           <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2">
             {GENRES.map((genre) => (
               <li key={genre.slug}>
-                <Link href={`/genres/${genre.slug}`} className="nk-chip">
+                <Link href={`/genres/${genre.slug}`} className="nk-plaque">
                   {genre.label}
                 </Link>
               </li>

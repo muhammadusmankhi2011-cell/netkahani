@@ -54,7 +54,7 @@ export function PlayTrailerButton({ queue, index, variant = "primary", className
         type="button"
         onClick={open}
         aria-label={label}
-        className={`inline-flex size-11 items-center justify-center rounded-full bg-ink text-midnight shadow-lg transition-transform duration-200 ease-(--ease-out-soft) hover:scale-105 active:scale-95 ${className}`}
+        className={`nk-plate size-11 ${className}`}
       >
         <PlayIcon aria-hidden="true" className="size-5 translate-x-px fill-current" />
       </button>

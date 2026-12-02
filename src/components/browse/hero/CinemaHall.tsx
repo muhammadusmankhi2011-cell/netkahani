@@ -90,7 +90,6 @@ function Billboard() {
 function Marquee() {
   return (
     <g id="marquee">
-      <circle cx="800" cy="626" r="150" fill="url(#nk-lantern-glow)" opacity="0.22" />
       <rect x="628" y="608" width="344" height="36" rx="5" fill={TRIM} stroke="#6a2a4a" strokeWidth="1.5" />
       <rect x="636" y="615" width="328" height="22" rx="2" fill="#2c0f2a" />
       <text
@@ -105,11 +104,12 @@ function Marquee() {
       >
         KAHANI TALKIES
       </text>
-      <g fill="#ffe3ac">
+      {/* Bulbs: a dark brass rim under a warm glass dot. */}
+      <g fill="#ffe3ac" stroke="#6a4a1a" strokeWidth="0.8">
         {MARQUEE_BULBS.map((x) => (
           <g key={x}>
-            <circle cx={x} cy="611.5" r="1.8" />
-            <circle cx={x} cy="640.5" r="1.8" />
+            <circle cx={x} cy="611.5" r="2" />
+            <circle cx={x} cy="640.5" r="2" />
           </g>
         ))}
       </g>

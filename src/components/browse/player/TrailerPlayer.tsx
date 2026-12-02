@@ -19,7 +19,7 @@ type Props = {
 };
 
 const roundButton =
-  "inline-flex size-11 items-center justify-center rounded-full bg-midnight/70 text-ink ring-1 ring-ink/25 backdrop-blur-sm transition-[background-color,transform] duration-200 ease-(--ease-out-soft) hover:bg-ink/15 active:scale-95 disabled:pointer-events-none disabled:opacity-30";
+  "nk-plate size-11 [--plate-fill:#242c52] [--plate-fill-hover:#3a4580] [--plate-ink:var(--color-ink)] disabled:cursor-not-allowed disabled:opacity-35";
 
 /**
  * The fullscreen trailer player: 100vw x 100dvh, the official trailer
@@ -166,7 +166,7 @@ export function TrailerPlayer({ queue, index, found, onLookUp, onIndexChange, on
                   href={`https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-midnight/70 px-4 text-sm font-medium text-ink ring-1 ring-ink/25 backdrop-blur-sm transition-colors duration-200 hover:bg-ink/15"
+                  className="nk-stub inline-flex h-11 items-center gap-2 px-6 text-sm font-semibold [--stub-fill:#1b2142] [--stub-ink:var(--color-ink)] hover:[--stub-fill:#262e57]"
                 >
                   <ExternalLinkIcon aria-hidden="true" className="size-4" />
                   <span>Watch on YouTube</span>
@@ -191,7 +191,7 @@ export function TrailerPlayer({ queue, index, found, onLookUp, onIndexChange, on
           )}
 
           {mutedFallback && (
-            <button type="button" onClick={unmute} className="absolute bottom-6 left-1/2 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-midnight shadow-lg">
+            <button type="button" onClick={unmute} className="nk-stub absolute bottom-6 left-1/2 inline-flex h-11 -translate-x-1/2 items-center gap-2 px-6 text-sm font-semibold [--stub-fill:var(--color-ink)] [--stub-ink:var(--color-midnight)]">
               <Volume2Icon aria-hidden="true" className="size-4" />
               Sound is off. Tap to unmute
             </button>

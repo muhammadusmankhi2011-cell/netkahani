@@ -32,7 +32,7 @@ export function TourStill({ featured, trailer, total }: { featured: Title; trail
         <ul aria-label="Jump to a genre" className="mt-6 flex flex-wrap gap-2">
           {GENRE_SIGNS.map((sign) => (
             <li key={sign.label}>
-              <a href={sign.href} className="inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-semibold tracking-[0.14em] text-ink uppercase ring-1 ring-ink/25 transition-colors duration-150 ease-(--ease-ui) hover:ring-gold focus-visible:ring-2 focus-visible:ring-gold">
+              <a href={sign.href} className="nk-plaque px-6">
                 {sign.label}
               </a>
             </li>

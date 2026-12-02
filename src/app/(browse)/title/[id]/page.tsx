@@ -116,7 +116,7 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
                   const genre = genreForName(name);
                   return (
                     <li key={name}>
-                      {genre ? <Link href={`/genres/${genre.slug}`} className="nk-chip">{name}</Link> : <span className="nk-chip">{name}</span>}
+                      {genre ? <Link href={`/genres/${genre.slug}`} className="nk-plaque">{name}</Link> : <span className="nk-plaque">{name}</span>}
                     </li>
                   );
                 })}

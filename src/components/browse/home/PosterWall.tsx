@@ -34,8 +34,6 @@ export function PosterWall({ id, heading, description, titles, level }: PosterWa
             return (
               // Every other poster hangs lower (from tablet up), like a lobby wall.
               <li key={title.id} className={`group/poster relative snap-start pt-10 ${index % 2 ? "md:pt-20" : ""}`}>
-                {/* The lamp over the frame: a warm pool of light (decoration). */}
-                <span aria-hidden="true" className="absolute top-2 left-1/2 h-24 w-3/4 -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(255_210_138/0.28),transparent)] opacity-70 transition-opacity duration-300 ease-(--ease-ui) group-hover/poster:opacity-100" />
                 <Link
                   href={`/title/${title.id}?type=${title.mediaType}`}
                   className="relative block rounded-lg bg-[linear-gradient(135deg,#d9b46a,#8a5a1c)] p-1.5 shadow-[0_24px_40px_-18px_rgb(0_0_0/0.9)] transition-transform duration-200 ease-(--ease-ui) group-hover/poster:-translate-y-0.5"

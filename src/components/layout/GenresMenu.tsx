@@ -25,7 +25,7 @@ export function GenresMenu({ active, linkClass, children }: { active: boolean; l
         <DropdownMenu.Content
           align="start"
           sideOffset={8}
-          className="z-50 w-[min(44rem,calc(100vw-2rem))] rounded-2xl bg-surface/95 p-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.85)] ring-1 ring-ink/12 backdrop-blur-xl data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-120 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1.5 data-[state=open]:duration-200"
+          className="z-50 w-[min(44rem,calc(100vw-2rem))] rounded-md bg-surface p-3 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.85)] ring-1 ring-ink/12 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-120 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1.5 data-[state=open]:duration-200"
         >
           <div className="grid grid-cols-3 gap-x-2 gap-y-4 p-2">
             {DISTRICTS.map((district) => (

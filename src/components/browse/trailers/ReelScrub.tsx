@@ -55,7 +55,7 @@ function Frame({ item, index, onFocus }: { item: TitleWithTrailer; index: number
         <PlayTrailerButton index={index} variant="bare" className="group/frame relative block aspect-video w-full overflow-hidden rounded-sm bg-surface text-left">
           {image && <Image src={image} alt="" fill sizes="(max-width: 1024px) 70vw, 34rem" className="object-cover transition-transform duration-500 ease-(--ease-out-soft) group-hover/frame:scale-[1.04]" />}
           <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-midnight/80 to-transparent" />
-          <span aria-hidden="true" className="absolute bottom-3 left-3 inline-flex size-11 items-center justify-center rounded-full bg-ink text-midnight transition-transform duration-200 ease-(--ease-ui) group-hover/frame:scale-110">
+          <span aria-hidden="true" className="nk-plate absolute bottom-3 left-3 size-11 [--edge:var(--color-ink)] group-hover/frame:[--edge:var(--color-gold-soft)]">
             <PlayIcon className="size-5 translate-x-px fill-current" />
           </span>
         </PlayTrailerButton>
@@ -126,7 +126,7 @@ function PinnedReel({ items }: { items: TitleWithTrailer[] }) {
           ))}
         </motion.ul>
         <div className="gutter mx-auto w-full max-w-[1600px]">
-          <div aria-hidden="true" className="h-0.5 overflow-hidden rounded-full bg-ink/15">
+          <div aria-hidden="true" className="h-0.5 overflow-hidden bg-ink/15">
             <motion.div className="h-full origin-left bg-gold" style={{ scaleX: fill }} />
           </div>
           <p aria-hidden="true" className="mt-3 text-xs tracking-[0.25em] text-ink-muted uppercase">Scroll to wind the reel</p>

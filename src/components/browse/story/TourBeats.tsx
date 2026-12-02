@@ -69,7 +69,7 @@ export function TourBeats({ featured, trailer, total }: Props) {
         <p aria-hidden="true" className="font-display text-[clamp(3.5rem,10vw,10rem)] leading-none font-semibold tracking-[-0.03em] text-ink [text-shadow:0_6px_50px_rgb(11_16_32/0.85)]">
           Tonight.
         </p>
-        <p className="mt-4 inline-block rounded-full bg-midnight/70 px-5 py-2 text-sm font-semibold tracking-[0.28em] text-gold-soft uppercase">
+        <p className="nk-board mt-4 text-sm tracking-[0.26em] text-gold-soft">
           Doors open at seven<TonightDate />
         </p>
       </Beat>
@@ -79,7 +79,7 @@ export function TourBeats({ featured, trailer, total }: Props) {
         <p className="font-display text-[clamp(3.5rem,9vw,9rem)] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums [text-shadow:0_6px_50px_rgb(11_16_32/0.9)]">
           <Counter total={total} />
         </p>
-        <p className="mt-3 ml-auto max-w-[16rem] rounded-xl bg-midnight/70 px-4 py-2 text-sm leading-snug font-medium text-ink">
+        <p className="nk-board mt-3 ml-auto max-w-[16rem] text-left text-xs leading-snug tracking-[0.14em]">
           official trailers waiting inside, all free to watch
         </p>
       </Beat>
@@ -91,7 +91,7 @@ export function TourBeats({ featured, trailer, total }: Props) {
             <TitlePoster title={featured} alt="" sizes="250px" />
           </div>
         </div>
-        <div className="mt-4 rounded-xl bg-midnight/80 p-3">
+        <div className="nk-board mt-4 p-3 text-left tracking-normal normal-case">
           <p className="text-xs font-semibold tracking-[0.2em] text-gold-soft uppercase">No. 1 on trending today</p>
           <p className="mt-1 font-display text-xl leading-tight font-semibold text-ink">{featured.title}</p>
           {/* The one clickable thing in the poster beat: opens the fullscreen player. */}
@@ -141,22 +141,20 @@ const NOTES: NoteSpec[] = [
 function Note({ text, range, className, drift }: NoteSpec) {
   return (
     <Beat range={range} from={[0, 0]} to={[drift[0] * 1.6, drift[1] * 0.4]} className={className}>
-      <p className="flex items-center gap-2 rounded-full bg-midnight/75 py-1.5 pr-4 pl-3 text-[0.8125rem] font-medium tracking-wide text-ink">
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-gold-soft" />
-        {text}
-      </p>
+      <p className="nk-tag py-1.5 pr-5 pl-3 text-[0.8125rem] font-medium tracking-wide">{text}</p>
     </Beat>
   );
 }
 
 type Chip = (typeof GENRE_SIGNS)[number] & { side: "left" | "right"; y: number };
 // Where each sign hangs: alternating sides, at different heights.
+// Kept off the marquee lettering (about 40-52% down) and, on the left, below the poster's caption.
 const POSITIONS = [
-  { side: "left", y: 56 },
-  { side: "right", y: 44 },
-  { side: "left", y: 38 },
-  { side: "right", y: 60 },
-  { side: "left", y: 64 },
+  { side: "left", y: 80 },
+  { side: "right", y: 30 },
+  { side: "left", y: 83 },
+  { side: "right", y: 66 },
+  { side: "right", y: 22 },
 ] as const;
 const CHIPS: Chip[] = GENRE_SIGNS.map((sign, i) => ({ ...sign, ...POSITIONS[i] }));
 
@@ -175,11 +173,12 @@ function GenreSign({ chip, start }: { chip: Chip; start: number }) {
   return (
     <motion.a
       href={chip.href}
-      className="pointer-events-auto absolute left-0 flex min-h-11 items-center rounded-full bg-[#1b0f2a]/90 px-5 text-sm font-semibold tracking-[0.18em] text-ink uppercase ring-1 ring-ink/30 focus-visible:ring-2 focus-visible:ring-gold"
+      className="nk-plaque pointer-events-auto absolute left-0 px-6 text-sm tracking-[0.2em]"
       style={{ top: `${chip.y}%`, x, scale, opacity, display, willChange: "transform, opacity" }}
     >
-      <motion.span aria-hidden="true" className="absolute inset-0 rounded-full shadow-[0_0_28px_6px_rgb(230_180_80/0.55)] ring-2 ring-gold" style={{ opacity: glow }} />
-      <span className="relative">{chip.label}</span>
+      {/* The one gold hairline: lights as the sign passes the middle of the street. */}
+      <motion.span aria-hidden="true" className="nk-plaque-lit" style={{ opacity: glow }} />
+      {chip.label}
     </motion.a>
   );
 }

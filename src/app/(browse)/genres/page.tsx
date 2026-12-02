@@ -52,7 +52,7 @@ export default function GenresPage() {
               <ul className="mt-4 flex flex-wrap gap-2" aria-label={`Genres ${district.name.toLowerCase()}`}>
                 {genresIn(district.scene).map((genre) => (
                   <li key={genre.slug}>
-                    <Link href={`/genres/${genre.slug}`} className="nk-chip font-semibold">
+                    <Link href={`/genres/${genre.slug}`} className="nk-plaque font-semibold">
                       {genre.label}
                     </Link>
                   </li>

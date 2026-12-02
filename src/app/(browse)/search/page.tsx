@@ -89,7 +89,7 @@ function MoodChips() {
       <ul className="flex flex-wrap gap-2">
         {GENRES.map((genre) => (
           <li key={genre.slug}>
-            <Link href={`/genres/${genre.slug}`} className="nk-chip">{genre.label}</Link>
+            <Link href={`/genres/${genre.slug}`} className="nk-plaque">{genre.label}</Link>
           </li>
         ))}
       </ul>

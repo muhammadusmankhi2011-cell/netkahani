@@ -32,7 +32,7 @@ export function TrailerThumbs({ title, trailers }: { title: Title; trailers: Tra
                 {/* YouTube's own still for the video (i.ytimg.com, allowed in next.config). */}
                 <Image src={`https://i.ytimg.com/vi/${trailer.key}/hqdefault.jpg`} alt="" fill sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 26vw" className="object-cover transition-transform duration-500 ease-(--ease-ui) group-hover/thumb:scale-[1.03]" />
                 <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-midnight/80 to-transparent" />
-                <span aria-hidden="true" className="absolute bottom-3 left-3 inline-flex size-11 items-center justify-center rounded-full bg-ink text-midnight transition-transform duration-200 ease-(--ease-ui) group-hover/thumb:scale-105">
+                <span aria-hidden="true" className="nk-plate absolute bottom-3 left-3 size-11 [--edge:var(--color-ink)] group-hover/thumb:[--edge:var(--color-gold-soft)]">
                   <PlayIcon className="size-5 translate-x-px fill-current" />
                 </span>
               </PlayTrailerButton>

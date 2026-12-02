@@ -55,7 +55,7 @@ export function TitleCard({ title, index, badge, morph = false }: TitleCardProps
           {rating && `, rated ${rating} out of 10`}
         </span>
         {badge === "rating" && rating && (
-          <span aria-hidden="true" className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-midnight/85 px-2 py-0.5 text-xs font-semibold text-ink tabular-nums">
+          <span aria-hidden="true" className="nk-tag absolute top-2 left-2 tabular-nums">
             <StarIcon className="size-3 fill-current text-gold-soft" />
             {rating}
           </span>
@@ -89,7 +89,7 @@ export function TitleCard({ title, index, badge, morph = false }: TitleCardProps
             {title.genres.length > 0 && (
               <span className="flex flex-wrap gap-1">
                 {title.genres.slice(0, 2).map((genre) => (
-                  <span key={genre} className="rounded-full px-2 py-0.5 text-[0.6875rem] text-ink/85 ring-1 ring-ink/20">{genre}</span>
+                  <span key={genre} className="nk-tag font-medium">{genre}</span>
                 ))}
               </span>
             )}

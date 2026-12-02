@@ -123,20 +123,20 @@ export function ChapterRail({ items, label = "Chapters on this page" }: { items:
                   href={`#${item.id}`}
                   onClick={go(item)}
                   aria-current={here ? "location" : undefined}
-                  className="group/frame relative flex h-8 w-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  className="group/frame relative flex h-8 w-6 items-center justify-center rounded-sm"
                 >
                   <span className="sr-only">{item.label}</span>
                   {/* The frame: hollow ahead of you, filled once passed, gold and lit where you are. */}
                   <span
                     aria-hidden="true"
                     className={`block h-5 w-3 rounded-[2px] ring-1 transition-[background-color,box-shadow] duration-200 ease-(--ease-ui) motion-reduce:transition-none ${
-                      here ? "bg-gold shadow-[0_0_10px_2px_rgb(230_180_80/0.6)] ring-gold" : passed ? "bg-gold/55 ring-gold/60" : "bg-transparent ring-ink/40 group-hover/frame:ring-ink"
+                      here ? "bg-gold ring-gold" : passed ? "bg-gold/55 ring-gold/60" : "bg-transparent ring-ink/40 group-hover/frame:ring-ink"
                     }`}
                   />
                   {/* The ticket stub: slides out to the left, never over a trailer (it is only drawn while you point at the frame). */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 right-full mr-2 -translate-y-1/2 translate-x-2 rounded-md bg-gold-soft px-3 py-1.5 text-xs font-semibold tracking-[0.12em] whitespace-nowrap text-[#2a1230] uppercase opacity-0 shadow-[0_10px_20px_-8px_rgb(0_0_0/0.7)] transition-[opacity,transform] duration-200 ease-(--ease-out-soft) group-hover/frame:translate-x-0 group-hover/frame:opacity-100 group-focus-visible/frame:translate-x-0 group-focus-visible/frame:opacity-100 motion-reduce:transition-none [mask-image:radial-gradient(circle_5px_at_100%_50%,transparent_98%,black)]"
+                    className="pointer-events-none absolute top-1/2 right-full mr-2 -translate-y-1/2 translate-x-2 rounded-[2px] bg-gold-soft px-3 py-1.5 text-xs font-semibold tracking-[0.12em] whitespace-nowrap text-[#2a1230] uppercase opacity-0 drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] transition-[opacity,transform] duration-200 ease-(--ease-out-soft) group-hover/frame:translate-x-0 group-hover/frame:opacity-100 group-focus-visible/frame:translate-x-0 group-focus-visible/frame:opacity-100 motion-reduce:transition-none [mask-image:radial-gradient(circle_5px_at_100%_50%,transparent_98%,black)]"
                   >
                     {item.label}
                   </span>

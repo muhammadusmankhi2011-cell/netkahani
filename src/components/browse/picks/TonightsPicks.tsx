@@ -95,7 +95,7 @@ export function TonightsPicks({ titles }: { titles: Title[] }) {
           {/* Floor shadow under the centre card. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-9 left-1/2 h-8 w-[min(56vw,300px)] -translate-x-1/2 rounded-[50%] bg-black/60 blur-xl"
+            className="pointer-events-none absolute bottom-9 left-1/2 h-8 w-[min(56vw,300px)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.62),transparent)]"
           />
         <motion.div
           // Swipe on touch screens; vertical scrolling still works (pan-y).

@@ -72,11 +72,11 @@ function Neighbours({ genre }: { genre: Genre }) {
       <ul className="mt-4 flex flex-wrap gap-2">
         {others.map((item) => (
           <li key={item.slug}>
-            <Link href={`/genres/${item.slug}`} className="nk-chip font-semibold">{item.label}</Link>
+            <Link href={`/genres/${item.slug}`} className="nk-plaque font-semibold">{item.label}</Link>
           </li>
         ))}
         <li>
-          <Link href="/genres" className="nk-chip">All genres</Link>
+          <Link href="/genres" className="nk-plaque">All genres</Link>
         </li>
       </ul>
     </nav>

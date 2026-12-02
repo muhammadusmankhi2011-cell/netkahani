@@ -76,9 +76,8 @@ function Footlights() {
   return (
     <div className="absolute inset-x-[12%] bottom-[8%] flex justify-between">
       {Array.from({ length: 11 }, (_, i) => (
-        <span key={i} className="relative block size-2 rounded-full bg-[#ffd28a]">
-          <span className="absolute -inset-4 rounded-full bg-[radial-gradient(closest-side,rgb(255_210_138/0.35),transparent)]" />
-        </span>
+        // A crisp footlight: a bright bulb with a dark brass rim, no halo.
+        <span key={i} className="block size-2.5 rounded-full bg-[#ffe7b0] ring-2 ring-[#5a3a14]" />
       ))}
     </div>
   );

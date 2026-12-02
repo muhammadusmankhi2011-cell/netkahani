@@ -43,7 +43,6 @@ function Floor() {
     <div className="absolute inset-x-0 bottom-0 h-[16%] bg-[linear-gradient(to_bottom,#34101c,#1a0813)]">
       <div className="absolute inset-x-0 top-0 h-0.5 bg-gold/45" />
       <div className="nk-jali-texture absolute inset-0 opacity-[0.1] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div className="absolute top-0 left-1/2 h-full w-[min(60vw,720px)] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(247_191_122/0.28),transparent)]" />
     </div>
   );
 }
@@ -54,7 +53,8 @@ function Lantern({ left, drop, phase }: { left: string; drop: string; phase: str
     <div className="nk-sway absolute top-0 origin-top" style={{ left, height: drop, animationDelay: phase }}>
       <div className="absolute inset-y-0 left-0 w-px bg-gold/50" />
       <div className="absolute top-full -left-3.5 h-9 w-7 bg-linear-to-b from-[#ffe9b0] to-[#ff9d3a] [clip-path:polygon(16%_0,84%_0,100%_100%,0_100%)]" />
-      <div className="absolute top-full -left-24 -mt-12 size-48 rounded-full bg-[radial-gradient(closest-side,rgb(255_210_122/0.5),transparent)]" />
+      {/* A short warm spill under the lantern, with a hard edge: light from a source, not a floating orb. */}
+      <div className="absolute top-full -left-9 mt-7 h-24 w-[4.5rem] bg-linear-to-b from-[#ffd27a]/40 to-transparent [clip-path:polygon(32%_0,68%_0,100%_100%,0_100%)]" />
     </div>
   );
 }

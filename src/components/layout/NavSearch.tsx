@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { SearchIcon } from "lucide-react";
 
 const iconButton =
-  "relative z-10 inline-flex size-11 items-center justify-center rounded-full text-ink opacity-85 transition-[opacity,transform] duration-150 ease-(--ease-ui) hover:opacity-100 active:scale-95 aria-[current=page]:bg-ink/12 aria-[current=page]:opacity-100";
+  "relative z-10 inline-flex size-11 items-center justify-center rounded-sm text-ink opacity-85 transition-[opacity,transform] duration-150 ease-(--ease-ui) hover:opacity-100 active:scale-95 aria-[current=page]:bg-ink/12 aria-[current=page]:opacity-100";
 
 /**
  * The navbar's search. On wide screens the icon opens a field that grows
@@ -74,7 +74,7 @@ export function NavSearch({ onSearchPage }: { onSearchPage: boolean }) {
             autoComplete="off"
             enterKeyHint="search"
             placeholder="Search films and series"
-            className="nk-field h-11 w-full rounded-full pr-12 pl-5 text-sm"
+            className="nk-field h-11 w-full rounded-sm pr-12 pl-5 text-sm"
           />
         </form>
         <button

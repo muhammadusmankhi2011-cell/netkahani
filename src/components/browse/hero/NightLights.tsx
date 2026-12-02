@@ -13,9 +13,9 @@ export function NightLightsLayer({ marqueeBulbs = true }: { marqueeBulbs?: boole
   return (
     <g id="night-lights">
       {/* Every window lit, each throwing a glow on the wall around it. */}
-      <g fill="url(#nk-lantern-glow)" opacity="0.55">
-        {WINDOWS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x + 7} cy={y + 10} r="24" />)}
-        {JHAROKHAS.map(([x, y]) => <circle key={x} cx={x + 30} cy={y + 24} r="38" />)}
+      <g fill="url(#nk-lantern-glow)" opacity="0.4">
+        {WINDOWS.map(([x, y]) => <circle key={`${x}-${y}`} cx={x + 7} cy={y + 10} r="15" />)}
+        {JHAROKHAS.map(([x, y]) => <circle key={x} cx={x + 30} cy={y + 24} r="26" />)}
       </g>
       <g fill="#ffd28a" opacity="0.85">
         {WINDOWS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="14" height="20" rx="1" />)}
@@ -24,7 +24,7 @@ export function NightLightsLayer({ marqueeBulbs = true }: { marqueeBulbs?: boole
           (hard-edged cones read as shapes once the scene is dark). */}
       <ellipse cx="800" cy="556" rx="150" ry="44" fill="url(#nk-lantern-glow)" opacity="0.3" />
       {/* Marquee: a brighter halo and bulbs at full strength. */}
-      <ellipse cx="800" cy="626" rx="220" ry="70" fill="url(#nk-lantern-glow)" opacity="0.45" />
+      <ellipse cx="800" cy="632" rx="190" ry="40" fill="url(#nk-lantern-glow)" opacity="0.22" />
       {/* The cinema's name lit from behind, so it stays readable at night. */}
       <text
         x="800"
@@ -40,11 +40,11 @@ export function NightLightsLayer({ marqueeBulbs = true }: { marqueeBulbs?: boole
       </text>
       {/* The story page lights these one by one in HTML (MarqueeBulbs), so
           its baked picture leaves them out. */}
-      <g fill="#fff1c9">
+      <g fill="#fff1c9" stroke="#6a4a1a" strokeWidth="0.8">
         {marqueeBulbs && MARQUEE_BULBS.map((x) => (
           <g key={x}>
-            <circle cx={x} cy="611.5" r="2.3" />
-            <circle cx={x} cy="640.5" r="2.3" />
+            <circle cx={x} cy="611.5" r="2.2" />
+            <circle cx={x} cy="640.5" r="2.2" />
           </g>
         ))}
       </g>
@@ -56,9 +56,9 @@ export function NightLightsLayer({ marqueeBulbs = true }: { marqueeBulbs?: boole
       <circle cx="1070" cy="738" r="70" fill="url(#nk-lantern-glow)" opacity="0.55" />
       <circle cx="544" cy="762" r="30" fill="url(#nk-lantern-glow)" opacity="0.6" />
       {/* Festival strings: each bulb gets a small halo. */}
-      <g fill="url(#nk-lantern-glow)" opacity="0.7">
+      <g fill="url(#nk-lantern-glow)" opacity="0.5">
         {LIGHT_STRINGS.flatMap((curve) =>
-          bulbsAlong(curve, 14).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y + 2.5} r="9" />),
+          bulbsAlong(curve, 14).map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y + 2.5} r="5" />),
         )}
       </g>
     </g>

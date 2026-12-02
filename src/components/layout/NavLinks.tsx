@@ -67,7 +67,7 @@ function CurrentBar() {
     <motion.span
       layoutId="nav-current"
       aria-hidden="true"
-      className="absolute inset-x-3 bottom-1.5 h-0.5 rounded-full bg-ink"
+      className="absolute inset-x-3 bottom-1.5 h-0.5 bg-ink"
       transition={{ duration: motionOk ? 0.24 : 0, ease: [0.65, 0, 0.35, 1] }}
     />
   );
