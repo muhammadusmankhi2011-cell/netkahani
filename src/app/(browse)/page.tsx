@@ -8,6 +8,9 @@ import { ChapterScene } from "@/components/browse/home/ChapterScene";
 import { ClosingChapter } from "@/components/browse/home/ClosingChapter";
 import { ComingSoonTimeline } from "@/components/browse/home/ComingSoonTimeline";
 import { DoubleBill } from "@/components/browse/home/DoubleBill";
+import { Intermission } from "@/components/browse/home/Intermission";
+import { toPlayItem } from "@/components/browse/player/types";
+import { AutopilotProvider } from "@/components/browse/tour/Autopilot";
 import { MosaicGrid } from "@/components/browse/home/MosaicGrid";
 import { PosterWall } from "@/components/browse/home/PosterWall";
 import { Spotlight } from "@/components/browse/home/Spotlight";
@@ -28,6 +31,7 @@ const HOME_CHAPTERS: RailItem[] = [
   { id: "adventure", label: "Adventure" },
   { id: "family", label: "Family" },
   { id: "after-dark", label: "Thriller" },
+  { id: "intermission", label: "Intermission" },
   { id: "credits", label: "Credits" },
 ];
 
@@ -45,9 +49,11 @@ export default async function HomePage() {
   const home = await getHomeJourney();
   const { shelves } = home;
   const dramaRest = shelves.drama.filter((title) => title.id !== home.spotlight?.title.id);
+  // "Surprise me" draws from what is trending today.
+  const surprise = home.trending.map((title) => toPlayItem(title));
 
   return (
-    <>
+    <AutopilotProvider>
       <ChapterRail items={HOME_CHAPTERS} label="Chapters of the evening" />
       <Hero featured={home.featured} trailer={home.featuredTrailer} picks={home.picks} total={home.total} />
       <TourStill featured={home.featured} trailer={home.featuredTrailer} total={home.total} />
@@ -119,9 +125,10 @@ export default async function HomePage() {
             />
           )}
         </ClosingChapter>
+        <Intermission surprise={surprise.length ? surprise : home.picks.map((title) => toPlayItem(title))} />
         <EndCredits />
       </NightGround>
-    </>
+    </AutopilotProvider>
   );
 }
 

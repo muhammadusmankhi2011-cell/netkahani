@@ -1,0 +1,75 @@
+import { buildRoute } from "@/lib/tour/path";
+import { TOUR_SECONDS, tourStops } from "./stops";
+
+/**
+ * Drives one tour: a single animation-frame loop that moves the clock and puts the page where the
+ * route says. Scrolling the page is all it does, so the story, the canvas, the side rail and every
+ * beat behave exactly as they do under your own hand.
+ *
+ * Any wheel, touch, click or key hands control straight back. The one exception is working the tour's
+ * own control bar: its buttons can be clicked, and Tab, Shift, Enter and Space pressed on it.
+ */
+const BAR_KEYS = ["Tab", "Shift", "Enter", " "];
+export type TourControls = { paused: boolean; speed: 1 | 2 };
+
+export function runTour(controls: () => TourControls, onEnd: (reason: "arrived" | "taken-over") => void): () => void {
+  const root = document.documentElement;
+  const from = window.scrollY;
+  // Tests set this to run a short tour; otherwise the tour takes TOUR_SECONDS.
+  const seconds = Number(root.dataset.tourSeconds) || TOUR_SECONDS;
+  // Content that settles above the screen must not nudge the page while we are the ones scrolling.
+  const anchoring = root.style.overflowAnchor;
+  root.style.overflowAnchor = "none";
+
+  let route = buildRoute(tourStops(from), seconds);
+  let clock = 0;
+  let last = performance.now();
+  let frames = 0;
+  let expected = from;
+  let raf = 0;
+  let over = false;
+
+  const stop = () => {
+    if (over) return;
+    over = true;
+    cancelAnimationFrame(raf);
+    root.style.overflowAnchor = anchoring;
+    events.forEach((name) => window.removeEventListener(name, hands, true));
+  };
+  const end = (reason: "arrived" | "taken-over") => {
+    stop();
+    onEnd(reason);
+  };
+
+  const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const hands = (event: Event) => {
+    const onBar = (event.target as Element | null)?.closest?.("[data-autopilot-bar]");
+    // Arrows, Page Down, Home, Escape and the rest take over even while the bar has focus.
+    if (onBar && !(event instanceof KeyboardEvent && !BAR_KEYS.includes(event.key))) return;
+    end("taken-over");
+  };
+  events.forEach((name) => window.addEventListener(name, hands, { capture: true, passive: true }));
+
+  const tick = (now: number) => {
+    // A long stall (a busy moment, a hidden tab) must not turn into a leap: the clock moves 50 ms at most.
+    const step = Math.min(50, now - last) / 1000;
+    last = now;
+    const { paused, speed } = controls();
+    // Something else moved the page (the scrollbar was dragged): that is a hand on the wheel too.
+    if (Math.abs(window.scrollY - expected) > 120) return end("taken-over");
+    if (!paused) {
+      clock += step * speed;
+      // Sections far down get their real height as we approach, so look at the page again now and then.
+      if (++frames % 30 === 0) route = buildRoute(tourStops(from), seconds);
+      const target = route.at(clock);
+      expected += Math.max(-160, Math.min(160, target - expected));
+      window.scrollTo({ top: expected, behavior: "instant" });
+      expected = window.scrollY;
+      // Arrived: on the spot, or (if the page cannot scroll quite that far) a moment after the time is up.
+      if (clock >= route.duration && (Math.abs(target - expected) < 2 || clock >= route.duration + 1.5)) return end("arrived");
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return stop;
+}

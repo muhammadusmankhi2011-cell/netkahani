@@ -13,6 +13,7 @@ import { DoorFlood, LightSweep, ScrollCue, SplitHeadline, TextFade } from "../st
 import { Lobby } from "../story/Lobby";
 import { StoryTrack } from "../story/StoryTrack";
 import { TourBeats } from "../story/TourBeats";
+import { TourButtons } from "../tour/TourButtons";
 
 // Entrance choreography: each block rises in 90ms after the previous one.
 // The delay sits on wrappers, never on the buttons, so hovers never lag.
@@ -87,6 +88,9 @@ export function Hero({ featured, trailer, picks, total }: { featured: Title; tra
                 More info
               </Link>
             </Button>
+          </div>
+          <div className={`${rise} mt-3 flex flex-wrap items-center gap-x-4 gap-y-2`} style={delay(450)}>
+            <TourButtons />
           </div>
         </div>
       </TextFade>

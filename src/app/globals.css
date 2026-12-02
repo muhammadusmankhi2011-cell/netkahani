@@ -714,6 +714,70 @@ picture:has(+ canvas[data-drawn="true"]) {
   display: none;
 }
 
+/* The Intermission's choices (home/Intermission.tsx): a card with chamfered corners and a lit rim,
+   its art behind its name. Hover lifts it and eases the art closer; a press sets it back down.
+   The link itself is not clipped, so the gold focus ring is never cut off. */
+.nk-choice {
+  --c: 12px;
+  --rim: rgb(244 239 230 / 0.28);
+  --shape: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-ui);
+}
+.nk-choice:hover {
+  --rim: rgb(244 239 230 / 0.75);
+  transform: translateY(-3px);
+}
+.nk-choice:active {
+  transform: translateY(1px);
+}
+.nk-choice[aria-busy="true"] {
+  cursor: progress;
+}
+.nk-choice-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-surface, #141b33);
+  clip-path: var(--shape);
+}
+.nk-choice-art > :first-child {
+  transition: transform 500ms var(--ease-out-soft);
+}
+.nk-choice:hover .nk-choice-art > :first-child {
+  transform: scale(1.05);
+}
+/* The rim is drawn over the art: the card's shape with the middle cut away. */
+.nk-choice-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--rim);
+  clip-path: polygon(evenodd, var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0, var(--c) 1px, 1px var(--c), 1px calc(100% - var(--c)), var(--c) calc(100% - 1px), calc(100% - var(--c)) calc(100% - 1px), calc(100% - 1px) calc(100% - var(--c)), calc(100% - 1px) var(--c), calc(100% - var(--c)) 1px, var(--c) 1px);
+}
+.nk-choice-words {
+  position: relative;
+  padding: 1rem 1.1rem;
+  text-shadow: 0 1px 8px rgb(11 16 32 / 0.9);
+}
+/* The tour has just arrived: the rims light gold, one after another. */
+.nk-hub[data-arrived="true"] .nk-choice {
+  --rim: var(--color-gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nk-hub[data-arrived="true"] li {
+    animation: rise 600ms var(--ease-out-soft) both;
+  }
+  .nk-hub[data-arrived="true"] li:nth-child(2) { animation-delay: 80ms; }
+  .nk-hub[data-arrived="true"] li:nth-child(3) { animation-delay: 160ms; }
+  .nk-hub[data-arrived="true"] li:nth-child(4) { animation-delay: 240ms; }
+  .nk-hub[data-arrived="true"] li:nth-child(5) { animation-delay: 320ms; }
+  .nk-hub[data-arrived="true"] li:nth-child(6) { animation-delay: 400ms; }
+}
+
 /* The end credits (story/EndCredits.tsx): on desktop the stage is held for a
    screen and a half while the names roll. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
