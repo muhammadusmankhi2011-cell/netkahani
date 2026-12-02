@@ -106,26 +106,3 @@ export function LanternsLayer() {
     </g>
   );
 }
-
-// [x, y, rotation, scale] for each marigold petal, gold then orange.
-const GOLD_PETALS = [
-  [330, 300, 20, 1], [470, 220, 140, 0.8], [610, 340, 280, 1.1], [760, 250, 60, 0.7], [900, 360, 200, 1],
-  [1010, 260, 320, 0.9], [1130, 380, 100, 1], [1260, 300, 240, 1.2], [1340, 420, 10, 0.8], [1470, 470, 170, 0.9],
-] as const;
-const ORANGE_PETALS = [
-  [1000, 330, 330, 1.3], [640, 200, 90, 1], [700, 410, 220, 0.8], [860, 480, 30, 1.1], [1060, 440, 150, 0.7],
-  [1200, 500, 260, 1], [1420, 330, 50, 1.2], [1110, 250, 120, 0.7], [980, 560, 300, 0.9], [1010, 650, 190, 1.4],
-  [1290, 630, 70, 1.5], [1440, 560, 250, 1.6],
-] as const;
-
-export function PetalsLayer() {
-  const petal = ([x, y, r, s]: readonly [number, number, number, number]) => (
-    <use key={`${x}-${y}`} href="#nk-petal" transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} />
-  );
-  return (
-    <g id="petals">
-      <g fill="#ffb02e" opacity="0.9">{GOLD_PETALS.map(petal)}</g>
-      <g fill="#ff7a3d" opacity="0.85">{ORANGE_PETALS.map(petal)}</g>
-    </g>
-  );
-}
