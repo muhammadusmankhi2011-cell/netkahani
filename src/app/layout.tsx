@@ -3,6 +3,7 @@ import { Fraunces, Instrument_Sans, Noto_Nastaliq_Urdu } from "next/font/google"
 import { AccountProvider } from "@/components/account/AccountProvider";
 import { QUALITY_SCRIPT } from "@/lib/quality";
 import { QualitySampler } from "@/components/layout/QualitySampler";
+import { PerfOverlay } from "@/components/layout/PerfOverlay";
 import "./globals.css";
 
 // All three are variable fonts: one file covers every weight we use,
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <QualitySampler />
+        <PerfOverlay />
         {/* First Tab stop on every page. Each layout must render <main id="main">. */}
         <a
           href="#main"
