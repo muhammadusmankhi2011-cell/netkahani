@@ -26,7 +26,7 @@ const rooms = ["action", "drama", "adventure", "family", "after-dark"];
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 let fails = 0;
-async function measure(label, hSel, dSel, scrollTo) {
+async function measure(label, hSel, dSel) {
   const els = await p.evaluate(({ hSel, dSel }) => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const x = e.getBoundingClientRect(); return { x: x.x, y: x.y, w: x.width, h: x.height }; }; return { h: r(hSel), d: r(dSel) }; }, { hSel, dSel });
   await p.addStyleTag({ content: `${hSel}, ${dSel}, ${hSel} *, ${dSel} * { color: transparent !important; text-shadow: none !important; }` });
   await p.waitForTimeout(250);
