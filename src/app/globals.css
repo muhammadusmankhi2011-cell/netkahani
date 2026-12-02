@@ -520,6 +520,24 @@
   }
 }
 
+/* Screening rooms: posters that live in a chapter's scene (RoomPosters.tsx). */
+.nk-room-posters {
+  display: none;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nk-chapter-track.nk-chapter-track[data-pin="room"] {
+    height: 260svh;
+  }
+  .nk-chapter-track.nk-chapter-track[data-pin="room"] > .nk-chapter-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .nk-room-posters {
+    display: block;
+  }
+}
+
 /* Chapter scenes on the home page (ChapterMotion.tsx). A pinned chapter is
    a taller track whose stage sticks for about half a screen of scroll, so
    its signature (the truck driving across, the projector warming up) plays

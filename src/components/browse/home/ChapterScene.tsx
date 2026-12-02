@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { SceneId } from "@/lib/genres";
 import { SceneFrame } from "../scene/scenes";
 import { ChapterArt } from "./ChapterArt";
+import type { Title } from "@/types/title";
 import { ChapterTrack, ChapterWords } from "./ChapterMotion";
+import { RoomPosters, type RoomMode } from "./RoomPosters";
 
 type ChapterSceneProps = {
   id: string;
@@ -14,6 +16,8 @@ type ChapterSceneProps = {
   linkLabel: string;
   /** Hold the scene on screen for a while (desktop) so its signature plays out. */
   pin?: boolean;
+  /** A screening room: the genre's posters live in the scene itself and move with scroll (desktop). */
+  room?: { mode: RoomMode; titles: Title[] };
 };
 
 /**
@@ -22,13 +26,13 @@ type ChapterSceneProps = {
  * and the words sit bottom-left, where every scene keeps its darkest part.
  * Phones: the scene is its own picture and the words follow below it.
  */
-export function ChapterScene({ id, scene, title, description, href, linkLabel, pin = false }: ChapterSceneProps) {
+export function ChapterScene({ id, scene, title, description, href, linkLabel, pin = false, room }: ChapterSceneProps) {
   const headingId = `${id}-heading`;
   return (
     <ChapterTrack
       labelledBy={headingId}
-      pin={pin}
-      className="relative isolate flex flex-col overflow-hidden [--art-h:clamp(200px,58vw,340px)] sm:min-h-[clamp(380px,72svh,720px)] sm:justify-end"
+      pin={room ? "room" : pin}
+      className={`relative isolate flex flex-col overflow-hidden [--art-h:clamp(200px,58vw,340px)] sm:min-h-[clamp(380px,72svh,720px)] ${room ? "sm:justify-end lg:justify-start lg:pt-28" : "sm:justify-end"}`}
     >
       <div aria-hidden="true" className="relative -z-10 h-(--art-h) overflow-hidden sm:absolute sm:inset-0 sm:h-auto">
         <SceneFrame scene={scene}>
@@ -42,6 +46,7 @@ export function ChapterScene({ id, scene, title, description, href, linkLabel, p
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-midnight" />
         <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_58%_78%_at_0%_100%,rgb(11_16_32/0.94),rgb(11_16_32/0.7)_45%,transparent_75%)] sm:block" />
       </div>
+      {room && <RoomPosters mode={room.mode} titles={room.titles} label={title} />}
       <ChapterWords className="gutter -mt-6 pb-6 sm:mt-0 sm:pb-12">
         <div id={id} className="max-w-2xl scroll-mt-24">
           <h2 id={headingId} className="font-display text-chapter font-semibold tracking-[-0.02em] text-balance text-ink">

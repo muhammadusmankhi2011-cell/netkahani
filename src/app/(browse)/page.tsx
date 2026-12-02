@@ -46,12 +46,12 @@ export default async function HomePage() {
         </Breath>
 
         <Chapter show={shelves.action.length > 0}>
-          <ChapterScene id="action" scene="truck-highway" pin title="Action on the highway" description="Chases, clashes and engines running hot. The ten action films everyone is watching." href="/genres/action" linkLabel="All action films" />
+          <ChapterScene id="action" scene="truck-highway" room={{ mode: "billboards", titles: shelves.action }} title="Action on the highway" description="Chases, clashes and engines running hot. The ten action films everyone is watching." href="/genres/action" linkLabel="All action films" />
           <TopTenRow id="action-top" heading="Top 10 in action" description="Ranked by popularity on TMDB this week." titles={shelves.action} level="h3" />
         </Chapter>
 
         <Chapter show={shelves.drama.length > 0}>
-          <ChapterScene id="drama" scene="chai-dhaba" title="Drama over chai" description="Stories that keep you talking long after the tea goes cold." href="/genres/drama" linkLabel="All drama" />
+          <ChapterScene id="drama" scene="chai-dhaba" room={{ mode: "lamps", titles: shelves.drama }} title="Drama over chai" description="Stories that keep you talking long after the tea goes cold." href="/genres/drama" linkLabel="All drama" />
           {home.spotlight && <Spotlight id="drama-spotlight" title={home.spotlight.title} trailer={home.spotlight.trailer} />}
           <Row id="drama-row" heading="More drama" titles={dramaRest} level="h3" />
         </Chapter>
@@ -62,12 +62,12 @@ export default async function HomePage() {
         </Chapter>
 
         <Chapter show={shelves.adventure.length > 0}>
-          <ChapterScene id="adventure" scene="mountains-dawn" title="Adventure at dawn" description="Long roads, high passes and stories that keep climbing." href="/genres/adventure" linkLabel="All adventure" />
+          <ChapterScene id="adventure" scene="mountains-dawn" room={{ mode: "dawn", titles: shelves.adventure }} title="Adventure at dawn" description="Long roads, high passes and stories that keep climbing." href="/genres/adventure" linkLabel="All adventure" />
           <MosaicGrid id="adventure-mosaic" heading="Five journeys worth the climb" titles={shelves.adventure} link={{ href: "/genres/adventure", label: "See all" }} level="h3" />
         </Chapter>
 
         <Chapter show={shelves.family.length + shelves.animation.length > 0}>
-          <ChapterScene id="family" scene="rooftop-kites" title="Kites on the rooftops" description="Family films and animation for the whole house." href="/genres/family" linkLabel="All family films" />
+          <ChapterScene id="family" scene="rooftop-kites" room={{ mode: "kites", titles: shelves.family.length ? shelves.family : shelves.animation }} title="Kites on the rooftops" description="Family films and animation for the whole house." href="/genres/family" linkLabel="All family films" />
           <TabbedShelf
             id="family-shelf"
             heading="For the whole house"
@@ -79,7 +79,7 @@ export default async function HomePage() {
         </Chapter>
 
         <Chapter show={shelves.thriller.length + shelves.horror.length > 0}>
-          <ChapterScene id="after-dark" scene="rain-neon" title="After dark" description="Thrillers and horror for a properly restless night. Tonight’s double bill." href="/genres/thriller" linkLabel="All thrillers" />
+          <ChapterScene id="after-dark" scene="rain-neon" room={{ mode: "flicker", titles: [...shelves.thriller, ...shelves.horror] }} title="After dark" description="Thrillers and horror for a properly restless night. Tonight’s double bill." href="/genres/thriller" linkLabel="All thrillers" />
           <DoubleBill
             id="double-bill"
             bills={[

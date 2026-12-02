@@ -21,13 +21,18 @@ type State = { progress: MotionValue<number>; enabled: boolean };
 const Ctx = createContext<State | null>(null);
 const QUERY = `(min-width: 768px) and ${MOTION_OK}`;
 
+/** The chapter's trip (0 to 1) and whether scroll-driven motion is on, for pieces that live in a chapter's stage. */
+export function useChapterProgress(): State {
+  return useChapter();
+}
+
 function useChapter(): State {
   const state = use(Ctx);
   if (!state) throw new Error("Chapter pieces must sit inside <ChapterTrack>.");
   return state;
 }
 
-type TrackProps = { labelledBy: string; pin: boolean; className: string; children: ReactNode };
+type TrackProps = { labelledBy: string; pin: boolean | "room"; className: string; children: ReactNode };
 
 export function ChapterTrack({ labelledBy, pin, className, children }: TrackProps) {
   const ref = useRef<HTMLElement>(null);
