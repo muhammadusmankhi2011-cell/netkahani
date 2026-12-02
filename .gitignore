@@ -8,6 +8,9 @@ node_modules/
 out/
 build/
 
+# Supabase CLI version cache (regenerated locally)
+supabase/.temp/
+
 # env files (never commit secrets)
 .env
 .env.*
@@ -33,3 +36,5 @@ next-env.d.ts
 
 # browser test artifacts (Playwright MCP screenshots and logs)
 .playwright-mcp/
+test-results/
+playwright-report/

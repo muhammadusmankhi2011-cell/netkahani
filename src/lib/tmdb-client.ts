@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { requestTmdb } from "./tmdb-request";
 
 /**
  * The one place that talks to TMDB. Server-only: the API key is read here
@@ -26,19 +27,14 @@ export async function request<T>(path: string): Promise<T | null> {
     return null;
   }
 
-  try {
-    const response = await fetch(`${API_ROOT}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}&language=en-US`, {
-      next: { revalidate: CACHE_SECONDS },
-    });
-    if (!response.ok) {
-      warnOnce(path, `HTTP ${response.status}`);
-      return null;
-    }
-    return await response.json() as T;
-  } catch (error) {
-    warnOnce(path, error instanceof Error ? error.name : "network error");
-    return null;
-  }
+  const url = `${API_ROOT}${path}${path.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}&language=en-US`;
+  // Keep Next's revalidation policy at the call boundary, while the pure
+  // helper below handles retries and is independently unit-tested.
+  const { data, reason } = await requestTmdb<T>(url, {
+    fetchImplementation: (input, init) => fetch(input, { ...init, next: { revalidate: CACHE_SECONDS } }),
+  });
+  if (data === null) warnOnce(path, reason ?? "network error");
+  return data;
 }
 
 /**
