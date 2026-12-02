@@ -18,7 +18,7 @@ const flag = (n, f) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[
 const url = args.find((a) => a.startsWith("http"));
 const cpu = Number(flag("cpu", 1)), step = Number(flag("step", 40)), dpr = Number(flag("dpr", 2)), to = Number(flag("to", 9000));
 const label = flag("label", "run");
-const trace = "/private/tmp/claude-503/-Users-usmanmuneeb-Desktop-netkahani/22b416b2-8fa5-4fb0-a36b-0cc4a3c04932/scratchpad/idle-trace.json";
+const trace = process.env.TRACE_PATH ?? join(process.env.TMPDIR ?? "/tmp", "nk-idle-trace.json");
 
 const browser = await chromium.launch({ headless: true, args: ["--enable-gpu", "--use-angle=metal", "--ignore-gpu-blocklist"] });
 const context = await browser.newContext({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: dpr });
