@@ -694,9 +694,24 @@
   .nk-story-lobby {
     display: block;
   }
+  /* The still scene is for everyone else; here the frames take its place. */
+  .nk-still-art {
+    display: none;
+  }
   .nk-picks-static {
     display: none;
   }
+}
+
+/* The story canvas stays unseen until its first picture is on it, then the poster underneath goes. */
+[data-story-canvas] {
+  opacity: 0;
+}
+[data-story-canvas][data-drawn="true"] {
+  opacity: 1;
+}
+picture:has(+ canvas[data-drawn="true"]) {
+  display: none;
 }
 
 /* The end credits (story/EndCredits.tsx): on desktop the stage is held for a

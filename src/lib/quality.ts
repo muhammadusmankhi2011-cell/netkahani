@@ -10,14 +10,19 @@
  *          the scroll cue), no grain overlays.
  * A device starts low when it asks for less motion, has few cores, has Save-Data on, or is a phone;
  * otherwise it starts high and QualitySampler steps it down (high, then medium, then low) when scrolling
- * is slow, remembering the tier for the tab. `?quality=low|medium|high` forces a tier (for testing)
- * and switches the sampler off.
+ * is slow. The lower tier is remembered on this device for three days (localStorage), then given a fresh
+ * chance, so one busy afternoon does not mark a computer as slow for ever. `?quality=low|medium|high`
+ * forces a tier (for testing) and switches the sampler off.
+ *
+ * What the lower tiers save on the story canvas: see TIERS in components/browse/story/StoryCanvas.tsx.
  */
+export const QUALITY_KEY = "nk-quality";
+export const QUALITY_MEMORY_MS = 3 * 24 * 60 * 60 * 1000;
 export const QUALITY_SCRIPT = `(function(){try{
 var d=document.documentElement,q=new URLSearchParams(location.search).get("quality");
 if(q==="low"||q==="medium"||q==="high"){d.dataset.quality=q;d.dataset.qualityForced="1";return;}
 var c=navigator.connection,t=matchMedia("(prefers-reduced-motion: reduce)").matches||innerWidth<768||(navigator.hardwareConcurrency||8)<=4||(c&&c.saveData)?"low":"high";
-try{var s=sessionStorage.getItem("nk-quality");if(s==="low"||(s==="medium"&&t==="high"))t=s;}catch(e){}
+try{var m=JSON.parse(localStorage.getItem("nk-quality"));if(m&&m.until>Date.now()&&(m.tier==="low"||(m.tier==="medium"&&t==="high")))t=m.tier;}catch(e){}
 d.dataset.quality=t;
 }catch(e){document.documentElement.dataset.quality="high";}})();`;
 

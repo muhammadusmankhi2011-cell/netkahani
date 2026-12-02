@@ -9,7 +9,7 @@ import type { BakeLayer } from "../hero/bakeLayers";
  * `unoptimized`: these WebP files were already sized and compressed by the
  * bake script, and the image optimizer would only re-encode them.
  */
-export function ScenePicture({ name, box, width, height, priority = false }: { name: string; box: BakeLayer["box"]; width: number; height: number; priority?: boolean }) {
+export function ScenePicture({ name, box, width, height }: { name: string; box: BakeLayer["box"]; width: number; height: number }) {
   const [x, y, w, h] = box;
   return (
     <Image
@@ -18,8 +18,9 @@ export function ScenePicture({ name, box, width, height, priority = false }: { n
       alt=""
       width={width}
       height={height}
-      priority={priority}
-      loading={priority ? undefined : "eager"}
+      // Lazy: on desktop these are hidden at first (the frames replace them), and a hidden lazy picture
+      // is never downloaded. Where they show, they are on screen at once, so they load at once.
+      loading="lazy"
       draggable={false}
       className="pointer-events-none absolute max-w-none select-none"
       style={{ left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%`, width: `${(w / 1600) * 100}%`, height: `${(h / 900) * 100}%` }}

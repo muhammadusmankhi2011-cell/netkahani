@@ -8,14 +8,13 @@ import { SceneSvg } from "./SceneSvg";
 import { CameraPlane } from "../story/CameraPlane";
 import { SceneBox } from "../story/SceneBox";
 import { ScenePicture } from "../story/ScenePicture";
-import { BehindWord } from "../story/BehindWord";
-import { SidePieces } from "../story/SidePieces";
-import type { Title } from "@/types/title";
 import { CameraFade, DuskOnly, MarqueeBulbs, NightFade, NightVeil, StreetGone } from "../story/StoryEffects";
 
 /**
  * The illustrated dusk street: baked pictures of the scene's planes, back to
- * front, each riding the camera (CameraPlane) by its own depth. Far planes
+ * front. Two jobs: it is the still scene on phones and with reduced motion,
+ * and it is what `npm run frames` photographs to make the desktop's frame
+ * sequence (so after changing the art, run that again). Each plane rides the camera (CameraPlane) by its own depth. Far planes
  * (sky, sun, hills) barely move; the town, the cinema and the street rush
  * past; the frame (pillars, lanterns, leaves) flies by fastest. The art box
  * must be a size container (see Hero). The town and the cinema are the same
@@ -30,7 +29,7 @@ const layer = (name: string) => {
   if (!spec) throw new Error(`No baked layer called ${name}`);
   return { name, box: spec.box, width: spec.box[2] * spec.scale, height: spec.box[3] * spec.scale };
 };
-const picture = (name: string, priority = false) => <ScenePicture {...layer(name)} priority={priority} />;
+const picture = (name: string) => <ScenePicture {...layer(name)} />;
 
 // How far each plane grows by the end of the push-in, and how much of the door's rise it follows.
 const CAMERA = {
@@ -42,7 +41,7 @@ const CAMERA = {
   petals: { zoom: 2, lift: 0.3 },
 } as const;
 
-export function HeroArt({ shade, posters }: { shade?: ReactNode; posters: Title[] }) {
+export function HeroArt({ shade }: { shade?: ReactNode }) {
   return (
     <>
       {/* Gradients used by the live frame pieces (lanterns, leaves). Hidden but
@@ -52,15 +51,11 @@ export function HeroArt({ shade, posters }: { shade?: ReactNode; posters: Title[
       </svg>
       <StreetGone>
         <CameraPlane {...CAMERA.backdrop}>
-          <SceneBox>
-            {picture("backdrop", true)}
-            {/* Giant letters that slide across the sky and pass behind the cinema (the town plane covers them). */}
-            <BehindWord />
-          </SceneBox>
+          <SceneBox>{picture("backdrop")}</SceneBox>
         </CameraPlane>
         <CameraPlane {...CAMERA.town}>
           <SceneBox>
-            <CameraFade from={0.55} to={0.65} out>{picture("town", true)}</CameraFade>
+            <CameraFade from={0.55} to={0.65} out>{picture("town")}</CameraFade>
             <CameraFade from={0.4} to={0.48}>{picture("cinema")}</CameraFade>
           </SceneBox>
         </CameraPlane>
@@ -72,7 +67,6 @@ export function HeroArt({ shade, posters }: { shade?: ReactNode; posters: Title[
         </CameraPlane>
         <CameraPlane {...CAMERA.leaves} className="nk-q-high"><ForegroundLayer /></CameraPlane>
         <CameraPlane {...CAMERA.petals} className="nk-q-high"><DriftingPetals /></CameraPlane>
-        <SidePieces posters={posters} />
         <NightVeil />
         {/* Above the veil, so the lights brighten while the sky darkens. */}
         <CameraPlane {...CAMERA.town}>

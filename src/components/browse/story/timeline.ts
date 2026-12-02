@@ -10,6 +10,9 @@
  */
 export type Range = readonly [number, number];
 
+/** Where the story is pinned and scroll-driven. Keep in step with the CSS (.nk-story-track in globals.css). */
+export const PINNED_QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+
 export const PHASE = {
   /** The headline splits and leaves. */
   headline: [0.015, 0.14],

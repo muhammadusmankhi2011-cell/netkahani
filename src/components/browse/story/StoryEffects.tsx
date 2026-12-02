@@ -158,7 +158,7 @@ export function LightSweep() {
 
 /** The lobby arrives out of the light: it grows into place from slightly too close. */
 export function LobbyReveal({ children }: { children: ReactNode }) {
-  const { progress } = useStory();
+  const { progress, pinned } = useStory();
   const [l0, l1] = PHASE.lobbyIn;
   const opacity = useTransform(progress, [l0, l1], [0, 1]);
   const scale = useTransform(progress, [l0, l1 + 0.06], [1.35, 1]);
@@ -170,6 +170,9 @@ export function LobbyReveal({ children }: { children: ReactNode }) {
   // swallow clicks meant for the tour's genre signs underneath, or hold focus nobody can see.
   const visibility = useTransform(progress, (p) => (p < l0 ? "hidden" : "visible"));
   const willChange = useMoving([l0, l1 + 0.06], "transform, opacity");
+  // Only the pinned story has a lobby. Phones and reduced motion must not even have it in the page:
+  // the inline display above would beat the CSS that hides it, and lay it over the hero's buttons.
+  if (!pinned) return null;
   return (
     <motion.div className="nk-story-lobby absolute inset-0 z-20" style={{ opacity, scale, display, visibility, transformOrigin: "50% 62%", willChange }}>
       {children}

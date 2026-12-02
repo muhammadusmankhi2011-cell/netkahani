@@ -2,7 +2,8 @@
 
 import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useInView, useMotionValue, useScroll, type MotionValue } from "motion/react";
-import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
+import { useMediaQuery } from "@/components/hooks/useMediaQuery";
+import { PINNED_QUERY } from "./timeline";
 
 /**
  * The tall track that holds the whole opening of the home page: the street,
@@ -28,7 +29,6 @@ type StoryState = {
 };
 
 const StoryContext = createContext<StoryState | null>(null);
-const PINNED_QUERY = `(min-width: 1024px) and ${MOTION_OK}`;
 
 export function useStory(): StoryState {
   const state = use(StoryContext);

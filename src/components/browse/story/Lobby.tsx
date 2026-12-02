@@ -1,10 +1,11 @@
 import type { Title } from "@/types/title";
 import { PlayQueue } from "../player/PlayQueue";
 import { toPlayItem } from "../player/types";
-import { LobbyDecor } from "./LobbyDecor";
+import { LOBBY_URL } from "./frameManifest";
 import { LobbyWord } from "./LobbyWord";
 import { PicksScrub } from "./PicksScrub";
 import { LobbyReveal } from "./StoryEffects";
+import { PINNED_QUERY } from "./timeline";
 
 /**
  * The lobby: where the door leads. Warm walls, giant TONIGHT painted behind
@@ -18,7 +19,12 @@ export function Lobby({ titles }: { titles: Title[] }) {
     <LobbyReveal>
       {/* The heading names the carousel for assistive tech; the giant word is only paint. */}
       <div className="[--card-w:clamp(210px,min(21vw,34svh),330px)]">
-        <LobbyDecor />
+        {/* The walls, floor, lanterns and curtains as one picture (npm run frames), instead of a dozen
+            gradients and masks that were each work for the graphics chip. */}
+        <picture>
+          <source media={PINNED_QUERY} srcSet={LOBBY_URL} />
+          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-fill" />
+        </picture>
         <LobbyWord>Tonight</LobbyWord>
         <h2 id="picks-heading-lobby" className="absolute inset-x-0 top-[14%] text-center text-sm font-semibold tracking-[0.3em] text-gold-soft uppercase">
           Tonight’s picks

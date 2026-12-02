@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { motion, useTransform } from "motion/react";
-import { PHASE } from "./timeline";
+import { cameraAt } from "@/lib/story/camera";
 import { useStory } from "./StoryTrack";
 
 /**
@@ -25,8 +25,8 @@ const origin = "50% calc(100cqh - 0.232 * max(100cqh, 56.25cqw))";
 
 export function useCameraProgress() {
   const { progress } = useStory();
-  // Starts slowly and gathers pace, like someone speeding up as they near the door.
-  return useTransform(progress, [PHASE.push[0], PHASE.push[1]], [0, 1], { ease: (t) => t ** 1.7 });
+  // Starts slowly and gathers pace, like someone speeding up as they near the door (lib/story/camera.ts).
+  return useTransform(progress, cameraAt);
 }
 
 export function CameraPlane({ zoom, lift, className = "", style, children }: { zoom: number; lift: number; className?: string; style?: CSSProperties; children: ReactNode }) {
