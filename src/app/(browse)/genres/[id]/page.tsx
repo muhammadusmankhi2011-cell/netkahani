@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GenreResults } from "@/components/browse/GenreResults";
+import { ChapterRail } from "@/components/browse/ChapterRail";
 import { PageHeader, PageHeaderSkeleton } from "@/components/browse/PageHeader";
 import { TitleGridSkeleton } from "@/components/browse/TitleGrid";
 import { SegmentedLinks } from "@/components/ui/segmented";
@@ -37,10 +38,11 @@ async function GenrePageContent({ params, searchParams }: GenrePageProps) {
 
   return (
     <>
-      <PageHeader scene={genre.scene} backdrop={await genreBackdrop(first.titles, genre.label)} title={genre.label} description={genre.description}>
+      <ChapterRail items={[{ id: "top", label: genre.label }, { id: "results", label: "Titles" }, { id: "neighbours", label: "More genres" }]} label={`Chapters of ${genre.label}`} />
+      <PageHeader id="top" scene={genre.scene} backdrop={await genreBackdrop(first.titles, genre.label)} title={genre.label} description={genre.description}>
         <SortLinks slug={genre.slug} current={sort} />
       </PageHeader>
-      <section aria-label={`${genre.label} titles`} className="gutter mx-auto max-w-[1600px] pt-4">
+      <section id="results" aria-label={`${genre.label} titles`} className="gutter mx-auto max-w-[1600px] scroll-mt-20 pt-4">
         {/* key: a new sort starts a fresh list instead of appending to the old one. */}
         <GenreResults key={sort} genreId={genre.id} genreLabel={genre.label} sort={sort} initial={first.titles} initialHasMore={first.hasMore} />
       </section>
@@ -63,7 +65,7 @@ function Neighbours({ genre }: { genre: Genre }) {
   const district = DISTRICTS.find((item) => item.scene === genre.scene);
   const others = genresIn(genre.scene).filter((item) => item.slug !== genre.slug);
   return (
-    <nav aria-labelledby="neighbours-heading" className="gutter mx-auto mt-(--space-section) max-w-[1600px] border-t border-ink/10 pt-10 pb-4">
+    <nav id="neighbours" aria-labelledby="neighbours-heading" className="nk-scrub gutter mx-auto scroll-mt-20 mt-(--space-section) max-w-[1600px] border-t border-ink/10 pt-10 pb-4">
       <h2 id="neighbours-heading" className="font-display text-row-title font-semibold text-ink">
         {district ? `More ${district.name.charAt(0).toLowerCase()}${district.name.slice(1)}` : "More genres"}
       </h2>

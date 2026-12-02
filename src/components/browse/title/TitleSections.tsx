@@ -19,7 +19,7 @@ export function TrailerThumbs({ title, trailers }: { title: Title; trailers: Tra
   // One queue entry per video: same title, a different trailer each.
   const queue = trailers.map((trailer) => toPlayItem(title, trailer));
   return (
-    <section aria-labelledby="trailers-heading" className="nk-reveal">
+    <section id="trailers" data-rail="trailers" aria-labelledby="trailers-heading" className="nk-scrub scroll-mt-20">
       <h2 id="trailers-heading" className="gutter font-display text-row-title font-semibold text-ink">
         {trailers.length === 1 ? "Official trailer" : `Official trailers and teasers (${trailers.length})`}
       </h2>
@@ -52,7 +52,7 @@ export function TrailerThumbs({ title, trailers }: { title: Title; trailers: Tra
 export function CastRow({ cast }: { cast: CastMember[] }) {
   if (cast.length === 0) return null;
   return (
-    <section aria-labelledby="cast-heading" className="nk-reveal">
+    <section id="cast" data-rail="cast" aria-labelledby="cast-heading" className="nk-scrub scroll-mt-20">
       <h2 id="cast-heading" className="gutter font-display text-row-title font-semibold text-ink">Cast</h2>
       <RowScroller label="Cast" cols="auto-cols-[38%] sm:auto-cols-[24%] md:auto-cols-[18%] lg:auto-cols-[12.5%] 2xl:auto-cols-[10.5%]">
         {cast.map((person) => {

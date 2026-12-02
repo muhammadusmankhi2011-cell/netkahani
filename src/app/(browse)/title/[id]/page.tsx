@@ -1,3 +1,4 @@
+import { ChapterRail } from "@/components/browse/ChapterRail";
 import { Suspense, ViewTransition } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -76,7 +77,7 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
 
   return (
     <>
-      <section aria-labelledby="title-heading" className="relative isolate overflow-hidden pt-28 pb-(--space-block) sm:pt-36 lg:flex lg:min-h-[min(92svh,900px)] lg:flex-col lg:justify-end">
+      <section id="overview" data-rail="overview" aria-labelledby="title-heading" className="relative isolate overflow-hidden pt-28 pb-(--space-block) sm:pt-36 lg:flex lg:min-h-[min(92svh,900px)] lg:flex-col lg:justify-end">
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           <SceneBackdrop mood="dusk" backdrop={title.backdropPath} priority />
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-b from-transparent via-midnight/90 via-45% to-midnight" />
@@ -92,7 +93,7 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
             </ViewTransition>
             <OrnateFrame />
           </div>
-          <div className="max-w-3xl pb-2">
+          <div className="nk-hdr-words max-w-3xl pb-2">
             <h1 id="title-heading" className="animate-rise font-display text-hero font-semibold tracking-[-0.02em] text-balance text-ink [animation-delay:60ms]">
               {title.title}
             </h1>
@@ -132,11 +133,12 @@ async function TitlePageContent({ params, searchParams }: TitlePageProps) {
         </div>
       </section>
 
+      <ChapterRail items={[{ id: "overview", label: "Overview" }, { id: "trailers", label: "Trailers" }, { id: "cast", label: "Cast" }, { id: "similar", label: "More like it" }]} label="Chapters of this title" />
       <div className="mx-auto flex max-w-[1600px] flex-col gap-(--space-block) pb-4">
         <TrailerThumbs title={title} trailers={trailers} />
         <CastRow cast={title.cast} />
         {title.similar.length > 0 && (
-          <section aria-labelledby="similar-heading" className="nk-reveal">
+          <section id="similar" data-rail="similar" aria-labelledby="similar-heading" className="nk-scrub scroll-mt-20">
             <h2 id="similar-heading" className="gutter font-display text-row-title font-semibold text-ink">More like {title.title}</h2>
             <RowList label={`More like ${title.title}`} titles={title.similar} />
           </section>

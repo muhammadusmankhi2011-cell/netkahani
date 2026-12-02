@@ -1,0 +1,49 @@
+{
+ "home": {
+  "dark-glow": 6,
+  "low-contrast": 1,
+  "ai-color-palette": 1,
+  "overused-font": 1,
+  "shape-assembled-illustration": 3,
+  "repeating-stripes-gradient": 1,
+  "kicker-above-heading": 2
+ },
+ "trailers": {
+  "overused-font": 1,
+  "repeating-stripes-gradient": 1
+ },
+ "trailers-upcoming": {
+  "overused-font": 1,
+  "repeating-stripes-gradient": 1
+ },
+ "genres": {
+  "ai-color-palette": 1,
+  "overused-font": 1,
+  "repeating-stripes-gradient": 1
+ },
+ "genre-action": {
+  "low-contrast": 1,
+  "overused-font": 1,
+  "repeating-stripes-gradient": 1
+ },
+ "new-popular": {
+  "ai-color-palette": 1,
+  "low-contrast": 1,
+  "overused-font": 1,
+  "repeating-stripes-gradient": 1
+ },
+ "search": {
+  "overused-font": 1
+ },
+ "title": {
+  "dark-glow": 1,
+  "overused-font": 1,
+  "repeating-stripes-gradient": 1
+ },
+ "my-list": {
+  "overused-font": 1
+ },
+ "signin": {
+  "overused-font": 1
+ }
+}

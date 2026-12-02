@@ -16,6 +16,8 @@ type PageHeaderProps = {
   size?: "tall" | "short";
   children?: ReactNode;
   headingId?: string;
+  /** An id on the header (for the side rail). */
+  id?: string;
 };
 
 /**

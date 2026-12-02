@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ChapterRail } from "@/components/browse/ChapterRail";
 import { PageHeader } from "@/components/browse/PageHeader";
 import { SceneBackdrop } from "@/components/browse/scene/SceneBackdrop";
 import { SCENE_MOOD } from "@/lib/art";
@@ -22,7 +23,12 @@ const SPANS = ["lg:col-span-4 lg:row-span-2", "lg:col-span-2 lg:row-span-2", "lg
 export default function GenresPage() {
   return (
     <>
+      <ChapterRail
+        items={[{ id: "top", label: "The map" }, ...DISTRICTS.map((district) => ({ id: district.scene, label: district.name }))]}
+        label="Corners of town"
+      />
       <PageHeader
+        id="top"
         scene="dusk"
         title="Pick a corner of town"
         description={`${GENRES.length} genres in six corners. Each one opens its trailers, sorted by what’s popular, newest or best rated.`}
@@ -31,7 +37,8 @@ export default function GenresPage() {
         {DISTRICTS.map((district, i) => (
           <li
             key={district.scene}
-            className={`nk-reveal group/district relative isolate flex min-h-64 flex-col [--art-h:10rem] sm:[--art-h:20rem] justify-end overflow-hidden rounded-2xl ring-1 ring-ink/10 ${SPANS[i]} ${i === 0 ? "sm:col-span-2" : ""} ${i === 5 ? "sm:col-span-2" : ""}`}
+            id={district.scene}
+            className={`nk-scrub scroll-mt-20 group/district relative isolate flex min-h-64 flex-col [--art-h:10rem] sm:[--art-h:20rem] justify-end overflow-hidden rounded-2xl ring-1 ring-ink/10 ${SPANS[i]} ${i === 0 ? "sm:col-span-2" : ""} ${i === 5 ? "sm:col-span-2" : ""}`}
           >
             {/* Phones: the scene is a band at the top of the tile and the words
                 sit under it, so painted signs never land behind them. */}

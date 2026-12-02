@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ChapterRail } from "@/components/browse/ChapterRail";
 import { NewPopularTabs } from "@/components/browse/NewPopularTabs";
 import { PageHeader } from "@/components/browse/PageHeader";
 import { TitleGrid, TitleGridSkeleton } from "@/components/browse/TitleGrid";
@@ -17,12 +18,14 @@ type Props = { searchParams: Promise<{ tab?: string | string[] }> };
 export default function NewAndPopularPage({ searchParams }: Props) {
   return (
     <>
+      <ChapterRail items={[{ id: "top", label: "New & Popular" }, { id: "lists", label: "The lists" }]} label="Chapters of New and Popular" />
       <PageHeader
+        id="top"
         scene="rain-neon"
         title="New & Popular"
         description="What everyone is watching this week, what opens next, and the films people rate highest."
       />
-      <section aria-label="Lists" className="gutter mx-auto max-w-[1600px] pt-2">
+      <section id="lists" aria-label="Lists" className="nk-scrub gutter mx-auto max-w-[1600px] scroll-mt-20 pt-2">
         <Suspense fallback={<PanelSkeleton />}>
           <TabsWithPanel searchParams={searchParams} />
         </Suspense>
