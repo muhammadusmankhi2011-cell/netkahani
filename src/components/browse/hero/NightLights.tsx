@@ -9,7 +9,7 @@ import { JHAROKHAS, LIGHT_STRINGS, MARQUEE_BULBS, WINDOWS, bulbsAlong } from "./
  * No blur filters here on purpose: this plane's opacity changes every
  * scroll frame, and glows built from radial gradients cost nothing to fade.
  */
-export function NightLightsLayer() {
+export function NightLightsLayer({ marqueeBulbs = true }: { marqueeBulbs?: boolean }) {
   return (
     <g id="night-lights">
       {/* Every window lit, each throwing a glow on the wall around it. */}
@@ -38,8 +38,10 @@ export function NightLightsLayer() {
       >
         KAHANI TALKIES
       </text>
+      {/* The story page lights these one by one in HTML (MarqueeBulbs), so
+          its baked picture leaves them out. */}
       <g fill="#fff1c9">
-        {MARQUEE_BULBS.map((x) => (
+        {marqueeBulbs && MARQUEE_BULBS.map((x) => (
           <g key={x}>
             <circle cx={x} cy="611.5" r="2.3" />
             <circle cx={x} cy="640.5" r="2.3" />
