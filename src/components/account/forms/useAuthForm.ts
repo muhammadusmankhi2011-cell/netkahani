@@ -10,6 +10,7 @@ type Action = (previous: AuthActionState, formData: FormData) => Promise<AuthAct
 /**
  * Wraps a server action for a form: tracks pending, moves focus to the first problem (or to the
  * error message) after each try, and on success refreshes the account and goes where the action said.
+ * When the answer carries a recovery code, it stays put so the person can save it first.
  */
 export function useAuthForm(action: Action) {
   const router = useRouter();
@@ -20,6 +21,10 @@ export function useAuthForm(action: Action) {
 
   useEffect(() => {
     if (!state.stamp) return;
+    if (state.recoveryCode) {
+      void refresh();
+      return;
+    }
     if (state.redirectTo) {
       void refresh().then(() => router.push(state.redirectTo!));
       return;

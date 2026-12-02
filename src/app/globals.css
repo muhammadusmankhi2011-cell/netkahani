@@ -838,16 +838,7 @@
   }
 }
 
-/* A ticket stub that rocks from its top edge (ComingSoonPage), and the 404 clapper that claps once. */
-@keyframes nk-ticket-rock {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
+/* The 404 clapper that claps once. */
 @keyframes nk-clap {
   from {
     transform: rotate(-24deg);

@@ -58,22 +58,3 @@ export function AuthShellSkeleton({ title }: { title: string }) {
     </AuthShell>
   );
 }
-
-/** Shown on every account page while Supabase keys are missing: calm, and says exactly what to do. */
-export function AccountsNotSetUp() {
-  return (
-    <AuthShell kicker="Setup needed" title="Accounts are not set up yet" lede="Everything else on NetKahani works without an account: browsing, search and trailers.">
-      <div className="grid gap-4 text-sm leading-relaxed text-ink/85">
-        <p>To turn accounts on, connect a free Supabase project:</p>
-        <ol className="grid list-decimal gap-1.5 pl-5">
-          <li>Create a project at supabase.com.</li>
-          <li>Run the SQL files in <code className="text-gold-soft">supabase/migrations</code>.</li>
-          <li>Put the project URL and anon key in <code className="text-gold-soft">.env.local</code>, then restart <code className="text-gold-soft">npm run dev</code>.</li>
-        </ol>
-        <p>
-          The step-by-step guide is in the project&apos;s <code className="text-gold-soft">README.md</code>, under <strong className="font-semibold text-ink">&ldquo;Set up Supabase in 10 minutes&rdquo;</strong>.
-        </p>
-      </div>
-    </AuthShell>
-  );
-}

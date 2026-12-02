@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { friendlyAuthError } from "./auth/errors.ts";
 import { accountHref, addParam, parseAddParam, safeNext } from "./auth/safe-next.ts";
-import { checkField, emailSchema, fieldErrorsFrom, newPasswordSchema, signInSchema, signUpSchema } from "./validation/auth.ts";
+import { checkField, emailSchema, fieldErrorsFrom, resetSchema, signInSchema, signUpSchema } from "./validation/auth.ts";
 
 test("safeNext keeps paths on this site, including their query", () => {
   assert.equal(safeNext("/my-list"), "/my-list");
@@ -34,32 +33,24 @@ test("a pending My List add survives the trip through sign-in", () => {
 });
 
 test("email and password rules explain themselves", () => {
-  assert.equal(emailSchema.safeParse("  me@example.com ").success, true);
+  assert.equal(emailSchema.parse("  Me@Example.COM "), "me@example.com");
   assert.equal(checkField("email", ""), "Enter your email address.");
   assert.equal(checkField("email", "nope"), "That does not look like an email address.");
-  assert.equal(checkField("password", "short"), "Use at least 8 characters.");
-  assert.equal(checkField("password", "long enough"), null);
+  assert.equal(checkField("password", "ab1"), "Use at least 8 characters.");
+  assert.equal(checkField("password", "12345678"), "Add at least one letter.");
+  assert.equal(checkField("password", "abcdefgh"), "Add at least one number.");
+  assert.equal(checkField("password", "chai-time-7"), null);
   assert.equal(checkField("signInPassword", ""), "Enter your password.");
   assert.equal(checkField("displayName", "   "), "Tell us what to call you.");
+  assert.equal(checkField("code", ""), "Enter your recovery code.");
 });
 
-test("sign-up and sign-in report one message per field", () => {
+test("the forms report one message per field", () => {
   const bad = signUpSchema.safeParse({ displayName: "", email: "x", password: "123" });
   assert.equal(bad.success, false);
   assert.deepEqual(Object.keys(fieldErrorsFrom(bad.error)).sort(), ["displayName", "email", "password"]);
+  // Signing in does not apply the new-password rules: old passwords must still work.
   assert.equal(signInSchema.safeParse({ email: "a@b.co", password: "anything" }).success, true);
-  assert.equal(newPasswordSchema.safeParse({ password: "1234567" }).success, false);
-});
-
-test("auth errors become kind sentences and never echo the provider text", () => {
-  assert.match(friendlyAuthError({ status: 429, message: "x" }), /Too many tries/);
-  assert.match(friendlyAuthError({ code: "over_email_send_rate_limit" }), /Too many tries/);
-  assert.match(friendlyAuthError({ message: "For security purposes, you can only request this after 45 seconds." }), /Too many tries/);
-  assert.match(friendlyAuthError({ code: "invalid_credentials" }), /do not match/);
-  assert.match(friendlyAuthError({ code: "email_not_confirmed" }), /confirm your email/);
-  assert.match(friendlyAuthError({ code: "user_already_exists" }), /already an account/);
-  assert.match(friendlyAuthError({ code: "weak_password" }), /stronger password/);
-  assert.match(friendlyAuthError({ code: "otp_expired" }), /expired/);
-  const unknown = friendlyAuthError({ message: "database connection string postgres://secret" });
-  assert.doesNotMatch(unknown, /postgres|secret/);
+  const reset = resetSchema.safeParse({ email: "a@b.co", code: "", password: "short" });
+  assert.deepEqual(Object.keys(fieldErrorsFrom(reset.error)).sort(), ["code", "password"]);
 });

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 import { AccountProvider } from "@/components/account/AccountProvider";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { QUALITY_SCRIPT } from "@/lib/quality";
 import { QualitySampler } from "@/components/layout/QualitySampler";
 import "./globals.css";
@@ -60,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {/* Who is signed in, shared by the header, the My List buttons and the pages (also on the 404 page). */}
-        <AccountProvider configured={isSupabaseConfigured()}>{children}</AccountProvider>
+        <AccountProvider>{children}</AccountProvider>
       </body>
     </html>
   );

@@ -18,14 +18,13 @@ type Props = {
 };
 
 /**
- * Add to or remove from My List. Hidden when accounts are not set up. Signed out, it sends the
+ * Add to or remove from My List. Signed out, it sends the
  * person to sign-in and the title is added when they come back. The icon swaps with a small turn
  * and pop (transform and opacity only; reduced motion shows the final state).
  */
 export function MyListButton({ id, mediaType, title, variant = "plate", className = "", onSignInRequired }: Props) {
   const account = useAccount();
   const [pop, setPop] = useState(0);
-  if (account.status === "unconfigured") return null;
 
   const item = { tmdbId: id, mediaType };
   const saved = account.has(item);

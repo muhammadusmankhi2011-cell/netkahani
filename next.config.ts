@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Lets the end-to-end tests run two servers at once (one without Supabase keys, one with fake keys),
-  // each with its own build folder. Normal development and builds use ".next".
+  // The end-to-end tests run their own server beside yours, with its own build folder.
+  // Normal development and builds use ".next".
   distDir: process.env.NK_DIST_DIR ?? ".next",
   // Next adds its type folders to tsconfig; test servers write into their own copy instead.
   typescript: { tsconfigPath: process.env.NK_DIST_DIR ? "tsconfig.e2e.json" : "tsconfig.json" },
@@ -22,9 +22,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
-  // The first backend used /signin; the real pages are /sign-in and /sign-up.
+  // Addresses earlier versions used.
   async redirects() {
-    return [{ source: "/signin", destination: "/sign-in", permanent: true }];
+    return [
+      { source: "/signin", destination: "/sign-in", permanent: true },
+      { source: "/reset-password", destination: "/forgot-password", permanent: false },
+    ];
   },
   turbopack: {
     rules: {

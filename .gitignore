@@ -9,8 +9,8 @@ node_modules/
 out/
 build/
 
-# Supabase CLI version cache (regenerated locally)
-supabase/.temp/
+# local accounts database (people's data stays on this computer, never in git)
+.data/
 
 # env files (never commit secrets)
 .env

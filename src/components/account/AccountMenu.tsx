@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookmarkIcon, ChevronDownIcon, LogOutIcon, UserIcon } from "lucide-react";
+import { BookmarkIcon, ChevronDownIcon, LogOutIcon, MonitorXIcon, UserIcon } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { accountHref } from "@/lib/auth/safe-next";
@@ -35,7 +35,7 @@ export function AccountMenu({ pathname }: { pathname?: string }) {
     );
   }
 
-  const name = user?.name?.trim() || user?.email?.split("@")[0] || "You";
+  const name = user?.name.trim() || "You";
   const initial = name.charAt(0).toUpperCase();
   const itemClass = "flex min-h-11 w-full items-center gap-3 px-4 text-sm font-medium text-ink outline-none data-highlighted:bg-ink/10";
 
@@ -66,6 +66,9 @@ export function AccountMenu({ pathname }: { pathname?: string }) {
             </DropdownMenu.Item>
             <DropdownMenu.Item className={`${itemClass} cursor-pointer`} onSelect={() => void signOut()}>
               <LogOutIcon aria-hidden="true" className="size-4" />Sign out
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className={`${itemClass} cursor-pointer`} onSelect={() => void signOut(true)}>
+              <MonitorXIcon aria-hidden="true" className="size-4" />Sign out everywhere
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

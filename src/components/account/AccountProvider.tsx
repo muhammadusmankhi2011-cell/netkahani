@@ -2,13 +2,13 @@
 
 import { createContext, Suspense, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { signOutAction } from "@/lib/auth/actions";
+import { signOutAction, signOutEverywhereAction } from "@/lib/auth/actions";
 import { accountHref, addParam } from "@/lib/auth/safe-next";
 import type { AccountSnapshot, AccountUser } from "@/lib/account-types";
 import type { MyListItem, MyListItemInput } from "@/lib/validation/my-list";
 import { PendingAdd } from "./PendingAdd";
 
-type Status = "loading" | "signed-out" | "signed-in" | "unconfigured";
+type Status = "loading" | "signed-out" | "signed-in";
 
 type Account = {
   status: Status;
@@ -20,7 +20,8 @@ type Account = {
   toggle: (item: MyListItemInput, title: string) => Promise<void>;
   /** Re-reads the account (after signing in). */
   refresh: () => Promise<void>;
-  signOut: () => Promise<void>;
+  /** Sign out of this browser, or of every browser this account is signed in on. */
+  signOut: (everywhere?: boolean) => Promise<void>;
 };
 
 const AccountContext = createContext<Account | null>(null);
@@ -34,7 +35,7 @@ export function useAccount(): Account {
   // first pass each of them must draw exactly what the server drew ("still finding out"), or React
   // reports a hydration mismatch. This is false while hydrating and true right after.
   const hydrated = useSyncExternalStore(never, () => true, () => false);
-  if (hydrated || value.status === "unconfigured") return value;
+  if (hydrated) return value;
   return { ...value, status: "loading", user: null, items: [], has: () => false };
 }
 
@@ -43,12 +44,12 @@ const keyOf = (item: MyListItemInput) => `${item.mediaType}:${item.tmdbId}`;
 /**
  * The one place that knows who is signed in and what is on their My List, shared by the header,
  * every card's My List button, the title page, the player and the My List page. It asks the server
- * once (GET /api/account) instead of once per card. Visitors with no sign-in cookie skip the request
- * entirely. `configured` comes from the server layout: no Supabase keys means a calm "not set up" state.
+ * once (GET /api/account) instead of once per card. The page cannot check for the sign-in cookie
+ * itself: the cookie is httpOnly, hidden from scripts on purpose.
  */
-export function AccountProvider({ configured, children }: { configured: boolean; children: ReactNode }) {
+export function AccountProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [status, setStatus] = useState<Status>(configured ? "loading" : "unconfigured");
+  const [status, setStatus] = useState<Status>("loading");
   const [user, setUser] = useState<AccountUser | null>(null);
   const [items, setItems] = useState<MyListItem[]>([]);
   const [message, setMessage] = useState<{ text: string; id: number } | null>(null);
@@ -73,17 +74,11 @@ export function AccountProvider({ configured, children }: { configured: boolean;
     }
   }, [apply]);
 
-  // First look: only ask the server when this browser holds a sign-in cookie.
   useEffect(() => {
-    if (!configured) return;
-    const hasCookie = document.cookie.split("; ").some((cookie) => cookie.startsWith("sb-"));
-    // Defer so the first paint is the neutral state, then settle (a signed-out visitor makes no request).
-    const timer = window.setTimeout(() => {
-      if (hasCookie) void refresh();
-      else apply({ status: "signed-out" });
-    }, 0);
+    // Deferred a tick so the first paint is the neutral state.
+    const timer = window.setTimeout(() => void refresh(), 0);
     return () => window.clearTimeout(timer);
-  }, [configured, refresh, apply]);
+  }, [refresh]);
 
   const say = useCallback((text: string) => setMessage({ text, id: Date.now() }), []);
   useEffect(() => {
@@ -134,7 +129,7 @@ export function AccountProvider({ configured, children }: { configured: boolean;
         // Come back to this very page and add the title once the person is in.
         const here = new URL(window.location.href);
         here.searchParams.set("add", addParam(item.mediaType, item.tmdbId));
-        router.push(status === "unconfigured" ? "/sign-in" : accountHref("/sign-in", `${here.pathname}${here.search}`));
+        router.push(accountHref("/sign-in", `${here.pathname}${here.search}`));
         return;
       }
       await save(item, title, itemsRef.current.some((entry) => keyOf(entry) === keyOf(item)));
@@ -149,8 +144,8 @@ export function AccountProvider({ configured, children }: { configured: boolean;
     [save],
   );
 
-  const signOut = useCallback(async () => {
-    await signOutAction();
+  const signOut = useCallback(async (everywhere = false) => {
+    await (everywhere ? signOutEverywhereAction() : signOutAction());
     apply({ status: "signed-out" });
     router.push("/");
     router.refresh();
