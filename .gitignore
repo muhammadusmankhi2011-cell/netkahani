@@ -36,3 +36,5 @@ next-env.d.ts
 
 # browser test artifacts (Playwright MCP screenshots and logs)
 .playwright-mcp/
+test-results/
+playwright-report/
