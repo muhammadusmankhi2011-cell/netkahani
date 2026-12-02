@@ -123,16 +123,20 @@ try {
 
   // 2. Each other nav link: from home scrolled into the story, and again on the page itself.
   for (const href of ["/trailers", "/new-and-popular", "/my-list"]) {
+    // This test is signed out, so My List lands on the sign-in page.
+    const landing = href === "/my-list" ? "/sign-in?next=%2Fmy-list" : href;
     for (const y of [450, 4500]) {
       const page = await open("/", y);
       await nav(page, href).click();
-      await page.waitForURL(`**${href}`);
-      await check(`home scrolled to ${y} -> ${href}`, page, href);
+      await page.waitForURL((url) => url.pathname + url.search === landing);
+      await check(`home scrolled to ${y} -> ${href}`, page, landing);
       await page.close();
     }
+    // "Click the link of the page you are on" needs you to be on it: signed out, you are never on My List.
+    if (landing !== href) continue;
     const page = await open(href, 900);
     await nav(page, href).click();
-    await check(`${href} scrolled, own link`, page, href);
+    await check(`${href} scrolled, own link`, page, landing);
     await page.close();
   }
 
