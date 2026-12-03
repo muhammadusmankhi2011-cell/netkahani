@@ -52,8 +52,11 @@ if (!base) {
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-// Same tier in every page of this test, whatever the machine.
-await context.addInitScript(() => { try { sessionStorage.setItem("nk-quality", "low"); } catch {} });
+// Same tier in every page of this test, whatever the machine: a saved "low" rating, carrying the version
+// the running site accepts (read out of its inline script).
+const version = /m\.v===\\?"([^"\\]+)/.exec(await (await fetch(base)).text())?.[1];
+if (!version) throw new Error("Could not read the site's version from its page.");
+await context.addInitScript((v) => { try { localStorage.setItem("nk-quality", JSON.stringify({ tier: "low", until: Date.now() + 3600000, v, why: "test" })); } catch {} }, version);
 
 const settle = async (page) => {
   // Only pictures on or near the first screen: lazy ones far down the page never load, and must not be waited for.

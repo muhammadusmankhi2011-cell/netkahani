@@ -43,8 +43,6 @@ export function AutopilotProvider({ children }: { children: ReactNode }) {
     change({ paused: false, speed: 1 });
     setRunning(true);
     setSaid("The tour has started. Scroll, click or press any key to take over.");
-    // The smoothness watcher (QualitySampler) listens for this: the tour counts as scrolling.
-    window.dispatchEvent(new Event("nk:tour"));
     halt.current = runTour(
       () => live.current,
       (reason) => {

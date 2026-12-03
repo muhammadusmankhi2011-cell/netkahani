@@ -1,70 +1,74 @@
 "use client";
 
 import { useEffect } from "react";
-import { QUALITY_KEY, QUALITY_MEMORY_MS } from "@/lib/quality";
+import { createJudge, QUALITY_KEY, QUALITY_MEMORY_MS, QUALITY_VERSION, SAMPLING, TIER_ORDER, type Quality, type Rating } from "@/lib/quality";
+import { framesDownloading } from "@/lib/story/frameStore";
+
+/** How far through the opening story the page is, as a percentage, for the note about why a tier dropped. */
+function storyPercent(): number {
+  const track = document.querySelector<HTMLElement>('[data-rail="street"]');
+  const distance = track ? track.offsetHeight - window.innerHeight : 0;
+  return distance > 0 ? Math.round(Math.min(1, Math.max(0, -track!.getBoundingClientRect().top / distance)) * 100) : 100;
+}
 
 /**
- * Watches how smooth scrolling is and steps the page down the quality ladder (high, then medium, then
- * low; see lib/quality.ts) when it is slow. A check is a 2.5 second window that starts when you first
- * scroll, or when the Autopilot tour starts (idle frames say nothing). A window is slow when its frames
- * average over 20 ms, or more than one in six takes over 25 ms; very slow (over 32 ms on average) drops
- * two steps. During the tour it keeps checking, window after window. Dropping a tier never touches the
- * scroll position. Does nothing when the tier was forced with ?quality=.
+ * Watches frame times while the page is scrolling (by hand or by the Autopilot) and steps down one
+ * quality tier when they stay bad (the rule is createJudge in lib/quality.ts). Idle frames are not
+ * counted, nor are frames while the story's pictures are still loading. Dropping a tier never touches
+ * the scroll position. Does nothing when the tier was forced with ?quality=.
  */
 export function QualitySampler() {
   useEffect(() => {
     const root = document.documentElement;
     if (root.dataset.qualityForced) return;
+    const judge = createJudge();
+    let readyAt = performance.now() + SAMPLING.settleMs;
+    let scrolledAt = 0;
+    let last = 0;
     let raf = 0;
-    let busy = false;
-    let touring = false;
 
-    const sample = () => {
-      if (busy || root.dataset.quality === "low") return;
-      busy = true;
-      const gaps: number[] = [];
-      let last = performance.now();
-      const startedAt = last;
-      const tick = (now: number) => {
-        // Ignore long pauses (tab switched away): they are not slow frames.
-        if (now - last < 120) gaps.push(now - last);
-        last = now;
-        if (now - startedAt < 2500) {
-          raf = requestAnimationFrame(tick);
-          return;
-        }
-        busy = false;
-        const mean = gaps.reduce((a, b) => a + b, 0) / Math.max(1, gaps.length);
-        const slow = gaps.filter((gap) => gap > 25).length / Math.max(1, gaps.length);
-        if (gaps.length > 30 && (mean > 20 || slow > 1 / 6)) {
-          const tier = root.dataset.quality === "medium" || mean > 32 ? "low" : "medium";
-          root.dataset.quality = tier;
-          try {
-            localStorage.setItem(QUALITY_KEY, JSON.stringify({ tier, until: Date.now() + QUALITY_MEMORY_MS }));
-          } catch {
-            // Private browsing can refuse storage; the tier still applies to this visit.
-          }
-          sample();
-        } else if (touring && document.querySelector("[data-autopilot-bar]")) sample();
-      };
+    const drop = (share: number) => {
+      const from = TIER_ORDER.indexOf(root.dataset.quality as Quality);
+      if (from <= 0) return;
+      const tier = TIER_ORDER[from - 1];
+      const why = `to ${tier} at story ${storyPercent()}%, ${Math.round(share * 100)}% of frames late for ${(SAMPLING.windowMs * SAMPLING.badWindows) / 1000} s`;
+      root.dataset.quality = tier;
+      root.dataset.qualityWhy = why;
+      readyAt = performance.now() + SAMPLING.settleMs;
+      const rating: Rating = { tier, until: Date.now() + QUALITY_MEMORY_MS, v: QUALITY_VERSION, why };
+      try {
+        localStorage.setItem(QUALITY_KEY, JSON.stringify(rating));
+      } catch {
+        // Private browsing can refuse storage; the tier still applies to this visit.
+      }
+    };
+
+    const tick = (now: number) => {
+      const gap = now - last;
+      last = now;
+      // Scrolling has stopped: so does the watching, until the next scroll.
+      if (now - scrolledAt > 200) {
+        raf = 0;
+        return;
+      }
+      if (now < readyAt || document.hidden || framesDownloading()) judge.discard();
+      else {
+        const share = judge.add(gap);
+        if (share !== null) drop(share);
+      }
       raf = requestAnimationFrame(tick);
     };
 
-    const events = ["wheel", "touchmove", "keydown"] as const;
-    const first = () => {
-      events.forEach((name) => window.removeEventListener(name, first));
-      sample();
+    const scrolled = () => {
+      scrolledAt = performance.now();
+      if (raf || root.dataset.quality === TIER_ORDER[0]) return;
+      last = scrolledAt;
+      raf = requestAnimationFrame(tick);
     };
-    events.forEach((name) => window.addEventListener(name, first, { passive: true }));
-    const tour = () => {
-      touring = true;
-      sample();
-    };
-    window.addEventListener("nk:tour", tour);
+    window.addEventListener("scroll", scrolled, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
-      events.forEach((name) => window.removeEventListener(name, first));
-      window.removeEventListener("nk:tour", tour);
+      window.removeEventListener("scroll", scrolled);
     };
   }, []);
   return null;

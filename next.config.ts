@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
+import { execFileSync } from "node:child_process";
+
+// Which version of the site this is. A device's remembered quality tier only counts for the version
+// that rated it (src/lib/quality.ts).
+function siteVersion() {
+  try {
+    return execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return process.env.npm_package_version ?? "0";
+  }
+}
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_QUALITY_VERSION: siteVersion() },
   // The end-to-end tests run their own server beside yours, with its own build folder.
   // Normal development and builds use ".next".
   distDir: process.env.NK_DIST_DIR ?? ".next",

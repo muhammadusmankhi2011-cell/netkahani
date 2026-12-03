@@ -19,6 +19,10 @@ export type FrameStoreOptions = {
 
 const KEY_EVERY = 8;
 
+/** How many frame downloads are under way. The quality sampler does not judge the page while it loads. */
+let downloading = 0;
+export const framesDownloading = () => downloading > 0;
+
 export class FrameStore {
   private blobs: Array<Blob | undefined>;
   private pictures = new Map<number, ImageBitmap>();
@@ -83,6 +87,7 @@ export class FrameStore {
       const index = this.nextToFetch();
       if (index === null) return;
       this.fetching.add(index);
+      downloading++;
       fetch(this.options.urls[index], { signal: this.abort.signal })
         .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
         .then((blob) => {
@@ -92,6 +97,7 @@ export class FrameStore {
         .catch(() => this.failed.add(index))
         .finally(() => {
           this.fetching.delete(index);
+          downloading--;
           this.pump();
         });
     }
