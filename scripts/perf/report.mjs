@@ -18,15 +18,17 @@ say(`Headless Chromium on the owner's MacBookPro16,1 (drawing on its Intel UHD 6
 for (const part of ["story", "rest"]) {
   say(`## ${part === "story" ? "The pinned story (street to lobby)" : "Everything after the story"}: whole pass`);
   const head = ["window", "CPU", "median frame", "p95 frame", "p95 worst run", "worst frame", "long tasks", "style recalcs", "style ms", "main thread ms"];
-  say(table(head, last.timing.map((row, i) => {
-    const a = first.timing[i].summary[part];
-    const b = second?.timing[i].summary[part];
-    const cell = (key, which = "median") => pair(a[key][which], b?.[key][which]);
+  say(table(head, last.timing.map((row) => {
+    // Rows are matched by window size and processor speed, never by their place in the list.
+    const same = (data) => data?.timing.find((t) => t.viewport === row.viewport && t.cpu === row.cpu)?.summary[part];
+    const a = same(first);
+    const b = same(second);
+    const cell = (key, which = "median") => pair(a?.[key][which], b?.[key][which]);
     return [row.viewport, `${row.cpu}x`, cell("median"), cell("p95"), cell("p95", "worst"), cell("worst"), cell("longTasks"), cell("styleRecalcs"), cell("styleMs"), cell("mainMs")];
   })));
 }
 
-for (const [index, viewport] of last.trace.map((t, i) => [i, t.viewport])) {
+for (const viewport of last.trace.map((t) => t.viewport)) {
   for (const part of ["story", "rest"]) {
     say(`## By scroll position: ${part === "story" ? "story" : "after the story"}, ${viewport}`);
     const head = ["scroll", "p95 frame 1x", "p95 frame 4x", "graphics ms/frame", "raster ms/frame", "compositor ms/frame", "main ms/frame", "layers", "picture memory MB"];
@@ -35,8 +37,8 @@ for (const [index, viewport] of last.trace.map((t, i) => [i, t.viewport])) {
       const values = (data) => {
         if (!data) return [];
         const timing = data.timing.filter((t) => t.viewport === viewport);
-        const trace = data.trace[index].buckets[`${part}:${percent}`] ?? {};
-        const layers = data.layers[index].rows.find((r) => r.part === part && r.percent === (part === "rest" && percent === 0 ? 5 : percent)) ?? {};
+        const trace = data.trace.find((t) => t.viewport === viewport)?.buckets[`${part}:${percent}`] ?? {};
+        const layers = data.layers.find((l) => l.viewport === viewport)?.rows.find((r) => r.part === part && r.percent === (part === "rest" && percent === 0 ? 5 : percent)) ?? {};
         return [timing[0]?.buckets[part][percent]?.p95, timing[1]?.buckets[part][percent]?.p95, trace.gpu, trace.raster, trace.composite, trace.main, layers.layers, layers.estMB];
       };
       const a = values(first);

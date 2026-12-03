@@ -17,7 +17,8 @@ test("navigation, genre browsing, search, and title pages work", async ({ page }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
-  await page.getByRole("link", { name: "Trailers", exact: true }).click();
+  // The end credits link to Trailers too, so say which one.
+  await page.getByLabel("Main").getByRole("link", { name: "Trailers", exact: true }).click();
   await expect(page).toHaveURL(/\/trailers$/);
   await expect(page.getByRole("heading", { name: /trailers/i }).first()).toBeVisible();
 
@@ -35,7 +36,8 @@ test("navigation, genre browsing, search, and title pages work", async ({ page }
   const titleHref = await page.locator('a[href^="/title/"]').first().getAttribute("href");
   expect(titleHref).toBeTruthy();
   await page.goto(titleHref!);
-  await expect(page.locator("h1")).toBeVisible();
+  // While a page streams in, a hidden second copy of the heading can exist for a moment.
+  await expect(page.locator("h1").filter({ visible: true })).toBeVisible();
 });
 
 test("the trailer player fills the screen, closes on Escape, and returns focus", async ({ page }) => {

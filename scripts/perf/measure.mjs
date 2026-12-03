@@ -3,7 +3,7 @@
 //
 //   node scripts/perf/measure.mjs http://127.0.0.1:3200/ --out design/progress/perf-before.json [--runs 5]
 //
-// Start a PRODUCTION server first (dev mode is far slower and says nothing useful). For each of two Mac
+// Start a PRODUCTION server first (dev mode is far slower and says nothing useful). For each of three Mac
 // window sizes at 2x pixels, with and without a 4x slower processor, it scrolls the page `runs` times with
 // the same script. Then it records one trace per size (graphics work per scroll position) and counts
 // compositor layers every 5%.
@@ -18,11 +18,14 @@ const flag = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf
 const url = args.find((a) => a.startsWith("http")) ?? "http://127.0.0.1:3200/";
 const runs = Number(flag("runs", 5));
 const out = flag("out", "perf.json");
+// --sizes 1792x906,... measures only those window sizes.
+const sizes = flag("sizes", null)?.split(",");
+const viewports = sizes ? VIEWPORTS.filter((v) => sizes.includes(`${v.width}x${v.height}`)) : VIEWPORTS;
 const PARTS = ["story", "rest"];
 const browser = await chromium.launch({ headless: true, channel: "chromium", args: GPU_ARGS });
 const result = { url, runs, date: new Date().toISOString(), load: loadavg()[0], timing: [], trace: [], layers: [] };
 
-for (const viewport of VIEWPORTS) {
+for (const viewport of viewports) {
   for (const cpu of [1, 4]) {
     const frames = { story: {}, rest: {} };
     const perRun = [];

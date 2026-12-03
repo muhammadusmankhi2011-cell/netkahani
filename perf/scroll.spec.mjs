@@ -3,7 +3,7 @@
 // Needs a TMDB key (without films most of the page is missing and the numbers mean nothing).
 import { existsSync, readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { openPage, scrollPart, stats, metrics } from "../scripts/perf/lib.mjs";
+import { VIEWPORTS, openPage, scrollPart, stats, metrics } from "../scripts/perf/lib.mjs";
 
 const hasKey = Boolean(process.env.TMDB_API_KEY) || (existsSync(".env.local") && /^TMDB_API_KEY=.+/m.test(readFileSync(".env.local", "utf8")));
 test.skip(!hasKey, "needs TMDB_API_KEY");
@@ -27,8 +27,9 @@ const LIMIT = {
 
 const url = (base) => `${base}/?quality=high`; // forced, so a slow moment cannot quietly drop the tier and pass
 
-test("scrolling stays smooth and cheap", async ({ browser, baseURL }) => {
-  const { context, page, cdp } = await openPage(browser, url(baseURL));
+for (const viewport of [VIEWPORTS[0], VIEWPORTS[2]]) {
+test(`scrolling stays smooth and cheap at ${viewport.width}x${viewport.height}`, async ({ browser, baseURL }) => {
+  const { context, page, cdp } = await openPage(browser, url(baseURL), { viewport });
   // One pass to warm up. The first time a brand-new browser draws the lobby's cards it can stall for a
   // tenth of a second or two; a browser you use every day has that prepared already.
   await scrollPart(page, "story");
@@ -50,6 +51,7 @@ test("scrolling stays smooth and cheap", async ({ browser, baseURL }) => {
   }
   await context.close();
 });
+}
 
 test("the picture layers stay small", async ({ browser, baseURL }) => {
   const { context, page, cdp } = await openPage(browser, url(baseURL));

@@ -3,7 +3,8 @@
 // in exactly the same way.
 
 export const GPU_ARGS = ["--enable-gpu", "--use-angle=metal", "--ignore-gpu-blocklist"];
-export const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 1512, height: 982 }];
+// The last one is the owner's Chrome window.
+export const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 1512, height: 982 }, { width: 1792, height: 906 }];
 
 /** A fresh page that has loaded and settled. */
 export async function openPage(browser, url, { viewport = VIEWPORTS[0], dpr = 2, cpu = 1 } = {}) {
