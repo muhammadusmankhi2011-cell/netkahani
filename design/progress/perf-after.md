@@ -192,3 +192,6 @@ After the story the frame times are the same or slightly better. **So the frame 
 
 Also measured at 1792x906: first visit in a brand-new browser, worst story frame 100, 117, 100, 100, 150 ms (at the doorway; the guard warms up first so it cannot see this). The full tour: 86.0 s, no errors, tier stayed high.
 The 1792x906 "before" column was made later than the other two sizes, from a rebuild of `061d42a`.
+
+## Do the lower quality tiers now save work?
+Story pass with a 4x slower processor, high / medium / low: slow frames 80 / 49 / 23 (before the fix medium had 84 and low 80), main-thread work 7021 / 5805 / 5049 ms, style time 967 / 611 / 601 ms.
