@@ -4,10 +4,7 @@ node_modules/
 .pnp.js
 
 # next.js
-.next/
-.next-e2e*/
-.next-perf/
-.next-frames/
+.next*/
 out/
 build/
 
@@ -31,8 +28,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# editor
+# editor and agent tools (local settings and caches)
 .idea/
+.codex/
+.impeccable/
+.claude/settings.local.json
 
 # testing
 /coverage
