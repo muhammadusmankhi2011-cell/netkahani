@@ -1,5 +1,5 @@
 import { buildRoute } from "@/lib/tour/path";
-import { TOUR_SECONDS } from "@/lib/tour/pace";
+import { DIP_SECONDS, RAMP_SECONDS, TOUR_SECONDS } from "@/lib/tour/pace";
 import { tourStops } from "./stops";
 
 /**
@@ -16,11 +16,18 @@ export type TourControls = { paused: boolean; speed: 1 | 2 };
 export function runTour(controls: () => TourControls, onEnd: (reason: "arrived" | "taken-over") => void): () => void {
   const root = document.documentElement;
   const from = window.scrollY;
-  // The pace is the table in lib/tour/pace.ts. Tests set data-tour-seconds to squeeze the whole table.
-  const squeeze = (Number(root.dataset.tourSeconds) || TOUR_SECONDS) / TOUR_SECONDS;
+  // The pace is set in lib/tour/pace.ts. Tests set data-tour-seconds to ask for a shorter tour; the ramps and
+  // pauses shrink with it.
+  const seconds = Number(root.dataset.tourSeconds) || TOUR_SECONDS;
+  const scale = seconds / TOUR_SECONDS;
+  // The cruising speed is worked out once, from the page as it is when the tour starts. Later looks at the
+  // page (chapters further down settling to their real height) only move the stops, never the speed, so the
+  // page can never jump under the viewer; the tour just ends a little sooner or later.
+  let cruise: number | undefined;
   const plan = () => {
-    const stops = tourStops(from);
-    return buildRoute(stops, stops.reduce((sum, stop) => sum + stop.seconds, 0) * squeeze);
+    const next = buildRoute(tourStops(from, scale), { seconds, ramp: RAMP_SECONDS * scale, dip: DIP_SECONDS * scale, cruise });
+    if (next.cruise > 0) cruise ??= next.cruise;
+    return next;
   };
   // Content that settles above the screen must not nudge the page while we are the ones scrolling.
   const anchoring = root.style.overflowAnchor;
@@ -31,6 +38,7 @@ export function runTour(controls: () => TourControls, onEnd: (reason: "arrived" 
   let clock = 0;
   let last = performance.now();
   let frames = 0;
+  const passed = new Set<string>();
   let expected = from;
   let raf = 0;
   let over = false;
@@ -66,10 +74,17 @@ export function runTour(controls: () => TourControls, onEnd: (reason: "arrived" 
     if (!paused) {
       clock += step * speed;
       // Sections far down get their real height as we approach, so look at the page again now and then.
-      if (++frames % 30 === 0) route = plan();
+      // But not once the last slow-down has begun: the end must stay put, or a page that is still settling
+      // could keep pushing the finish away. (On arrival the hub is landed on exactly, so a few pixels are fine.)
+      if (++frames % 30 === 0 && clock < route.duration - (RAMP_SECONDS * scale + 1)) route = plan();
       // Which part of the tour this is, for tests and for anyone watching in the developer tools.
+      // Only ever forwards: a chapter above can settle a little taller, pushing the next one's start just
+      // ahead of us again, and the label should not flicker back for that.
       const part = route.part(clock);
-      if (root.dataset.tourAt !== part) root.dataset.tourAt = part;
+      if (root.dataset.tourAt !== part && !passed.has(part)) {
+        if (root.dataset.tourAt) passed.add(root.dataset.tourAt);
+        root.dataset.tourAt = part;
+      }
       const target = route.at(clock);
       expected += Math.max(-160, Math.min(160, target - expected));
       window.scrollTo({ top: expected, behavior: "instant" });

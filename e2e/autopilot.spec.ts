@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PACE, TOUR_SECONDS } from "../src/lib/tour/pace";
+import { PACE } from "../src/lib/tour/pace";
 
 // The Autopilot tour and the Intermission hub. The real tour takes about a minute and a half; tests ask for a
 // short one (data-tour-seconds on <html>). Everything else is the real code.
@@ -39,9 +39,9 @@ test("the tour drives to the Intermission, stops there and puts focus on the fir
   expect(await scrollY(page)).toBe(rest);
 });
 
-test("the tour gives every chapter about the same time, whatever its height, and ends at the Intermission", async ({ page }) => {
-  // The whole pace table squeezed to a quarter, so each part keeps its share.
-  const seconds = Math.round(TOUR_SECONDS / 4);
+test("the tour moves at an even speed through every chapter, whatever its height, and ends at the Intermission", async ({ page }) => {
+  // A shorter tour (pauses shrink with it), so the speeds are higher but must still be even.
+  const seconds = 30;
   const start = await home(page, seconds);
   // Note the clock, and where the page is, each time the tour says it has moved on to another part.
   await page.evaluate(() => {
@@ -59,19 +59,18 @@ test("the tour gives every chapter about the same time, whatever its height, and
 
   const parts = await page.evaluate(() => (window as unknown as { parts: { id: string; at: number; y: number }[] }).parts);
   expect(parts.at(-1)?.id).toBe("intermission");
-  const squeeze = seconds / TOUR_SECONDS;
-  const chapters = ["booth", "action", "drama", "adventure", "family", "after-dark"];
+  const chapters = ["action", "drama", "classics", "adventure", "family", "after-dark"];
   const measured = parts
     .slice(0, -1)
     .map((part, i) => ({ id: part.id, seconds: (parts[i + 1].at - part.at) / 1000, pixels: parts[i + 1].y - part.y }))
-    .filter((part) => chapters.includes(part.id));
-  console.log(measured.map((m) => `${m.id}: ${m.seconds.toFixed(2)} s for ${Math.round(m.pixels)} px`).join("; "));
+    .filter((part) => chapters.includes(part.id) && part.pixels > 200)
+    .map((part) => ({ ...part, speed: part.pixels / part.seconds }));
+  console.log(measured.map((m) => `${m.id}: ${Math.round(m.speed)} px/s over ${Math.round(m.pixels)} px`).join("; "));
   expect(measured.length).toBeGreaterThanOrEqual(3); // a chapter whose films did not load is not on the page
-  for (const part of measured) {
-    const planned = PACE.find((p) => p.id === part.id)!.seconds * squeeze;
-    expect.soft(part.seconds, `${part.id}: time`).toBeGreaterThan(planned * 0.7);
-    expect.soft(part.seconds, `${part.id}: time`).toBeLessThan(planned * 1.3);
-  }
+  expect(PACE.filter((p) => chapters.includes(p.id)).every((p) => !p.pause)).toBe(true);
+  const mean = measured.reduce((sum, part) => sum + part.speed, 0) / measured.length;
+  // The unit test holds the arithmetic to 25%; a real browser in dev mode gets a little slack for slow frames.
+  for (const part of measured) expect.soft(Math.abs(part.speed - mean) / mean, `${part.id}: ${Math.round(part.speed)} px/s`).toBeLessThan(0.35);
 });
 
 for (const [name, interfere] of [

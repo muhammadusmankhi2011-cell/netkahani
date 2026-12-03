@@ -1,53 +1,87 @@
 /**
  * The Autopilot's route as plain arithmetic: "where should the page be, this many seconds in?".
- * The page is asked to be at each stop after that stop's share of the time. Between stops it follows
- * a smooth curve that slows down at the beats and runs faster between them, and never goes backwards.
+ *
+ * The page moves at one cruising speed (pixels a second) from the first stop to the last. Three things
+ * bend that straight line, all of them smooth:
+ *  - the start and the end ease in and out over `ramp` seconds;
+ *  - at a stop with a `pause`, the speed dips gently (a cosine-shaped dip `dip` seconds wide) and the
+ *    tour spends exactly `pause` extra seconds there;
+ *  - nothing else. Between stops the speed is the same whatever the chapter's height.
  */
 
-/** `y`: scroll position. `seconds`: travel time from the stop before. `linger`: 0 stands still there, 1 sails through. */
-/** `id`: the part of the tour that begins at this stop. */
-export type Stop = { y: number; seconds: number; linger: number; id?: string };
+/** `y`: scroll position. `pause`: extra seconds to linger around this stop. `id`: the part that begins here. */
+export type Stop = { y: number; pause: number; id?: string };
 
-export type Route = { duration: number; at: (time: number) => number; part: (time: number) => string };
+export type RouteOptions = {
+  /** How long the whole route should take. Used to find the cruising speed, unless `cruise` is given. */
+  seconds: number;
+  ramp: number;
+  dip: number;
+  /** A cruising speed to keep (px/s). The tour fixes it once, so re-measuring the page later never jolts it. */
+  cruise?: number;
+};
 
-export function buildRoute(stops: readonly Stop[], totalSeconds: number): Route {
+export type Route = { duration: number; cruise: number; at: (time: number) => number; part: (time: number) => string };
+
+export function buildRoute(stops: readonly Stop[], options: RouteOptions): Route {
   // Drop stops that would mean standing still or turning back (a chapter that did not load, say).
   const kept: Stop[] = [];
   for (const stop of stops) if (kept.length === 0 || stop.y > kept[kept.length - 1].y + 1) kept.push(stop);
-  if (kept.length < 2) return { duration: 0, at: () => kept[0]?.y ?? 0, part: () => kept[0]?.id ?? "" };
+  if (kept.length < 2) return { duration: 0, cruise: 0, at: () => kept[0]?.y ?? 0, part: () => kept[0]?.id ?? "" };
 
-  // Stretch or squeeze the stops' times so the whole tour takes `totalSeconds`.
-  const weight = kept.slice(1).reduce((sum, stop) => sum + stop.seconds, 0);
-  const times = [0];
-  for (const stop of kept.slice(1)) times.push(times[times.length - 1] + (stop.seconds / weight) * totalSeconds);
+  const y0 = kept[0].y;
+  const distance = kept[kept.length - 1].y - y0;
+  // Pauses only between the ends: the ends already ease.
+  const dips = kept.slice(1, -1).filter((stop) => stop.pause > 0 && options.dip > 0);
+  const pauses = dips.reduce((sum, stop) => sum + stop.pause, 0);
+  const cruise = options.cruise ?? distance / Math.max(options.seconds * 0.3, options.seconds - options.ramp - pauses);
+  const half = (cruise * options.dip) / 2; // half a dip's width, in pixels
 
-  const secant = (i: number) => (kept[i + 1].y - kept[i].y) / (times[i + 1] - times[i]);
-  // The speed through each stop. Never above the slower of the two neighbouring stretches, which is
-  // what keeps the curve from overshooting (monotone cubic interpolation).
-  const slopes = kept.map((stop, i) => (i === 0 || i === kept.length - 1 ? 0 : stop.linger * Math.min(secant(i - 1), secant(i))));
-
-  return {
-    duration: totalSeconds,
-    part(time) {
-      let i = 0;
-      while (i < kept.length - 1 && time >= times[i + 1]) i++;
-      return kept[i].id ?? "";
-    },
-    at(time) {
-      if (time <= 0) return kept[0].y;
-      if (time >= totalSeconds) return kept[kept.length - 1].y;
-      let i = 0;
-      while (i < kept.length - 2 && time > times[i + 1]) i++;
-      const span = times[i + 1] - times[i];
-      const t = (time - times[i]) / span;
-      const t2 = t * t;
-      const t3 = t2 * t;
-      return (
-        (2 * t3 - 3 * t2 + 1) * kept[i].y +
-        (t3 - 2 * t2 + t) * span * slopes[i] +
-        (-2 * t3 + 3 * t2) * kept[i + 1].y +
-        (t3 - t2) * span * slopes[i + 1]
-      );
-    },
+  /** Seconds at cruising speed (before the end ramps) to reach `s` pixels along the route. */
+  const tau = (s: number) => {
+    let extra = 0;
+    for (const stop of dips) {
+      // The dip adds `pause` seconds in total, spread as a cosine bump around the stop.
+      const x = s - (stop.y - y0);
+      const covered = x <= -half ? 0 : x >= half ? 2 * half : x + half + (half / Math.PI) * Math.sin((Math.PI * x) / half);
+      extra += (stop.pause / options.dip) * (covered / cruise);
+    }
+    return s / cruise + extra;
   };
+  const tauEnd = tau(distance);
+  const ramp = Math.min(options.ramp, tauEnd);
+  const duration = tauEnd + ramp;
+
+  /** Real time to cruise time: a cosine ease-in over the first `ramp` seconds and an ease-out over the last. */
+  const eased = (t: number) => {
+    const soft = (u: number) => u / 2 - (ramp / (2 * Math.PI)) * Math.sin((Math.PI * u) / ramp);
+    if (ramp > 0 && t < ramp) return soft(t);
+    if (ramp > 0 && duration - t < ramp) return tauEnd - soft(duration - t);
+    return t - ramp / 2;
+  };
+  /** Pixels along the route at a cruise time (tau only ever grows, so halving the range finds it). */
+  const along = (target: number) => {
+    let lo = 0;
+    let hi = distance;
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      if (tau(mid) < target) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
+  const at = (time: number) => {
+    if (time <= 0) return y0;
+    if (time >= duration) return kept[kept.length - 1].y;
+    return y0 + along(eased(time));
+  };
+  const part = (time: number) => {
+    if (time >= duration) return kept[kept.length - 1].id ?? "";
+    const y = at(time) + 0.5;
+    let i = 0;
+    while (i < kept.length - 1 && y >= kept[i + 1].y) i++;
+    return kept[i].id ?? "";
+  };
+  return { duration, cruise, at, part };
 }

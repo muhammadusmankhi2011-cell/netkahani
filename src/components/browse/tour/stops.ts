@@ -1,9 +1,9 @@
-import { OPENING_SECONDS_UNPINNED, PACE, type Part } from "@/lib/tour/pace";
+import { PACE, type Part } from "@/lib/tour/pace";
 import type { Stop } from "@/lib/tour/path";
 
 /**
- * Where the Autopilot goes, read from the page as it is now. The timing is not here: it is the table in
- * lib/tour/pace.ts.
+ * Where the Autopilot goes, read from the page as it is now. Only places and pauses: the time each part
+ * takes follows from its height (lib/tour/path.ts). `pauseScale` shrinks the pauses with a shortened tour.
  */
 const find = (id: string) =>
   [...document.querySelectorAll<HTMLElement>(`[data-rail="${id}"]`)].find((el) => el.getClientRects().length > 0) ?? document.getElementById(id);
@@ -16,7 +16,7 @@ export function hubTop(): number {
   return hub ? Math.min(end, Math.max(0, topOf(hub))) : end;
 }
 
-export function tourStops(from: number): Stop[] {
+export function tourStops(from: number, pauseScale = 1): Stop[] {
   const track = find("street");
   const distance = track ? track.offsetHeight - window.innerHeight : 0;
   const pinned = Boolean(track) && distance > window.innerHeight;
@@ -30,14 +30,10 @@ export function tourStops(from: number): Stop[] {
   };
 
   const stops: Stop[] = [];
-  // A stop's `seconds` is the travel from the stop before, which is the time given to the part before.
-  let seconds = 0;
   for (const part of PACE) {
     const y = placeOf(part);
-    if (y === null) continue;
-    stops.push({ y, seconds, linger: part.linger, id: part.id });
-    seconds = "top" in part && !pinned ? OPENING_SECONDS_UNPINNED : part.seconds;
+    if (y !== null) stops.push({ y, pause: (part.pause ?? 0) * pauseScale, id: part.id });
   }
-  stops.push({ y: hubTop(), seconds, linger: 0, id: "intermission" });
+  stops.push({ y: hubTop(), pause: 0, id: "intermission" });
   return stops;
 }
