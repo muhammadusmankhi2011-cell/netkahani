@@ -41,3 +41,6 @@ next-env.d.ts
 .playwright-mcp/
 test-results/
 playwright-report/
+
+# The optional sharpest frames (FRAME_SIZES=3600 npm run frames).
+public/frames/3600/

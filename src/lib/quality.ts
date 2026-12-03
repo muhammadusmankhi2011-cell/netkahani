@@ -1,23 +1,30 @@
 /**
- * The quality ladder. The page has three tiers, written on <html data-quality="..."> before the first
+ * The quality ladder. The page has four tiers, written on <html data-quality="..."> before the first
  * paint (QUALITY_SCRIPT, inline in <head>) so CSS and components agree from the start.
- *   high   everything: petals, side pieces, street notes, the giant line behind the cinema.
+ *   ultra  like high, with the optional 3600-wide frames. Only by asking (?quality=ultra): they could
+ *          not keep 60 frames a second on an Intel MacBook.
+ *   high   (the default) everything: petals, side pieces, street notes, the giant line behind the cinema.
  *   medium the zoom keeps its tour (Tonight, the count, the poster, the genre signs) but loses the
  *          decorations that are extra layers: the foreground leaves, petals, side pieces, street notes,
  *          the line behind the cinema.
  *   low    also no hanging lanterns and mist (two more full-screen planes), no ambient loops (glows,
  *          the scroll cue), no grain overlays.
- * A computer starts at the top tier. It starts low only when it asks for less motion, has few cores,
+ * A computer starts at "high". It starts low only when it asks for less motion, has few cores,
  * has Save-Data on, or is a phone. QualitySampler steps it down one tier at a time, and only after
  * scrolling has been slow for a while (SAMPLING below). The rating is remembered on this device for
  * three days, together with the version of the site that made it: a new version forgets it, because
- * the new code may be faster. `?quality=low|medium|high` forces a tier and switches the sampler off.
+ * the new code may be faster. `?quality=low|medium|high|ultra` forces a tier and switches the sampler off.
+ *
+ * No tier shrinks or blurs the main picture: the frame size comes from the screen (lib/story/frameSize.ts).
  *
  * What the lower tiers save on the story canvas: see TIERS in components/browse/story/StoryCanvas.tsx.
  */
-export const TIER_ORDER = ["low", "medium", "high"] as const;
+export const TIER_ORDER = ["low", "medium", "high", "ultra"] as const;
 export type Quality = (typeof TIER_ORDER)[number];
-export const TOP_TIER: Quality = TIER_ORDER[TIER_ORDER.length - 1];
+/** The highest tier that holds its frame rate on the owner's Mac. */
+export const DEFAULT_TIER: Quality = "high";
+/** High and ultra draw every decoration. */
+export const isFullQuality = (tier: Quality) => tier === "high" || tier === "ultra";
 
 export const QUALITY_KEY = "nk-quality";
 export const QUALITY_MEMORY_MS = 3 * 24 * 60 * 60 * 1000;
@@ -27,12 +34,12 @@ export const QUALITY_VERSION = process.env.NEXT_PUBLIC_QUALITY_VERSION ?? "dev";
 export type Rating = { tier: Quality; until: number; v: string; why: string };
 
 export const QUALITY_SCRIPT = `(function(){try{
-var d=document.documentElement,q=new URLSearchParams(location.search).get("quality"),all=${JSON.stringify(TIER_ORDER)},top=all[all.length-1];
+var d=document.documentElement,q=new URLSearchParams(location.search).get("quality"),all=${JSON.stringify(TIER_ORDER)},top="${DEFAULT_TIER}";
 if(all.indexOf(q)>=0){d.dataset.quality=q;d.dataset.qualityForced="1";return;}
 var c=navigator.connection,t=matchMedia("(prefers-reduced-motion: reduce)").matches||innerWidth<768||(navigator.hardwareConcurrency||8)<=4||(c&&c.saveData)?all[0]:top;
 try{var m=JSON.parse(localStorage.getItem("${QUALITY_KEY}"));if(m&&m.v===${JSON.stringify(QUALITY_VERSION)}&&m.until>Date.now()&&all.indexOf(m.tier)>=0&&all.indexOf(m.tier)<all.indexOf(t)){t=m.tier;d.dataset.qualityWhy="remembered: "+m.why;}}catch(e){}
 d.dataset.quality=t;
-}catch(e){document.documentElement.dataset.quality="${TOP_TIER}";}})();`;
+}catch(e){document.documentElement.dataset.quality="${DEFAULT_TIER}";}})();`;
 
 /**
  * When is scrolling slow enough to drop a tier? One hitch must never do it, and neither must a steady
@@ -82,7 +89,7 @@ export function createJudge() {
 
 function read(): Quality {
   const q = document.documentElement.dataset.quality as Quality;
-  return TIER_ORDER.includes(q) ? q : TOP_TIER;
+  return TIER_ORDER.includes(q) ? q : DEFAULT_TIER;
 }
 
 export function subscribeQuality(onChange: () => void) {
@@ -91,5 +98,5 @@ export function subscribeQuality(onChange: () => void) {
   return () => observer.disconnect();
 }
 export const getQuality = read;
-/** On the server, and before hydration, assume the top tier: the inline script has already set the real value on <html>. */
-export const getServerQuality = (): Quality => TOP_TIER;
+/** On the server, and before hydration, assume the default: the inline script has already set the real value on <html>. */
+export const getServerQuality = (): Quality => DEFAULT_TIER;

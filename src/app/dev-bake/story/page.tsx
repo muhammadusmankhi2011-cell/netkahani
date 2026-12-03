@@ -14,7 +14,8 @@ export default function StoryBakePage() {
     <StoryTrack labelledBy="bake-title" className="relative isolate overflow-hidden lg:h-svh">
       <h1 id="bake-title" className="sr-only">Frame builder</h1>
       <div data-bake-stage aria-hidden="true" className="absolute inset-0 overflow-hidden [container-type:size]">
-        <HeroArt shade={<HeroShades />} />
+        {/* NK_BAKE_ART=pictures photographs the saved WebP planes instead, to compare the two. */}
+        <HeroArt shade={<HeroShades />} vector={process.env.NK_BAKE_ART !== "pictures"} />
       </div>
     </StoryTrack>
   );

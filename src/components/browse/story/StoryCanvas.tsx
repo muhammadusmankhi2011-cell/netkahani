@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { useQuality } from "@/components/hooks/useQuality";
 import { framePair, framePlace } from "@/lib/story/camera";
+import { decodedBudget, decodedBytes, FRAME_SIZES, frameSize, neededWidth } from "@/lib/story/frameSize";
 import { FrameStore } from "@/lib/story/frameStore";
 import { drawBehindWord, loadBehindWord, type BehindWordAssets } from "./BehindWord";
-import { FRAMES, frameUrl } from "./frameManifest";
+import { FRAMES, frameUrl, HAS_ULTRA_FRAMES } from "./frameManifest";
 import { useStory } from "./StoryTrack";
 import { PHASE } from "./timeline";
 
@@ -18,10 +19,12 @@ import { PHASE } from "./timeline";
  * Decoration: aria-hidden. Everything you can read or click sits on top of it.
  */
 const TIERS = {
-  // canvas: widest backing store. budget: decoded pictures kept (about 6 MB each). every: use each n-th frame.
-  high: { canvas: 1600, budget: 24, every: 1, fade: true, word: true },
-  medium: { canvas: 1280, budget: 16, every: 1, fade: true, word: false },
-  low: { canvas: 960, budget: 10, every: 2, fade: false, word: false },
+  // every: use each n-th frame. fade: blend into the next one. word: the giant line behind the cinema.
+  // No tier draws a smaller or softer picture; the lower ones draw less often or fewer things.
+  ultra: { every: 1, fade: true, word: true },
+  high: { every: 1, fade: true, word: true },
+  medium: { every: 1, fade: true, word: false },
+  low: { every: 2, fade: false, word: false },
 } as const;
 
 const GONE = PHASE.streetOut[1] + 0.07;
@@ -32,14 +35,27 @@ export function StoryCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const redraw = useRef<() => void>(() => {});
 
+  // Which files suit this window. State, because a very different window size needs different files.
+  const [files, setFiles] = useState<number | null>(null);
+
   useEffect(() => {
+    // ?frames=1920 forces a set, to compare sharpness and speed by eye.
+    const forced = Number(new URLSearchParams(window.location.search).get("frames"));
+    const pick = () => setFiles(FRAME_SIZES.find((size) => size === forced) ?? frameSize(window.innerWidth, window.innerHeight, window.devicePixelRatio, quality === "ultra" && HAS_ULTRA_FRAMES));
+    pick();
+    window.addEventListener("resize", pick);
+    return () => window.removeEventListener("resize", pick);
+  }, [quality]);
+
+  useEffect(() => {
+    if (!files) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !ctx) return;
     const tier = TIERS[quality];
     const indices = FRAMES.positions.map((_, i) => i).filter((i) => i % tier.every === 0 || i === FRAMES.positions.length - 1);
     const positions = indices.map((i) => FRAMES.positions[i]);
-    const store = new FrameStore({ urls: indices.map(frameUrl), budget: tier.budget, onReady: () => schedule() });
+    const store = new FrameStore({ urls: indices.map((i) => frameUrl(files, i)), budget: decodedBudget(files), onReady: () => schedule() });
     let word: BehindWordAssets | undefined;
     let gone = false;
     if (tier.word) {
@@ -50,6 +66,8 @@ export function StoryCanvas() {
     }
 
     // The canvas never needs more pixels than the pictures have; the graphics chip stretches it for free.
+    // Smoothing is left at its default: "high" looked the same here and cost most of the frame rate
+    // on an Intel MacBook (measured; PLAN.md 2026-12-03).
     // Measured only when the window changes. The new size is applied just before the next picture is
     // drawn, because resizing a canvas empties it and an empty canvas must never be seen.
     let cssWidth = 0;
@@ -61,7 +79,7 @@ export function StoryCanvas() {
       cssWidth = canvas.clientWidth || cssWidth;
       cssHeight = canvas.clientHeight || cssHeight;
       if (!cssWidth || !cssHeight) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, tier.canvas / cssWidth);
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, files / neededWidth(cssWidth, cssHeight, 1));
       width = Math.round(cssWidth * ratio);
       height = Math.round(cssHeight * ratio);
       schedule();
@@ -74,7 +92,7 @@ export function StoryCanvas() {
       const p = progress.get();
       const hidden = p > GONE;
       canvas.style.display = hidden ? "none" : "block";
-      if (hidden) return;
+      if (hidden) return store.trim();
       if (!cssWidth) return size();
       // A 120 Hz screen asks twice as often; the street does not need it.
       if (now - drawnAt < 15) return schedule();
@@ -104,7 +122,7 @@ export function StoryCanvas() {
         drawBehindWord(ctx, word, p, FRAMES.width, FRAMES.height, [(here.width / FRAMES.width) * toCanvas, here.x * toCanvas, here.y * toCanvas]);
       }
       const { downloaded, decoded, total } = store.counts;
-      canvas.dataset.frames = `${base + 1}/${total}, downloaded ${downloaded}, decoded ${decoded}, canvas ${canvas.width}x${canvas.height}`;
+      canvas.dataset.frames = `${base + 1}/${total}, downloaded ${downloaded}, decoded ${decoded}, canvas ${canvas.width}x${canvas.height}, files ${files}, ${Math.round((decoded * decodedBytes(files)) / 1e6)} MB`;
       canvas.dataset.drawn = "true";
     };
     function schedule() {
@@ -123,9 +141,10 @@ export function StoryCanvas() {
       store.dispose();
       redraw.current = () => {};
     };
-  }, [quality, progress]);
+  }, [quality, progress, files]);
 
   useMotionValueEvent(progress, "change", () => redraw.current());
 
-  return <canvas ref={canvasRef} data-story-canvas aria-hidden="true" className="absolute inset-0 size-full" />;
+  // Unseen until it has drawn, so the first picture underneath shows meanwhile.
+  return <canvas ref={canvasRef} data-story-canvas aria-hidden="true" className="absolute inset-0 size-full opacity-0 data-drawn:opacity-100" />;
 }

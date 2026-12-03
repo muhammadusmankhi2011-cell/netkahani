@@ -2,9 +2,10 @@
  * Loads the street's frames and keeps a small number of them ready to draw.
  *
  * Two levels, to keep memory low:
- *  - the downloaded files (compressed, about 100 KB each) are all kept;
+ *  - the downloaded files (compressed, about 300 KB each) are all kept;
  *  - only a window around where you are is decoded into pictures the canvas can
- *    draw (about 6 MB each), and pictures far away are thrown away again.
+ *    draw (about 21 MB each at 2880 wide; see lib/story/frameSize.ts), and pictures
+ *    far away are thrown away again.
  *
  * Download order: where you are, then every 8th frame (so any jump has something
  * close to show), then the rest, nearest first.
@@ -32,6 +33,8 @@ export class FrameStore {
   private at = 0;
   private ahead = 1;
   private stopped = false;
+  private resting = false;
+  private pumping: ReturnType<typeof setTimeout> | undefined;
   private abort = new AbortController();
 
   constructor(private options: FrameStoreOptions) {
@@ -42,7 +45,20 @@ export class FrameStore {
   moveTo(index: number) {
     if (index !== this.at) this.ahead = index > this.at ? 1 : -1;
     this.at = index;
-    this.pump();
+    this.resting = false;
+    // Not now: this is called from inside a drawing frame. Fetching and decoding start right after it.
+    this.pumping ??= setTimeout(() => {
+      this.pumping = undefined;
+      this.pump();
+    });
+  }
+
+  /** The street is out of sight: give back the memory, keeping only the pictures closest to coming back. */
+  trim(keep = 2) {
+    clearTimeout(this.pumping);
+    this.pumping = undefined;
+    this.resting = true;
+    this.evict(keep);
   }
 
   get(index: number): ImageBitmap | undefined {
@@ -62,6 +78,7 @@ export class FrameStore {
 
   dispose() {
     this.stopped = true;
+    clearTimeout(this.pumping);
     this.abort.abort();
     this.pictures.forEach((picture) => picture.close());
     this.pictures.clear();
@@ -111,6 +128,7 @@ export class FrameStore {
   }
 
   private pumpDecode() {
+    if (this.resting) return;
     const wanted = this.wanted();
     // Before this window is downloaded, the nearest downloaded frame stands in.
     if (this.pictures.size === 0 && !this.blobs[this.at]) {
@@ -139,8 +157,8 @@ export class FrameStore {
     }
   }
 
-  private evict() {
-    while (this.pictures.size > this.options.budget) {
+  private evict(keep = this.options.budget) {
+    while (this.pictures.size > keep) {
       const far = [...this.pictures.keys()].sort((a, b) => Math.abs(b - this.at) - Math.abs(a - this.at))[0];
       this.pictures.get(far)?.close();
       this.pictures.delete(far);

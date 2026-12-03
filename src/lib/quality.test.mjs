@@ -47,8 +47,9 @@ function startTier(saved, { search = "", width = 1792 } = {}) {
 }
 const low = { tier: "low", until: Date.now() + 60_000, why: "test" };
 
-test("a computer starts at the top tier", () => {
+test("a computer starts at high; ultra only when asked for", () => {
   assert.equal(startTier(null), "high");
+  assert.equal(startTier(null, { search: "?quality=ultra" }), "ultra");
 });
 
 test("a rating from another version of the site is forgotten", () => {

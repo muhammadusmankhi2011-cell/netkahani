@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useTransform, type MotionStyle } from "motion/react";
 import { useQuality } from "@/components/hooks/useQuality";
+import { isFullQuality } from "@/lib/quality";
 import type { Title } from "@/types/title";
 import type { Trailer } from "@/types/tmdb";
 import { PlayTrailerButton } from "../player/PlayTrailerButton";
@@ -61,7 +62,7 @@ export function TourBeats({ featured, trailer, total }: Props) {
   const { pinned } = useStory();
   const quality = useQuality();
   if (!pinned) return null;
-  const decorated = quality === "high";
+  const decorated = isFullQuality(quality);
   return (
     <div className="pointer-events-none absolute inset-0 z-10">
       {/* 1. Tonight. */}

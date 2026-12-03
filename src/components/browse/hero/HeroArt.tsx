@@ -31,6 +31,26 @@ const layer = (name: string) => {
 };
 const picture = (name: string) => <ScenePicture {...layer(name)} />;
 
+/**
+ * The same plane drawn straight from its vector artwork. Only the frame builder asks for this: it is
+ * far too slow to scroll live, but a frame photographed from it stays sharp however far the camera has
+ * walked in, where the saved picture would be stretched and soft.
+ */
+const drawing = (name: string) => {
+  const { box, node } = BAKE_LAYERS.find((l) => l.name === name)!;
+  const [x, y, w, h] = box;
+  return (
+    <svg
+      viewBox={box.join(" ")}
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute"
+      style={{ left: `${(x / 1600) * 100}%`, top: `${(y / 900) * 100}%`, width: `${(w / 1600) * 100}%`, height: `${(h / 900) * 100}%` }}
+    >
+      {node}
+    </svg>
+  );
+};
+
 // How far each plane grows by the end of the push-in, and how much of the door's rise it follows.
 const CAMERA = {
   backdrop: { zoom: 1.3, lift: 0.2 },
@@ -41,7 +61,8 @@ const CAMERA = {
   petals: { zoom: 2, lift: 0.3 },
 } as const;
 
-export function HeroArt({ shade }: { shade?: ReactNode }) {
+export function HeroArt({ shade, vector = false }: { shade?: ReactNode; vector?: boolean }) {
+  const art = vector ? drawing : picture;
   return (
     <>
       {/* Gradients used by the live frame pieces (lanterns, leaves). Hidden but
@@ -51,18 +72,18 @@ export function HeroArt({ shade }: { shade?: ReactNode }) {
       </svg>
       <StreetGone>
         <CameraPlane {...CAMERA.backdrop}>
-          <SceneBox>{picture("backdrop")}</SceneBox>
+          <SceneBox>{art("backdrop")}</SceneBox>
         </CameraPlane>
         <CameraPlane {...CAMERA.town}>
           <SceneBox>
-            <CameraFade from={0.55} to={0.65} out>{picture("town")}</CameraFade>
-            <CameraFade from={0.4} to={0.48}>{picture("cinema")}</CameraFade>
+            <CameraFade from={0.55} to={0.65} out>{art("town")}</CameraFade>
+            <CameraFade from={0.4} to={0.48}>{art("cinema")}</CameraFade>
           </SceneBox>
         </CameraPlane>
         {shade && <DuskOnly>{shade}</DuskOnly>}
         <CameraPlane {...CAMERA.pillars}><PillarsLayer /></CameraPlane>
         <CameraPlane {...CAMERA.lanterns} className="nk-q-mid">
-          <SceneBox>{picture("mist")}</SceneBox>
+          <SceneBox>{art("mist")}</SceneBox>
           <SceneSvg><LanternsLayer /></SceneSvg>
         </CameraPlane>
         <CameraPlane {...CAMERA.leaves} className="nk-q-high"><ForegroundLayer /></CameraPlane>
@@ -72,8 +93,8 @@ export function HeroArt({ shade }: { shade?: ReactNode }) {
         <CameraPlane {...CAMERA.town}>
           <SceneBox>
             <NightFade>
-              <CameraFade from={0.55} to={0.65} out>{picture("night")}</CameraFade>
-              <CameraFade from={0.4} to={0.48}>{picture("night-cinema")}</CameraFade>
+              <CameraFade from={0.55} to={0.65} out>{art("night")}</CameraFade>
+              <CameraFade from={0.4} to={0.48}>{art("night-cinema")}</CameraFade>
             </NightFade>
             <MarqueeBulbs />
           </SceneBox>

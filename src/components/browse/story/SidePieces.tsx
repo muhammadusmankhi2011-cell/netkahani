@@ -2,6 +2,7 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { useQuality } from "@/components/hooks/useQuality";
+import { isFullQuality } from "@/lib/quality";
 import type { Title } from "@/types/title";
 import { TitlePoster } from "../TitlePoster";
 import { useStory } from "./StoryTrack";
@@ -27,7 +28,7 @@ const RIGHT: Piece[] = [{ from: 0.2, to: 0.42, x0: 82, x1: 118, y: 62, scale: [0
 export function SidePieces({ posters }: { posters: Title[] }) {
   const quality = useQuality();
   const { pinned, progress } = useStory();
-  if (!pinned || quality !== "high") return null;
+  if (!pinned || !isFullQuality(quality)) return null;
   const stubs = ["Trailers only, no full films"];
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">

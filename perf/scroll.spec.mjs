@@ -18,6 +18,9 @@ const LIMIT = {
   p95FrameMs: 34, // measured 16.8
   worstFrameMs: 100, // measured 33.4
   longTasks: 2, // measured 0
+  // Share of story frames over 25 ms. The p95 limit alone would pass a page running at about 41 a second.
+  lateShare: 15, // measured under 3% on a quiet machine (2880-wide frames)
+  decodedMB: 360, // decoded street pictures held at once; the cache is set to 340
   story: { styleRecalcs: 700, styleMs: 500 }, // measured 576 and 220
   rest: { styleRecalcs: 950, styleMs: 900 }, // measured 734 and 408
   topLayers: 40, // measured 32
@@ -30,6 +33,8 @@ const url = (base) => `${base}/?quality=high`; // forced, so a slow moment canno
 for (const viewport of [VIEWPORTS[0], VIEWPORTS[2]]) {
 test(`scrolling stays smooth and cheap at ${viewport.width}x${viewport.height}`, async ({ browser, baseURL }) => {
   const { context, page, cdp } = await openPage(browser, url(baseURL), { viewport });
+  // The sharpest pictures the screen asks for must really be in use, or the numbers mean nothing.
+  await expect(page.locator("[data-story-canvas]")).toHaveAttribute("data-frames", /files 2880/, { timeout: 20_000 });
   // One pass to warm up. The first time a brand-new browser draws the lobby's cards it can stall for a
   // tenth of a second or two; a browser you use every day has that prepared already.
   await scrollPart(page, "story");
@@ -37,14 +42,20 @@ test(`scrolling stays smooth and cheap at ${viewport.width}x${viewport.height}`,
   for (const part of ["story", "rest"]) {
     const before = await metrics(cdp);
     const { frames, long } = await scrollPart(page, part);
+    if (part === "story") {
+      const decoded = Number((await page.locator("[data-story-canvas]").getAttribute("data-frames"))?.match(/(\d+) MB/)?.[1] ?? 0);
+      expect.soft(decoded, "decoded street pictures (MB)").toBeLessThanOrEqual(LIMIT.decodedMB);
+    }
     const after = await metrics(cdp);
     const time = stats(frames.map(([, gap]) => gap));
     const recalcs = after.RecalcStyleCount - before.RecalcStyleCount;
     const styleMs = Math.round((after.RecalcStyleDuration - before.RecalcStyleDuration) * 1000);
-    console.log(`${part}: median ${time.median} p95 ${time.p95} worst ${time.worst} ms, long tasks ${long.length}, style recalcs ${recalcs} (${styleMs} ms)`);
+    const late = +((100 * time.over25) / time.n).toFixed(1);
+    console.log(`${part}: median ${time.median} p95 ${time.p95} worst ${time.worst} ms, late ${late}%, long tasks ${long.length}, style recalcs ${recalcs} (${styleMs} ms)`);
     expect.soft(time.median, `${part}: median frame`).toBeLessThanOrEqual(LIMIT.medianFrameMs);
     expect.soft(time.p95, `${part}: 95th percentile frame`).toBeLessThanOrEqual(LIMIT.p95FrameMs);
     expect.soft(time.worst, `${part}: worst frame`).toBeLessThanOrEqual(LIMIT.worstFrameMs);
+    if (part === "story") expect.soft(late, `${part}: share of late frames`).toBeLessThanOrEqual(LIMIT.lateShare);
     expect.soft(long.length, `${part}: long tasks`).toBeLessThanOrEqual(LIMIT.longTasks);
     expect.soft(recalcs, `${part}: style recalculations`).toBeLessThanOrEqual(LIMIT[part].styleRecalcs);
     expect.soft(styleMs, `${part}: time in style work`).toBeLessThanOrEqual(LIMIT[part].styleMs);

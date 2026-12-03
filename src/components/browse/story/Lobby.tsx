@@ -1,7 +1,7 @@
 import type { Title } from "@/types/title";
 import { PlayQueue } from "../player/PlayQueue";
 import { toPlayItem } from "../player/types";
-import { LOBBY_URL } from "./frameManifest";
+import { lobbySrcSet } from "./frameManifest";
 import { LobbyWord } from "./LobbyWord";
 import { PicksScrub } from "./PicksScrub";
 import { LobbyReveal } from "./StoryEffects";
@@ -22,7 +22,9 @@ export function Lobby({ titles }: { titles: Title[] }) {
         {/* The walls, floor, lanterns and curtains as one picture (npm run frames), instead of a dozen
             gradients and masks that were each work for the graphics chip. */}
         <picture>
-          <source media={PINNED_QUERY} srcSet={LOBBY_URL} />
+          {/* Two shapes, so a wide window does not get a stretched room. */}
+          <source media={`${PINNED_QUERY} and (min-aspect-ratio: 9/5)`} srcSet={lobbySrcSet(true)} sizes="100vw" />
+          <source media={PINNED_QUERY} srcSet={lobbySrcSet(false)} sizes="100vw" />
           <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-fill" />
         </picture>
         <LobbyWord>Tonight</LobbyWord>
