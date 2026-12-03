@@ -17,7 +17,7 @@ export function AutopilotBar({ controls, onChange, onStop }: { controls: TourCon
           {controls.paused ? <PlayIcon aria-hidden="true" className="fill-current" /> : <PauseIcon aria-hidden="true" className="fill-current" />}
           {controls.paused ? "Resume" : "Pause"}
         </Button>
-        <Button size="sm" variant="secondary" aria-pressed={controls.speed === 2} aria-label="Double speed" onClick={() => onChange({ ...controls, speed: controls.speed === 1 ? 2 : 1 })} className="min-w-16 tabular-nums">
+        <Button size="sm" variant="secondary" aria-pressed={controls.speed === 2} aria-label={`Double speed, now ${controls.speed}x`} onClick={() => onChange({ ...controls, speed: controls.speed === 1 ? 2 : 1 })} className="min-w-16 tabular-nums">
           {controls.speed}x
         </Button>
         <Button size="sm" variant="secondary" onClick={onStop}>

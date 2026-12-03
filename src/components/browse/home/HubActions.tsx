@@ -11,11 +11,11 @@ import type { PlayItem } from "../player/types";
 
 /** The choices on the Intermission that need the browser: who is signed in, a random pick, scrolling back up. */
 
-function Words({ label, note }: { label: string; note: string }) {
+function Words({ label, note, live = false }: { label: string; note: string; live?: boolean }) {
   return (
     <span className="nk-choice-words">
       <span className="block font-display text-2xl font-semibold text-ink">{label}</span>
-      <span className="mt-1 block text-sm leading-snug text-ink/85">{note}</span>
+      <span aria-live={live ? "polite" : undefined} className="mt-1 block text-sm leading-snug text-ink/85">{note}</span>
     </span>
   );
 }
@@ -71,7 +71,7 @@ export function HubSurprise({ pool, children }: { pool: PlayItem[]; children: Re
   return (
     <button type="button" onClick={(event) => void surprise(event.currentTarget)} aria-busy={busy} className="nk-choice h-full min-h-32 w-full text-left lg:min-h-40">
       {children}
-      <Words label="Surprise me" note={busy ? "Finding a reel…" : "A random trending trailer"} />
+      <Words live label="Surprise me" note={busy ? "Finding a reel…" : "A random trending trailer"} />
     </button>
   );
 }
