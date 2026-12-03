@@ -13,8 +13,6 @@ export type FrameStoreOptions = {
   urls: string[];
   /** How many decoded pictures to keep. */
   budget: number;
-  /** Decode smaller than the file (the low tier), or null for full size. */
-  decodeWidth: number | null;
   /** Something new is ready: draw again. */
   onReady: () => void;
 };
@@ -118,8 +116,9 @@ export class FrameStore {
       const blob = this.blobs[index];
       if (!blob || this.pictures.has(index) || this.decoding.has(index)) continue;
       this.decoding.add(index);
-      const { decodeWidth } = this.options;
-      createImageBitmap(blob, decodeWidth ? { resizeWidth: decodeWidth, resizeQuality: "medium" } : undefined)
+      // Always at the file's own size: asking for a smaller picture here makes the processor resize every
+      // frame, which measured as far more work than it saved. The canvas shrinks it when drawing.
+      createImageBitmap(blob)
         .then((picture) => {
           if (this.stopped) return picture.close();
           this.pictures.set(index, picture);

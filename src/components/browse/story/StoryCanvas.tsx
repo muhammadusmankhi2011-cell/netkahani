@@ -18,10 +18,10 @@ import { PHASE } from "./timeline";
  * Decoration: aria-hidden. Everything you can read or click sits on top of it.
  */
 const TIERS = {
-  // canvas: widest backing store. budget: decoded pictures kept. every: use each n-th frame.
-  high: { canvas: 1600, budget: 24, decodeWidth: null, every: 1, fade: true, word: true },
-  medium: { canvas: 1280, budget: 16, decodeWidth: 1280, every: 1, fade: true, word: false },
-  low: { canvas: 960, budget: 10, decodeWidth: 960, every: 2, fade: false, word: false },
+  // canvas: widest backing store. budget: decoded pictures kept (about 6 MB each). every: use each n-th frame.
+  high: { canvas: 1600, budget: 24, every: 1, fade: true, word: true },
+  medium: { canvas: 1280, budget: 16, every: 1, fade: true, word: false },
+  low: { canvas: 960, budget: 10, every: 2, fade: false, word: false },
 } as const;
 
 const GONE = PHASE.streetOut[1] + 0.07;
@@ -39,7 +39,7 @@ export function StoryCanvas() {
     const tier = TIERS[quality];
     const indices = FRAMES.positions.map((_, i) => i).filter((i) => i % tier.every === 0 || i === FRAMES.positions.length - 1);
     const positions = indices.map((i) => FRAMES.positions[i]);
-    const store = new FrameStore({ urls: indices.map(frameUrl), budget: tier.budget, decodeWidth: tier.decodeWidth, onReady: () => schedule() });
+    const store = new FrameStore({ urls: indices.map(frameUrl), budget: tier.budget, onReady: () => schedule() });
     let word: BehindWordAssets | undefined;
     let gone = false;
     if (tier.word) {
