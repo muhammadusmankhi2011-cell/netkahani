@@ -13,16 +13,21 @@ import { TOUR } from "./timeline";
 const TEXT = "Every story starts with a trailer";
 const [FROM, TO] = TOUR.behind;
 
-type Assets = { word: HTMLCanvasElement; town: HTMLImageElement; scratch: HTMLCanvasElement };
+type Assets = { word: HTMLCanvasElement; town: ImageBitmap; scratch: HTMLCanvasElement };
 
 export async function loadBehindWord(frameWidth: number): Promise<Assets> {
   const family = getComputedStyle(document.documentElement).getPropertyValue("--font-fraunces") || "serif";
   // 9.5% of the screen's width, as the live version was.
   const size = frameWidth * 0.095;
   const font = `600 ${size}px ${family}`;
-  const town = new window.Image();
-  town.src = "/art/hero/town.webp";
-  await Promise.all([document.fonts.load(font, TEXT), town.decode()]);
+  // An ImageBitmap, not an <img>: a canvas drawing an <img> may decode it again in the middle of a scroll
+  // (measured as a 55 ms frozen frame). A bitmap is decoded once, here, ahead of time.
+  const [town] = await Promise.all([
+    fetch("/art/hero/town.webp")
+      .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
+      .then((blob) => createImageBitmap(blob)),
+    document.fonts.load(font, TEXT),
+  ]);
   const word = document.createElement("canvas");
   const measure = word.getContext("2d")!;
   measure.font = font;
