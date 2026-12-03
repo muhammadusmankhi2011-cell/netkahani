@@ -34,7 +34,7 @@ for (const viewport of [VIEWPORTS[0], VIEWPORTS[2]]) {
 test(`scrolling stays smooth and cheap at ${viewport.width}x${viewport.height}`, async ({ browser, baseURL }) => {
   const { context, page, cdp } = await openPage(browser, url(baseURL), { viewport });
   // The sharpest pictures the screen asks for must really be in use, or the numbers mean nothing.
-  await expect(page.locator("[data-story-canvas]")).toHaveAttribute("data-frames", /files 2880/, { timeout: 20_000 });
+  await expect(page.locator("[data-story-canvas]")).toHaveAttribute("data-frames", /files (tall 2880|wide (2880|3600))/, { timeout: 20_000 });
   // One pass to warm up. The first time a brand-new browser draws the lobby's cards it can stall for a
   // tenth of a second or two; a browser you use every day has that prepared already.
   await scrollPart(page, "story");

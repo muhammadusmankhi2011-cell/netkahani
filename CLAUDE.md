@@ -81,6 +81,7 @@ Keep files under about 200 lines. Split when they grow.
 8. No secrets in code, logs, commits or prompts. Env files are `.env.local` (ignored); `.env.example` lists the names only.
 9. Content rule: only TMDB metadata and trailers, public-domain videos, or the owner's own videos.
 10. Comments explain *why*, not *what*. For anything non-obvious, add a short plain-language note, because the owner is learning.
+11. **Never lower visual quality to gain performance. Find the real cost. Quality changes need before and after images.** The street's pictures come from `npm run frames` (sets and options: README, "Street pictures"); the frame size follows the screen (`src/lib/story/frameSize.ts`), never the quality tier. After any change near the story, run `npm run test:visual` and `npm run test:perf`.
 
 ## 6. Design tokens (original brand; do not copy Netflix)
 - Background: midnight blue `#0B1020`; raised surfaces `#141B33`

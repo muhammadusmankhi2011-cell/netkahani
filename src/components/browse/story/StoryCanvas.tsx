@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { useQuality } from "@/components/hooks/useQuality";
 import { framePair, framePlace } from "@/lib/story/camera";
-import { decodedBudget, decodedBytes, FRAME_SIZES, frameSize, neededWidth } from "@/lib/story/frameSize";
+import { decodedBudget, decodedBytes, frameSize, neededWidth, SHAPES, type Shape } from "@/lib/story/frameSize";
 import { FrameStore } from "@/lib/story/frameStore";
 import { drawBehindWord, loadBehindWord, type BehindWordAssets } from "./BehindWord";
-import { FRAMES, frameUrl, HAS_ULTRA_FRAMES } from "./frameManifest";
+import { BUILT_3600, FRAMES, frameUrl } from "./frameManifest";
 import { useStory } from "./StoryTrack";
 import { PHASE } from "./timeline";
 
@@ -36,12 +36,17 @@ export function StoryCanvas() {
   const redraw = useRef<() => void>(() => {});
 
   // Which files suit this window. State, because a very different window size needs different files.
-  const [files, setFiles] = useState<number | null>(null);
+  const [files, setFiles] = useState<{ shape: Shape; size: number } | null>(null);
 
   useEffect(() => {
-    // ?frames=1920 forces a set, to compare sharpness and speed by eye.
+    // ?frames=1920 forces a width, to compare sharpness and speed by eye.
     const forced = Number(new URLSearchParams(window.location.search).get("frames"));
-    const pick = () => setFiles(FRAME_SIZES.find((size) => size === forced) ?? frameSize(window.innerWidth, window.innerHeight, window.devicePixelRatio, quality === "ultra" && HAS_ULTRA_FRAMES));
+    const pick = () => {
+      const next = frameSize(window.innerWidth, window.innerHeight, window.devicePixelRatio, BUILT_3600, quality === "ultra");
+      if (forced === 1920) Object.assign(next, { shape: "tall", size: 1920 } as const);
+      // The same object while nothing changes, so resizing a little does not reload the pictures.
+      setFiles((was) => (was && was.shape === next.shape && was.size === next.size ? was : next));
+    };
     pick();
     window.addEventListener("resize", pick);
     return () => window.removeEventListener("resize", pick);
@@ -49,17 +54,19 @@ export function StoryCanvas() {
 
   useEffect(() => {
     if (!files) return;
+    const { shape, size: fileWidth } = files;
+    const layout = SHAPES[shape];
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !ctx) return;
     const tier = TIERS[quality];
     const indices = FRAMES.positions.map((_, i) => i).filter((i) => i % tier.every === 0 || i === FRAMES.positions.length - 1);
     const positions = indices.map((i) => FRAMES.positions[i]);
-    const store = new FrameStore({ urls: indices.map((i) => frameUrl(files, i)), budget: decodedBudget(files), onReady: () => schedule() });
+    const store = new FrameStore({ urls: indices.map((i) => frameUrl(shape, fileWidth, i)), budget: decodedBudget(fileWidth, shape), onReady: () => schedule() });
     let word: BehindWordAssets | undefined;
     let gone = false;
     if (tier.word) {
-      loadBehindWord(FRAMES.width).then((assets) => {
+      loadBehindWord(layout.width).then((assets) => {
         word = assets;
         if (!gone) schedule();
       }, () => {});
@@ -79,7 +86,7 @@ export function StoryCanvas() {
       cssWidth = canvas.clientWidth || cssWidth;
       cssHeight = canvas.clientHeight || cssHeight;
       if (!cssWidth || !cssHeight) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2, files / neededWidth(cssWidth, cssHeight, 1));
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, fileWidth / neededWidth(cssWidth, cssHeight, 1, shape));
       width = Math.round(cssWidth * ratio);
       height = Math.round(cssHeight * ratio);
       schedule();
@@ -110,7 +117,7 @@ export function StoryCanvas() {
         const picture = store.get(index)!;
         // A picture from further on is shown as it is: shrinking it would leave gaps at the edges.
         const live = alpha === 1 && positions[index] > p ? positions[index] : p;
-        const at = framePlace(positions[index], live, FRAMES.width, FRAMES.height, cssWidth, cssHeight);
+        const at = framePlace(positions[index], live, layout.width, layout.height, cssWidth, cssHeight);
         ctx.globalAlpha = alpha;
         ctx.drawImage(picture, at.x * toCanvas, at.y * toCanvas, at.width * toCanvas, at.height * toCanvas);
       };
@@ -118,11 +125,11 @@ export function StoryCanvas() {
       if (tier.fade && base === pair.a && pair.mix > 0.02 && store.get(pair.b)) put(pair.b, pair.mix);
       ctx.globalAlpha = 1;
       if (word) {
-        const here = framePlace(p, p, FRAMES.width, FRAMES.height, cssWidth, cssHeight);
-        drawBehindWord(ctx, word, p, FRAMES.width, FRAMES.height, [(here.width / FRAMES.width) * toCanvas, here.x * toCanvas, here.y * toCanvas]);
+        const here = framePlace(p, p, layout.width, layout.height, cssWidth, cssHeight);
+        drawBehindWord(ctx, word, p, layout.width, layout.height, [(here.width / layout.width) * toCanvas, here.x * toCanvas, here.y * toCanvas]);
       }
       const { downloaded, decoded, total } = store.counts;
-      canvas.dataset.frames = `${base + 1}/${total}, downloaded ${downloaded}, decoded ${decoded}, canvas ${canvas.width}x${canvas.height}, files ${files}, ${Math.round((decoded * decodedBytes(files)) / 1e6)} MB`;
+      canvas.dataset.frames = `${base + 1}/${total}, downloaded ${downloaded}, decoded ${decoded}, canvas ${canvas.width}x${canvas.height}, files ${shape} ${fileWidth}, ${Math.round((decoded * decodedBytes(fileWidth, shape)) / 1e6)} MB`;
       canvas.dataset.drawn = "true";
     };
     function schedule() {

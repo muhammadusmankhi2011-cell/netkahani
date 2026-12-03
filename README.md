@@ -153,10 +153,29 @@ Accounts and My List work as soon as you run `npm run dev`. No online service, n
 | `npm run lint` | Check code quality |
 | `npm run build` | Production build (run before merging) |
 | `npm run test:perf` | Speed guard on the production build (close heavy apps first) |
+| `npm run test:visual` | Picture guard: the street and lobby must stay as sharp as the stored pictures |
+| `npm run frames` | Rebuild the street pictures after changing hero or lobby art (about 6 minutes) |
 | `npm run typecheck` | Check the TypeScript types |
 | `npm test` | Unit tests (passwords, sessions, rate limit, validation, TMDB helpers) |
 | `npm run e2e` | Headless browser tests; accounts go in a temporary folder, never your `.data` |
 | `git switch -c feat/<name>` | Start a new task branch |
+
+## Street pictures (`npm run frames`)
+
+On a desktop the walk to the cinema is 110 pre-drawn pictures played on a canvas. `npm run frames` photographs them from the vector art in a headless browser.
+
+| Set | Pixels | For | In git |
+|---|---|---|---|
+| `public/frames/1920/` | 1920x1200 | ordinary (non-retina) 16:10 or 16:9 screens | yes |
+| `public/frames/2880/` | 2880x1800 | retina full-screen windows | yes |
+| `public/frames/wide-2880/` | 2880x1440 | wide windows (at least 1.8 times as wide as tall) | yes |
+| `public/frames/lobby/` | 1920, 2880, 3600 | the lobby, both shapes | yes |
+| `public/frames/wide-3600/` | 3600x1800 | wide retina windows (built with `FRAME_SIZES=3600`) | yes |
+| `public/frames/3600/` | 3600x2250 | 16:10, only with `?quality=ultra` | no |
+
+Options: `FRAME_SIZES=3600` builds only those widths, `FRAME_QUALITY=90` sets JPEG quality, `FRAME_COUNT=110` the number of camera positions, and `FRAME_FORCE=1` rewrites every file (otherwise files that would not visibly change are left alone, so git does not store the same picture twice; use it after changing JPEG settings). To compare by eye, add `?frames=1920` or `?quality=ultra` to the address, with `?perf=1` for live numbers.
+
+After changing the art: run `npm run frames`, then `FRAME_SIZES=3600 npm run frames`, then `UPDATE_PICTURES=1 npm run test:visual`, and look at `visual/baseline/` before committing.
 
 ## Project structure
 See `CLAUDE.md`, section 4.

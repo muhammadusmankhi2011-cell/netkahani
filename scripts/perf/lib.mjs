@@ -23,14 +23,15 @@ export async function openPage(browser, url, { viewport = VIEWPORTS[0], dpr = 2,
  * part "story" is the pinned opening (street to lobby); "rest" is everything after it.
  * Buckets are 5% steps of that part.
  */
-export function scrollPart(page, part) {
-  return page.evaluate(async (part) => {
+/** `speed` is the story's scroll step in pixels a frame: 16 is a brisk scroll, 4 about the tour's pace. */
+export function scrollPart(page, part, speed = 16) {
+  return page.evaluate(async ([part, speed]) => {
     const track = document.querySelector('[data-rail="street"]');
     const storyEnd = Math.round(track.getBoundingClientRect().top + scrollY + track.offsetHeight - innerHeight);
     const pageEnd = () => document.documentElement.scrollHeight - innerHeight;
     const from = part === "story" ? 0 : storyEnd;
     const restEnd = pageEnd();
-    const step = part === "story" ? 16 : 32;
+    const step = part === "story" ? speed : 32;
     const bucketOf = (y) => {
       const t = part === "story" ? y / storyEnd : (y - storyEnd) / Math.max(1, restEnd - storyEnd);
       return Math.min(95, Math.max(0, Math.floor(t * 20) * 5));
@@ -65,7 +66,7 @@ export function scrollPart(page, part) {
     await new Promise((r) => setTimeout(r, 300));
     observer.disconnect();
     return { frames: frames.slice(1), long };
-  }, part);
+  }, [part, speed]);
 }
 
 export function stats(values) {

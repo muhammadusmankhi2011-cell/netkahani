@@ -15,8 +15,11 @@ function siteVersion() {
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_QUALITY_VERSION: siteVersion(),
-    // The sharpest frames are optional and not in git (npm run frames with FRAME_SIZES=3600).
-    NEXT_PUBLIC_ULTRA_FRAMES: existsSync("public/frames/3600/109.jpg") ? "3600" : "",
+    // Which 3600 sets exist: the wide one is in git, the 16:10 one is optional (src/lib/story/frameSize.ts).
+    NEXT_PUBLIC_ULTRA_FRAMES: [["tall", "3600"], ["wide", "wide-3600"]]
+      .filter(([, folder]) => existsSync(`public/frames/${folder}/109.jpg`))
+      .map(([shape]) => shape)
+      .join(","),
   },
   // The end-to-end tests run their own server beside yours, with its own build folder.
   // Normal development and builds use ".next".

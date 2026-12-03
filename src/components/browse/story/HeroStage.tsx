@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { DriftingPetals } from "../hero/DriftingPetals";
-import { frameSrcSet } from "./frameManifest";
+import { frameSrcSet, WIDE_QUERY } from "./frameManifest";
 import { StoryCanvas } from "./StoryCanvas";
 import { StreetGone } from "./StoryEffects";
 import { useStory } from "./StoryTrack";
@@ -24,8 +24,9 @@ export function HeroStage({ children }: { children: ReactNode }) {
     <>
       <StreetGone>
         <picture>
-          {/* The frame is 16:10 and covers the screen, so on a wide window it is wider than the window. */}
-          <source media={PINNED_QUERY} srcSet={frameSrcSet(0)} sizes="max(100vw, 160vh)" />
+          {/* A frame covers the window, so it can be drawn wider than the window: `sizes` says how wide. */}
+          <source media={WIDE_QUERY} srcSet={frameSrcSet("wide", 0)} sizes="max(100vw, 200vh)" />
+          <source media={PINNED_QUERY} srcSet={frameSrcSet("tall", 0)} sizes="max(100vw, 160vh)" />
           <img src={NOTHING} alt="" fetchPriority="high" className="nk-frame-poster absolute inset-0 size-full object-cover object-[50%_76.8%]" />
         </picture>
         {pinned && <StoryCanvas />}

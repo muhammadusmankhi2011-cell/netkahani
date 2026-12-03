@@ -61,7 +61,7 @@ export function PickCard({ title, index, total, flipped, interactive, onFront, o
         aria-label={`${title.title}: show details`}
         className="absolute inset-0 overflow-hidden rounded-2xl text-left backface-hidden shadow-[0_28px_48px_-16px_rgb(0_0_0/0.85),0_0_0_1px_rgb(0_0_0/0.4)]"
       >
-        <TitlePoster title={title} alt="" sizes="(max-width: 640px) 64vw, (max-width: 768px) 38vw, (max-width: 1024px) 30vw, 320px" />
+        <TitlePoster title={title} alt="" source="w780" sizes="(max-width: 640px) 64vw, (max-width: 768px) 38vw, (max-width: 1024px) 30vw, 320px" />
         <span className="absolute top-[8%] left-1/2 -translate-x-1/2 nk-tag tabular-nums">
           {position}
         </span>

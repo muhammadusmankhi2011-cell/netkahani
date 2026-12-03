@@ -1,8 +1,8 @@
 /**
  * The quality ladder. The page has four tiers, written on <html data-quality="..."> before the first
  * paint (QUALITY_SCRIPT, inline in <head>) so CSS and components agree from the start.
- *   ultra  like high, with the optional 3600-wide frames. Only by asking (?quality=ultra): they could
- *          not keep 60 frames a second on an Intel MacBook.
+ *   ultra  like high, and also uses the 3600 frames on 16:10 screens (they could not keep up there on
+ *          an Intel MacBook, so only by asking: ?quality=ultra). See lib/story/frameSize.ts.
  *   high   (the default) everything: petals, side pieces, street notes, the giant line behind the cinema.
  *   medium the zoom keeps its tour (Tonight, the count, the poster, the genre signs) but loses the
  *          decorations that are extra layers: the foreground leaves, petals, side pieces, street notes,
