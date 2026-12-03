@@ -12,6 +12,8 @@ npm run view
 
 One command: it stops any old server, rebuilds the site and starts it on **http://localhost:3000**. Open that address yourself; press **Ctrl+C** in the terminal to stop. Use `npm run view:fast` to restart without rebuilding when no code changed.
 
+The home page tour's timing is one table: `src/lib/tour/pace.ts`. Add `?perf=1` to the address to see live speed numbers (press P to copy them).
+
 `npm run dev` is only for coding. Dev mode is much slower, so don't judge smoothness there.
 
 For agents: when the owner asks to start, run, open or show the site, use `npm run view` (never `npm run dev`). Never leave a dev server running after finishing a task unless asked. Never open a browser window.
@@ -150,6 +152,7 @@ Accounts and My List work as soon as you run `npm run dev`. No online service, n
 | `npm run dev` | Start the dev server |
 | `npm run lint` | Check code quality |
 | `npm run build` | Production build (run before merging) |
+| `npm run test:perf` | Speed guard on the production build (close heavy apps first) |
 | `npm run typecheck` | Check the TypeScript types |
 | `npm test` | Unit tests (passwords, sessions, rate limit, validation, TMDB helpers) |
 | `npm run e2e` | Headless browser tests; accounts go in a temporary folder, never your `.data` |
