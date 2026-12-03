@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from "react";
-import { useInView, useMotionValue, useScroll, type MotionValue } from "motion/react";
+import { useInView, useMotionValue, type MotionValue } from "motion/react";
+import { useScrollClock } from "@/components/hooks/useScrollClock";
 import { useMediaQuery } from "@/components/hooks/useMediaQuery";
 import { PINNED_QUERY } from "./timeline";
 
@@ -42,7 +43,7 @@ export function StoryTrack({ labelledBy, className, children }: { labelledBy: st
   // Petals and other loops stop while the street is off screen (the pause rule in globals.css reads data-paused).
   const onScreen = useInView(ref);
   // 0 when the track's top meets the top of the screen, 1 when its end meets the screen's end.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const progress = useScrollClock(ref, ["start start", "end end"]);
 
   // The scene is cropped like background-size: cover and rests on the bottom
   // edge, so where the door sits on screen depends on the window's shape:
@@ -71,7 +72,7 @@ export function StoryTrack({ labelledBy, className, children }: { labelledBy: st
   }, []);
 
   return (
-    <StoryContext value={{ progress: scrollYProgress, rise, pinned, scrollToProgress, trackRef: ref }}>
+    <StoryContext value={{ progress, rise, pinned, scrollToProgress, trackRef: ref }}>
       <section ref={ref} aria-labelledby={labelledBy} data-paused={!onScreen} data-rail="street" className="nk-story-track relative">
         <div className={`nk-story-stage ${className}`}>{children}</div>
         {/* Marks where the lobby begins on the clock, for the side rail (ChapterRail): from the moment the

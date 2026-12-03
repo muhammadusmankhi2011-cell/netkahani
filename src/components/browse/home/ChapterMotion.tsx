@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, use, useRef, type ReactNode } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
+import { useScrollClock } from "@/components/hooks/useScrollClock";
 
 /**
  * Scroll motion for a chapter scene on the home page. The section measures
@@ -36,9 +37,9 @@ type TrackProps = { labelledBy: string; pin: boolean | "room"; className: string
 export function ChapterTrack({ labelledBy, pin, className, children }: TrackProps) {
   const ref = useRef<HTMLElement>(null);
   const enabled = useMediaQuery(QUERY);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const progress = useScrollClock(ref, ["start end", "end start"]);
   return (
-    <Ctx value={{ progress: scrollYProgress, enabled }}>
+    <Ctx value={{ progress, enabled }}>
       <section ref={ref} aria-labelledby={labelledBy} data-pin={pin || undefined} className="nk-chapter-track relative">
         <div className={`nk-chapter-stage ${className}`}>{children}</div>
       </section>

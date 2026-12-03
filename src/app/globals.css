@@ -487,20 +487,16 @@
 }
 /* The scroll cue's line: draws downward, then lets go. Transform only. */
 @keyframes nk-cue {
+  /* The origin stays at the top (class origin-top); sliding down by the line's own 32px while shrinking
+     looks like letting go from the bottom. Changing transform-origin here would run on the main processor. */
   0% {
-    transform: scaleY(0);
-    transform-origin: top;
+    transform: translateY(0) scaleY(0);
   }
   50% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  51% {
-    transform-origin: bottom;
+    transform: translateY(0) scaleY(1);
   }
   100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
+    transform: translateY(32px) scaleY(0);
   }
 }
 
@@ -866,6 +862,12 @@ picture:has(+ canvas[data-drawn="true"]) {
 }
 [data-quality="low"] .nk-grain {
   display: none;
+}
+
+/* Resting (components/layout/IdleRest.tsx): after a while with no mouse, key, touch or scroll, the
+   looping decorations hold still. A page with a running loop is redrawn 60 times a second for ever. */
+html[data-resting] :is(.nk-loop, .nk-petal-fall, .nk-petal, .nk-flicker, .nk-sway, .nk-mist-drift) {
+  animation-play-state: paused !important;
 }
 
 /* The still version of the zoom tour (story/TourStill.tsx) is hidden where the zoom itself shows

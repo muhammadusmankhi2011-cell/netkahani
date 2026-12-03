@@ -237,9 +237,11 @@ export function DuskOnly({ children }: { children: ReactNode }) {
 export function ScrollCue() {
   const { progress, pinned } = useStory();
   const opacity = useTransform(progress, [0, 0.04], [1, 0]);
+  // display: none, not just faded: an invisible loop still runs and keeps the browser busy.
+  const display = useTransform(progress, (p) => (p > 0.045 ? "none" : "flex"));
   if (!pinned) return null;
   return (
-    <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-2 text-xs font-medium tracking-[0.25em] text-ink/80 uppercase" style={{ opacity }}>
+    <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-2 text-xs font-medium tracking-[0.25em] text-ink/80 uppercase" style={{ opacity, display }}>
       <span>Scroll to walk in</span>
       <span className="nk-loop block h-8 w-px origin-top animate-[nk-cue_2.4s_var(--ease-in-out-soft)_infinite] bg-gold-soft" />
     </motion.div>

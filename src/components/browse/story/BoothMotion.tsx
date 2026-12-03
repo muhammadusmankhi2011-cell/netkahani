@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useScroll, useTransform } from "motion/react";
+import { animate, motion, useInView, useTransform } from "motion/react";
 import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
+import { useScrollClock } from "@/components/hooks/useScrollClock";
 
 /**
  * The booth's light, widening and brightening as the booth scrolls into the
@@ -12,9 +13,9 @@ import { MOTION_OK, useMediaQuery } from "@/components/hooks/useMediaQuery";
 export function BoothBeam() {
   const ref = useRef<HTMLDivElement>(null);
   const motionOk = useMediaQuery(MOTION_OK, true);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.15, 1]);
-  const scaleX = useTransform(scrollYProgress, [0, 1], [0.6, 1]);
+  const progress = useScrollClock(ref, ["start end", "center center"]);
+  const opacity = useTransform(progress, [0, 1], [0.15, 1]);
+  const scaleX = useTransform(progress, [0, 1], [0.6, 1]);
   return (
     <motion.div
       ref={ref}
