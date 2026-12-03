@@ -1,17 +1,10 @@
+import { OPENING_SECONDS_UNPINNED, PACE, type Part } from "@/lib/tour/pace";
 import type { Stop } from "@/lib/tour/path";
-import { progressForCard } from "../story/timeline";
 
 /**
- * Where the Autopilot goes, read from the page as it is now. `seconds` are shares of the whole tour
- * (they are stretched to TOUR_SECONDS), so a bigger number means "spend longer getting here".
- * `linger` near 0 means slow right down on arrival.
+ * Where the Autopilot goes, read from the page as it is now. The timing is not here: it is the table in
+ * lib/tour/pace.ts.
  */
-export const TOUR_SECONDS = 32;
-
-/** Chapters after the lobby, by the names the side rail uses. A chapter that is not on the page is skipped. */
-const CHAPTERS = ["booth", "action", "drama", "classics", "adventure", "family", "after-dark"];
-const CARDS = 5;
-
 const find = (id: string) =>
   [...document.querySelectorAll<HTMLElement>(`[data-rail="${id}"]`)].find((el) => el.getClientRects().length > 0) ?? document.getElementById(id);
 
@@ -24,24 +17,27 @@ export function hubTop(): number {
 }
 
 export function tourStops(from: number): Stop[] {
-  const stops: Stop[] = [{ y: from, seconds: 0, linger: 0 }];
   const track = find("street");
   const distance = track ? track.offsetHeight - window.innerHeight : 0;
-  // The pinned story (desktop): stop at each line of the walk, at the door, and on each of tonight's picks.
-  if (track && distance > window.innerHeight) {
-    const at = (progress: number, seconds: number, linger: number) => stops.push({ y: topOf(track) + progress * distance, seconds, linger });
-    at(0.165, 3, 0.25); // "Tonight."
-    at(0.23, 2, 0.25); // the count
-    at(0.29, 2, 0.25); // tonight's number one
-    at(0.4, 3, 0.35); // the door
-    at(progressForCard(0, CARDS), 3, 0.15);
-    for (let card = 1; card < CARDS; card++) at(progressForCard(card, CARDS), 1.4, 0.15);
-    at(1, 1, 0.7);
+  const pinned = Boolean(track) && distance > window.innerHeight;
+
+  /** Where a part starts on the page, or null if this page does not have it. */
+  const placeOf = (part: Part): number | null => {
+    if ("top" in part) return from;
+    if ("story" in part) return pinned ? topOf(track!) + part.story * distance : null;
+    const el = find(part.chapter);
+    return el ? topOf(el) - 64 : null;
+  };
+
+  const stops: Stop[] = [];
+  // A stop's `seconds` is the travel from the stop before, which is the time given to the part before.
+  let seconds = 0;
+  for (const part of PACE) {
+    const y = placeOf(part);
+    if (y === null) continue;
+    stops.push({ y, seconds, linger: part.linger, id: part.id });
+    seconds = "top" in part && !pinned ? OPENING_SECONDS_UNPINNED : part.seconds;
   }
-  for (const id of CHAPTERS) {
-    const el = find(id);
-    if (el) stops.push({ y: topOf(el) - 64, seconds: 2.2, linger: 0.4 });
-  }
-  stops.push({ y: hubTop(), seconds: 3.5, linger: 0 });
+  stops.push({ y: hubTop(), seconds, linger: 0, id: "intermission" });
   return stops;
 }

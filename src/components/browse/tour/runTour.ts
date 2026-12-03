@@ -1,5 +1,6 @@
 import { buildRoute } from "@/lib/tour/path";
-import { TOUR_SECONDS, tourStops } from "./stops";
+import { TOUR_SECONDS } from "@/lib/tour/pace";
+import { tourStops } from "./stops";
 
 /**
  * Drives one tour: a single animation-frame loop that moves the clock and puts the page where the
@@ -15,13 +16,18 @@ export type TourControls = { paused: boolean; speed: 1 | 2 };
 export function runTour(controls: () => TourControls, onEnd: (reason: "arrived" | "taken-over") => void): () => void {
   const root = document.documentElement;
   const from = window.scrollY;
-  // Tests set this to run a short tour; otherwise the tour takes TOUR_SECONDS.
-  const seconds = Number(root.dataset.tourSeconds) || TOUR_SECONDS;
+  // The pace is the table in lib/tour/pace.ts. Tests set data-tour-seconds to squeeze the whole table.
+  const squeeze = (Number(root.dataset.tourSeconds) || TOUR_SECONDS) / TOUR_SECONDS;
+  const plan = () => {
+    const stops = tourStops(from);
+    return buildRoute(stops, stops.reduce((sum, stop) => sum + stop.seconds, 0) * squeeze);
+  };
   // Content that settles above the screen must not nudge the page while we are the ones scrolling.
   const anchoring = root.style.overflowAnchor;
   root.style.overflowAnchor = "none";
 
-  let route = buildRoute(tourStops(from), seconds);
+  let route = plan();
+  delete root.dataset.tourAt;
   let clock = 0;
   let last = performance.now();
   let frames = 0;
@@ -60,7 +66,10 @@ export function runTour(controls: () => TourControls, onEnd: (reason: "arrived" 
     if (!paused) {
       clock += step * speed;
       // Sections far down get their real height as we approach, so look at the page again now and then.
-      if (++frames % 30 === 0) route = buildRoute(tourStops(from), seconds);
+      if (++frames % 30 === 0) route = plan();
+      // Which part of the tour this is, for tests and for anyone watching in the developer tools.
+      const part = route.part(clock);
+      if (root.dataset.tourAt !== part) root.dataset.tourAt = part;
       const target = route.at(clock);
       expected += Math.max(-160, Math.min(160, target - expected));
       window.scrollTo({ top: expected, behavior: "instant" });

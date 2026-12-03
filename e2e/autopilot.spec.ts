@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PACE, TOUR_SECONDS } from "../src/lib/tour/pace";
 
-// The Autopilot tour and the Intermission hub. The real tour takes about half a minute; tests ask for a
+// The Autopilot tour and the Intermission hub. The real tour takes about a minute and a half; tests ask for a
 // short one (data-tour-seconds on <html>). Everything else is the real code.
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -36,6 +37,41 @@ test("the tour drives to the Intermission, stops there and puts focus on the fir
   const rest = await scrollY(page);
   await page.waitForTimeout(800);
   expect(await scrollY(page)).toBe(rest);
+});
+
+test("the tour gives every chapter about the same time, whatever its height, and ends at the Intermission", async ({ page }) => {
+  // The whole pace table squeezed to a quarter, so each part keeps its share.
+  const seconds = Math.round(TOUR_SECONDS / 4);
+  const start = await home(page, seconds);
+  // Note the clock, and where the page is, each time the tour says it has moved on to another part.
+  await page.evaluate(() => {
+    const seen: { id: string; at: number; y: number }[] = [];
+    (window as unknown as { parts: typeof seen }).parts = seen;
+    new MutationObserver(() => seen.push({ id: document.documentElement.dataset.tourAt ?? "", at: performance.now(), y: window.scrollY })).observe(document.documentElement, { attributeFilter: ["data-tour-at"] });
+  });
+  await expect(async () => {
+    await start.click();
+    await expect(bar(page)).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await expect(bar(page)).toBeHidden({ timeout: 90_000 });
+  await expect.poll(() => hubOffset(page)).toBeLessThan(4);
+  await expect(firstChoice(page)).toBeFocused();
+
+  const parts = await page.evaluate(() => (window as unknown as { parts: { id: string; at: number; y: number }[] }).parts);
+  expect(parts.at(-1)?.id).toBe("intermission");
+  const squeeze = seconds / TOUR_SECONDS;
+  const chapters = ["booth", "action", "drama", "adventure", "family", "after-dark"];
+  const measured = parts
+    .slice(0, -1)
+    .map((part, i) => ({ id: part.id, seconds: (parts[i + 1].at - part.at) / 1000, pixels: parts[i + 1].y - part.y }))
+    .filter((part) => chapters.includes(part.id));
+  console.log(measured.map((m) => `${m.id}: ${m.seconds.toFixed(2)} s for ${Math.round(m.pixels)} px`).join("; "));
+  expect(measured.length).toBeGreaterThanOrEqual(3); // a chapter whose films did not load is not on the page
+  for (const part of measured) {
+    const planned = PACE.find((p) => p.id === part.id)!.seconds * squeeze;
+    expect.soft(part.seconds, `${part.id}: time`).toBeGreaterThan(planned * 0.7);
+    expect.soft(part.seconds, `${part.id}: time`).toBeLessThan(planned * 1.3);
+  }
 });
 
 for (const [name, interfere] of [

@@ -5,15 +5,16 @@
  */
 
 /** `y`: scroll position. `seconds`: travel time from the stop before. `linger`: 0 stands still there, 1 sails through. */
-export type Stop = { y: number; seconds: number; linger: number };
+/** `id`: the part of the tour that begins at this stop. */
+export type Stop = { y: number; seconds: number; linger: number; id?: string };
 
-export type Route = { duration: number; at: (time: number) => number };
+export type Route = { duration: number; at: (time: number) => number; part: (time: number) => string };
 
 export function buildRoute(stops: readonly Stop[], totalSeconds: number): Route {
   // Drop stops that would mean standing still or turning back (a chapter that did not load, say).
   const kept: Stop[] = [];
   for (const stop of stops) if (kept.length === 0 || stop.y > kept[kept.length - 1].y + 1) kept.push(stop);
-  if (kept.length < 2) return { duration: 0, at: () => kept[0]?.y ?? 0 };
+  if (kept.length < 2) return { duration: 0, at: () => kept[0]?.y ?? 0, part: () => kept[0]?.id ?? "" };
 
   // Stretch or squeeze the stops' times so the whole tour takes `totalSeconds`.
   const weight = kept.slice(1).reduce((sum, stop) => sum + stop.seconds, 0);
@@ -27,6 +28,11 @@ export function buildRoute(stops: readonly Stop[], totalSeconds: number): Route 
 
   return {
     duration: totalSeconds,
+    part(time) {
+      let i = 0;
+      while (i < kept.length - 1 && time >= times[i + 1]) i++;
+      return kept[i].id ?? "";
+    },
     at(time) {
       if (time <= 0) return kept[0].y;
       if (time >= totalSeconds) return kept[kept.length - 1].y;
