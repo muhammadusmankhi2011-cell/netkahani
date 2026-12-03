@@ -13,7 +13,7 @@ Details and measurements are in [build-log.md](build-log.md).
 - **One very tall compositor layer** (the content painted over the pinned story) is left as is.
 
 ## Autopilot tour
-- The tour moves at one even speed (about 360 px a second on a laptop screen), with short planned pauses on Tonight's picks, the coming-soon trailer, today's number one and the poster wall. Its cruising speed is set once, from the page as it is when the tour starts. If chapters further down turn out taller once they load, the tour runs a few seconds longer: measured 85 s at 1440x900 and up to about 92 s at 1792x906.
+- The tour moves at one even speed (about 360 px a second on a laptop screen), with short planned pauses on Tonight's picks, the coming-soon trailer, today's number one and the poster wall. Its cruising speed is set once, from the page as it is when the tour starts. If chapters further down turn out taller once they load, the tour runs a few seconds longer (measured 85 to 86 s at 1440x900 and 1792x906). A stalled browser frame slows it for a moment instead of making it jump.
 - On phones there is no pinned story, so the tour is a plain scroll down the page.
 
 ## Browsers and devices

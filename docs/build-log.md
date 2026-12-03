@@ -199,3 +199,79 @@ Scroll moments use CSS scroll-driven animation (`animation-timeline: view()`), o
 - 2026-12-03 [Claude] Ultra-smooth job finished on `feat/perf-autopilot`. **Fixed after measuring:** Motion was making a native scroll animation per element (now one JS clock, `hooks/useScrollClock`; story style recalcs 1072 to 575, not the 10x asked: about one per frame is the floor while scrubbing); a looping CSS animation kept the page drawing 60 times a second for ever (now rests after 8 s, `IdleRest`); lower tiers resized frames on the main thread and did *more* work (fixed; slow frames at 4x: high 80, medium 49, low 23); BehindWord re-decoded the town picture mid-scroll. The tall layer is the sheet of content painted over the pinned stage (gone when the stage is not sticky); left. **Quality ratings** carry the site version; drop only after two 3 s windows of scrolling with 35%+ frames over 25 ms. **Tour:** per-part seconds in `src/lib/tour/pace.ts`, about 86 s. **Guard:** `npm run test:perf` (1440x900 and 1792x906; can fail once on a busy Mac). **Numbers:** `design/progress/perf-after.md`; fair same-tier comparison shows unchanged frame rate, less processor work and memory. **Open:** one 100-150 ms stall on a first visit when the lobby cards first draw; Safari unchecked; headed Chrome (maybe the Radeon) unchecked; the owner's "very smooth" was on the low tier, high needs their re-check; 4x worst frame slightly worse than before (83 to 117 ms).
 - 2026-12-03 [Claude] **Sharpness restored** (`fix/restore-quality`). **What had been reduced since `061d42a`:** street frames only 1600x1000 WebP q68 (`scripts/frames.mjs`); photographed from already-shrunk art (town 2400, cinema 1920 wide); canvas capped at 1600/1280/960 px and DPR 1.5, lower tiers shrank it (`StoryCanvas`); one 16:10 shape, so wide windows were cropped and zoomed about 11% more; lobby one 1600x1000 picture stretched, its lattice wiped out; lobby lantern sway baked still; giant words at half resolution (`BehindWord`); WebP banding in the sky. **Not changed back:** the page still pauses decorative loops after 8 idle seconds (`IdleRest`, owner may veto); `low` still uses every second frame. **Now:** vector-drawn JPEG with faint grain; 16:10 at 1920/2880, 2:1 at 2880/3600; lobby up to 3600; lantern sway **not** restored (with it the speed test failed: style recalculations about 740 against a limit of 700); tiers never shrink the picture. **Measured on the owner's Intel Mac:** JPEG decodes fastest (2880: 23 ms; WebP 37; AVIF 40 to 48) and bands least; `imageSmoothingQuality = "high"` looked the same and gave 61% late frames against 0%, so it is left at the default (differs from the brief); 3600 at 16:10 fails (16.5% late at 1512x982), at 2:1 keeps up (0.9% in the guard), but under heavy load Chrome saw 9% median, 21% worst (2880: 7% and 19%). Page work per story pass is about 50% higher than before. Detail kept against the old live version at 1792x906 rose from 37% to 89% (`design/progress/quality-2026-12-03/`, made before the lanterns were moved out of the lobby picture). **Guards:** `npm run test:visual`, `npm run test:perf`. Smoothness measurements for Safari and a visible Chrome window are still missing.
 - 2026-12-03 [Claude] **Known issue: the last speed test failed** (`npm run test:perf`, 23:51). Story scroll late frames 26% at 1440x900 and 34% at 1792x906 (limit 15%), slowest 5% at 50 ms (limit 34), 3 long tasks at 1792 (limit 2); resting, layer and sleep checks passed. It passed at 23:06 (0.9% late) with the same large pictures; since then the lanterns left the lobby picture and pick posters use TMDB `w780`. Style recalculations match the passing run (578/581 against 579/582) and the owner's Chrome and the Claude app were busy, but the cause is **not proven**. Next: rerun on a quiet Mac with other apps closed; if it still fails, try without `source="w780"` and compare with `7bee8b7`.
+
+- 2026-12-04 [Claude] **Final wrap-up** (`chore/final-wrapup`, tag `v1.0.0`). **Autopilot pacing fixed** (owner: too slow at the start, too fast at the end). Cause: every part had fixed seconds whatever its height (`pace.ts`), so speed = height / seconds, and the route curve nearly stopped at every chapter start (`linger`), then sprinted. Now one cruising speed from distance / time, gentle easing only at the very start and end, small planned pauses (a cosine dip) on the five picks, the booth, today's number one and the poster wall; speed fixed once so re-measuring never jolts; no re-measuring in the final ease-out (one 1792 run had never ended). Measured headless on the production build with `node scripts/perf/tour-pace.mjs <url> <w> <h>`.
+
+**Before (1440x900)**
+
+| part | seconds | pixels | px/s | slowest px/s | fastest px/s |
+|---|---:|---:|---:|---:|---:|
+| opening | 3.7 | 891 | 240 | 108 | 390 |
+| tonight | 3.0 | 351 | 117 | 70 | 161 |
+| count | 3.5 | 324 | 93 | 4 | 158 |
+| number-one | 6.2 | 594 | 96 | 40 | 146 |
+| doors | 6.3 | 972 | 153 | 54 | 232 |
+| pick-1 | 2.7 | 513 | 192 | 120 | 302 |
+| pick-2 | 2.5 | 513 | 205 | 124 | 290 |
+| pick-3 | 2.5 | 513 | 205 | 122 | 290 |
+| pick-4 | 2.5 | 513 | 205 | 122 | 292 |
+| pick-5 | 1.5 | 216 | 144 | 100 | 184 |
+| lobby-end | 3.0 | 872 | 286 | 186 | 386 |
+| booth | 6.0 | 1424 | 237 | 128 | 300 |
+| action | 6.0 | 2907 | 485 | 164 | 1330 |
+| drama | 6.1 | 4518 | 737 | 122 | 1644 |
+| classics | 5.0 | 398 | 80 | 34 | 108 |
+| poster-wall | 7.0 | 1009 | 144 | 38 | 194 |
+| adventure | 6.0 | 2926 | 488 | 166 | 1357 |
+| family | 6.4 | 2956 | 463 | 88 | 1280 |
+| after-dark | 7.6 | 4822 | 637 | 12 | 2006 |
+
+**After (1440x900)**
+
+| part | seconds | pixels | px/s | parts/s | slowest px/s | fastest px/s |
+|---|---:|---:|---:|---:|---:|---:|
+| opening | 3.5 | 892 | 257 | 0.29 | 23 | 358 |
+| tonight | 1.0 | 351 | 357 | 1.02 | 346 | 358 |
+| count | 1.2 | 325 | 267 | 0.82 | 216 | 322 |
+| number-one | 2.0 | 597 | 304 | 0.51 | 214 | 370 |
+| doors | 3.3 | 968 | 295 | 0.30 | 186 | 382 |
+| pick-1 | 2.2 | 512 | 229 | 0.45 | 186 | 312 |
+| pick-2 | 2.2 | 513 | 230 | 0.45 | 188 | 312 |
+| pick-3 | 2.2 | 515 | 229 | 0.44 | 186 | 312 |
+| pick-4 | 2.2 | 512 | 229 | 0.45 | 186 | 312 |
+| pick-5 | 1.0 | 218 | 218 | 1.00 | 186 | 246 |
+| lobby-end | 3.0 | 870 | 285 | 0.33 | 148 | 358 |
+| booth | 4.5 | 1382 | 309 | 0.22 | 148 | 358 |
+| action | 8.7 | 2915 | 336 | 0.12 | 11 | 380 |
+| drama | 13.0 | 4562 | 351 | 0.08 | 196 | 382 |
+| classics | 1.5 | 387 | 261 | 0.67 | 188 | 350 |
+| poster-wall | 3.2 | 1005 | 312 | 0.31 | 186 | 358 |
+| adventure | 8.1 | 2891 | 357 | 0.12 | 356 | 358 |
+| family | 8.4 | 2998 | 357 | 0.12 | 356 | 358 |
+| after-dark | 14.3 | 4818 | 337 | 0.07 | 46 | 368 |
+
+**After (1792x906, the owner's window)**
+
+| part | seconds | pixels | px/s | parts/s | slowest px/s | fastest px/s |
+|---|---:|---:|---:|---:|---:|---:|
+| opening | 3.5 | 900 | 257 | 0.29 | 22 | 360 |
+| tonight | 1.0 | 354 | 354 | 1.00 | 336 | 372 |
+| count | 1.2 | 324 | 274 | 0.85 | 216 | 340 |
+| number-one | 2.0 | 601 | 306 | 0.51 | 216 | 384 |
+| doors | 3.3 | 976 | 294 | 0.30 | 188 | 384 |
+| pick-1 | 2.2 | 516 | 231 | 0.45 | 188 | 314 |
+| pick-2 | 2.2 | 517 | 231 | 0.45 | 188 | 314 |
+| pick-3 | 2.2 | 516 | 231 | 0.45 | 188 | 314 |
+| pick-4 | 2.2 | 516 | 231 | 0.45 | 188 | 314 |
+| pick-5 | 1.0 | 216 | 220 | 1.02 | 190 | 246 |
+| lobby-end | 3.0 | 878 | 288 | 0.33 | 150 | 362 |
+| booth | 4.9 | 1562 | 317 | 0.20 | 148 | 362 |
+| action | 8.0 | 2881 | 360 | 0.13 | 360 | 362 |
+| drama | 12.8 | 4611 | 360 | 0.08 | 348 | 372 |
+| classics | 1.5 | 390 | 263 | 0.67 | 188 | 350 |
+| poster-wall | 3.2 | 1020 | 315 | 0.31 | 188 | 360 |
+| adventure | 8.5 | 3062 | 360 | 0.12 | 360 | 362 |
+| family | 8.2 | 2942 | 360 | 0.12 | 348 | 372 |
+| after-dark | 14.4 | 4906 | 340 | 0.07 | 44 | 362 |
+
+Reading: chapters now 336-360 px/s (before 80-737, bursts to 2000). Parts below cruising are the planned pauses and their neighbours (picks ~230, count/classics ~265 next to a pause) and the eases at the very start and end. One 0.5 s dip in Action at 1440 was a stalled browser frame (the driver caps a tick at 50 ms on purpose). Totals 85-86 s at both sizes. Guards: `src/lib/tour/pace.test.mjs` (every part within 25% of the mean, no burst above cruising), e2e "even speed" test.

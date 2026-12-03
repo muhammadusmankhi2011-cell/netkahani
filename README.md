@@ -1,189 +1,104 @@
-# NetKahani
+# NetKahani کہانی
 
-A desi-themed, illustrated trailer-discovery web app with a Netflix-style interface: browse trending titles and genres, watch official trailers, search, and keep a personal "My List". Built as a portfolio and learning project with Claude and Codex working side by side.
+**A desi trailer-discovery site with a Netflix-style interface, told as one evening at an old cinema.**
 
-> Status: setup stage. Progress lives in [`PLAN.md`](PLAN.md). Rules for the AI agents live in [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md).
+Browse trending films and genres, watch official trailers, search, and keep a personal My List. The home page is a scroll story: you walk up a dusk street in an old desi town, through the doors of a single-screen cinema, into a lobby of tonight's picks, and on through screening rooms, one per genre.
 
-## Look at the site (the smooth way)
+![The dusk street at the top of the home page](docs/screenshots/street.jpg)
 
-```bash
-npm run view
-```
+> Runs locally on your own computer. Plays official YouTube trailers only (never full movies). Built by the owner directing AI agents (Claude Code, with Codex for the early data layer).
 
-One command: it stops any old server, rebuilds the site and starts it on **http://localhost:3000**. Open that address yourself; press **Ctrl+C** in the terminal to stop. Use `npm run view:fast` to restart without rebuilding when no code changed.
+## One Evening at the Cinema
 
-The home page tour's timing is one table: `src/lib/tour/pace.ts`. Add `?perf=1` to the address to see live speed numbers (press P to copy them).
+The home page has one timeline, and scrolling is the clock.
 
-`npm run dev` is only for coding. Dev mode is much slower, so don't judge smoothness there.
+1. **The street.** Haveli rooftops, kites, a chai stall and a truck-art truck at dusk. As you scroll, the sun sinks, the marquee bulbs light one by one and the camera walks towards the cinema door.
+2. **The doorway.** The warm light from the door floods the screen and carries you inside, with no hard cut.
+3. **The lobby: Tonight's picks.** Five framed posters turn as you scroll, with a giant "TONIGHT" drifting behind them.
+4. **The screening rooms.** Action, Drama, Classics, Adventure, Family and After Dark each get their own mood, backdrop and poster wall. The projection booth shows the next film coming soon.
+5. **The Intermission.** A hub at the end: Trailers, Genres, New & Popular, Search, My List, or *Surprise me*.
 
-For agents: when the owner asks to start, run, open or show the site, use `npm run view` (never `npm run dev`). Never leave a dev server running after finishing a task unless asked. Never open a browser window.
+| Tonight's picks (the lobby) | A genre room | The Intermission hub |
+|---|---|---|
+| ![Tonight's picks](docs/screenshots/lobby.jpg) | ![A genre room](docs/screenshots/genre.jpg) | ![The Intermission hub](docs/screenshots/intermission.jpg) |
 
-**Stack:** Next.js (App Router) · TypeScript · Tailwind CSS · SQLite (built into Node) · TMDB API
+## Features
+- **Official trailers.** Every Play button opens the film's official trailer (a YouTube embed from TMDB's video data) in a full-screen player.
+- **Genres and rooms.** All 19 TMDB genres with sorting and Load more, plus themed rooms on the home page.
+- **Trailers page** (the projection booth): new and upcoming trailers on a reel, with hover previews.
+- **Search** that updates as you type, with shareable `/search?q=` links.
+- **Title pages** with overview, trailers, cast and "More like this".
+- **Local accounts and My List.** Sign up, sign in, sign out everywhere, recovery codes instead of email. Everything is stored in a SQLite file on your computer.
+- **Autopilot ("Take the tour").** A hands-free, evenly paced ride (about 85 seconds) from the street to the Intermission. Pause, 2x speed and Stop are on the control bar, and any scroll, click or key hands control back. **Skip to the end** jumps straight to the Intermission.
+- **Accessible.** Skip link, landmarks, gold focus rings, keyboard reach for everything, and full support for reduced motion (still pictures, no tour, nothing animates).
 
----
+## Tech stack
+| Area | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript (strict) |
+| Styling | Tailwind CSS 4 with the brand's own tokens (midnight, maroon, gold), shadcn/ui primitives restyled |
+| Type | Fraunces (display), Instrument Sans (UI), Noto Nastaliq Urdu (the کہانی accent) |
+| Motion | One shared scroll clock, CSS scroll-driven animations, and `motion` used sparingly |
+| Data | TMDB API v3, called on the server only (the key never reaches the browser) |
+| Accounts | Node's built-in `node:sqlite`, scrypt password hashes, our own sessions |
+| Tests | Node test runner (unit), Playwright (browser, picture and speed guards) |
 
-## Setup guide
-
-Do the steps in order. Total time: about 20 minutes.
-
-### Step 0: Requirements
-- Node.js 24 or newer (`node -v`); the accounts database is built into it
-- Git (`git --version`)
-- VS Code
-- Claude Code and Codex installed and signed in
-- Free accounts: GitHub and TMDB (themoviedb.org)
-
-### Step 1: Put the starter files in place
-This folder (`netkahani`) already contains `CLAUDE.md`, `AGENTS.md`, `PLAN.md`, `README.md`, `.gitignore` and `.env.example`. Open it in VS Code (File → Open Folder), then open the integrated terminal and start the repo:
-
-```bash
-git init -b main
-```
-
-### Step 2: Install the AI skills (before any code)
-Skills are instructions your agents read before doing a kind of work. The complete list, with the milestone each one belongs to, is in [`SKILLS.md`](SKILLS.md). Read each skill's `SKILL.md` on GitHub before installing. The core ones are:
-
-```bash
-# Design quality (Anthropic)
-npx skills add https://github.com/anthropics/skills --skill frontend-design
-
-# React and Next.js performance rules (Vercel)
-# (Next.js API guidance now ships inside Next.js itself: node_modules/next/dist/docs/)
-npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-best-practices
-
-# UI review: accessibility, spacing, typography, interaction states (Vercel)
-npx skills add https://github.com/vercel-labs/agent-skills --skill web-design-guidelines
-```
-
-Optional taste layer: **Impeccable** (impeccable.style) adds audit, critique and polish commands and works with both Claude Code and Codex. Follow the install instructions on its own site, read what it installs first, and only add it once the basics above work.
-
-The installer asks which agents to install for. Select both **Claude Code** and **Codex**. It installs into hidden folders inside this project (for example `.claude/skills/`), so nothing leaks into your other projects.
-
-Add these two when you reach the matching milestone (search the skill name on skills.sh or GitHub to get the current install command, and read it before installing):
-- `vercel-react-best-practices` (performance and review pass, Milestone 2 onward)
-
-**Check it worked:** start Claude Code in this folder and ask, "Which skills do you have in this project?" Do the same with Codex. If one doesn't list them, re-run the installer and select that agent.
-
-Optional: Claude Code also has an official plugin version of `frontend-design`. You don't need both; the skill above is enough.
-
-### Step 3: Scaffold the app
-The folder already has files, so create the app in a temporary folder and move it in:
-
-```bash
-npx create-next-app@latest netkahani-app --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
-```
-
-Then, from the project folder:
-1. Move everything from `netkahani-app/` into this folder, **except** its `.gitignore` and `README.md` (keep ours). Include hidden files such as `.eslintrc*` / `eslint.config.*` if present.
-2. Delete the empty `netkahani-app/` folder.
-3. Install and run:
+## Run it
+You need Node.js 24 or newer and a free TMDB API key.
 
 ```bash
 npm install
-npm run dev
+npx playwright install chromium   # only needed for the browser tests
+echo "TMDB_API_KEY=your_tmdb_v3_api_key" > .env.local
+npm run view
 ```
 
-Open http://localhost:3000. You should see the default Next.js page.
+`npm run view` stops any old server, builds the production site and serves it on **http://localhost:3000**. Use `npm run view:fast` to restart without rebuilding. `npm run dev` is for coding only: dev mode is much slower, so don't judge smoothness there.
 
-### Step 3b: UI foundations
-Run these in the project folder (check each tool's current docs if a command has changed):
+Get the key from TMDB: Settings → API → "API Key". `.env.local` is git-ignored; never commit it.
 
-```bash
-npx shadcn@latest init          # accessible, restylable UI primitives; accept the defaults
-npx shadcn@latest add button dialog skeleton
-npm install motion              # animation library, used sparingly
-```
-
-Then restyle the shadcn components to the NetKahani tokens in `CLAUDE.md` before using them. Stock shadcn styling is the quickest way to end up looking generic.
-
-### Step 4: Environment variables
-```bash
-cp .env.example .env.local
-```
-Fill in `.env.local` (never commit it):
-- `TMDB_API_KEY`: TMDB account → Settings → API. Use the "API Read Access Token" or the API key, whichever your `tmdb.ts` expects.
-That is the only key. Accounts and My List need no setup: see [Accounts (local)](#accounts-local) below.
-
-### Step 5: First commit and GitHub
-```bash
-git add .
-git commit -m "Initial NetKahani setup"
-git remote add origin https://github.com/<your-username>/netkahani.git
-git push -u origin main
-```
-From here on, every task happens on a branch (`git switch -c feat/hero-banner`).
-
-### Step 6: Start building
-Open `PLAN.md`, claim the first Milestone 1 task, and give each agent a prompt like:
-
-> Read CLAUDE.md and PLAN.md. Use the frontend-design skill and the bundled Next.js docs. Build the Navbar from Milestone 1 on branch `feat/navbar`, follow the definition of done, and explain what you changed in plain language.
-
-Reviewer prompt for the other agent:
-
-> Read CLAUDE.md. Review the diff of branch `feat/navbar` against `main`. Run lint and build. List issues as bug / risk / nit. Don't change code unless I ask.
-
----
-
-## Accounts (local)
-
-Accounts and My List work as soon as you run `npm run dev`. No online service, no keys, no setup.
-
-**How it works**
-- Your accounts are saved in a SQLite database file, `.data/netkahani.db`, inside the project folder. It is made the first time someone uses an account page or button.
-- Passwords are never saved. Only a salted `scrypt` fingerprint of each password is.
-- Signing in puts a random token in a cookie that page scripts cannot read. It lasts 30 days and renews while you keep visiting. The account menu has **Sign out** and **Sign out everywhere**.
-- No email is ever sent. When you create an account you are shown a **recovery code** once. If you forget your password, **Forgot password** asks for your email and that code, then gives you a new code. Lose both and that account cannot be recovered.
-- After 5 wrong tries for one email, you wait 15 minutes (restarting the server also clears this).
-
-**Where your data is, and how to reset it**
-- Everything stays on this computer. `.data/` is in `.gitignore`, so it is never committed or pushed.
-- To delete every account and list: stop the server, delete the `.data` folder, start again. (It holds the database file and two small helper files beside it.)
-- To keep it somewhere else, set `NETKAHANI_DATA_DIR` to a folder before starting the server.
-
-**One honest limit:** this design is for running on your own computer. A hosted version (Vercel and other serverless hosting) cannot keep a local file between visits, so publishing the site with accounts would need a real hosted database. All the database code is in `src/lib/db/`, so that is the part you would replace.
-
-`npm run dev` also prints a "Network" address. Other devices on your Wi-Fi may be able to reach the site there, so stop the server when you are done.
-
----
-
-## Everyday commands
+### Everyday commands
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the dev server |
-| `npm run lint` | Check code quality |
-| `npm run build` | Production build (run before merging) |
-| `npm run test:perf` | Speed guard on the production build (close heavy apps first) |
+| `npm run view` | Build and serve the real site on port 3000 |
+| `npm run lint` / `npm run typecheck` | Code checks |
+| `npm test` | Unit tests (tour pace, passwords, sessions, rate limit, TMDB helpers) |
+| `npm run e2e` | Headless browser tests (accounts use a temporary folder, never your `.data`) |
 | `npm run test:visual` | Picture guard: the street and lobby must stay as sharp as the stored pictures |
-| `npm run frames` | Rebuild the street pictures after changing hero or lobby art (about 6 minutes) |
-| `npm run typecheck` | Check the TypeScript types |
-| `npm test` | Unit tests (passwords, sessions, rate limit, validation, TMDB helpers) |
-| `npm run e2e` | Headless browser tests; accounts go in a temporary folder, never your `.data` |
-| `git switch -c feat/<name>` | Start a new task branch |
+| `npm run test:perf` | Speed guard on the production build (close heavy apps first) |
+| `npm run frames` | Re-draw the street pictures after changing the hero or lobby art |
 
-## Street pictures (`npm run frames`)
+## How it stays smooth
+- **The street is a flip-book.** On desktop, the walk to the cinema is 110 pre-drawn frames (rendered from our own vector art) played on one canvas. Frame size follows the screen, up to 3600 px wide, so it stays sharp on retina displays.
+- **One clock.** One scroll listener drives every story layer, and only `transform` and `opacity` animate.
+- **Far sections skip work.** Long shelves use `content-visibility: auto`, and decorative loops rest after 8 idle seconds.
+- **Quality tiers.** A slow machine drops to fewer decorations, never to a blurrier picture.
+- **Guards.** `npm run test:perf` fails if story scrolling drops below about 50 to 60 frames a second, and `npm run test:visual` fails if the pictures lose sharpness.
 
-On a desktop the walk to the cinema is 110 pre-drawn pictures played on a canvas. `npm run frames` photographs them from the vector art in a headless browser.
+## Accounts (local)
+- Accounts are saved in `.data/netkahani.db` inside the project folder, which is git-ignored. Passwords are stored only as salted `scrypt` hashes.
+- No email is ever sent. When you sign up you get a **recovery code** once. Forgot password asks for your email and that code.
+- To delete every account, stop the server and delete the `.data` folder.
+- This design is for one computer. A hosted version would need a hosted database (the code to replace is in `src/lib/db/`).
 
-| Set | Pixels | For | In git |
-|---|---|---|---|
-| `public/frames/1920/` | 1920x1200 | ordinary (non-retina) 16:10 or 16:9 screens | yes |
-| `public/frames/2880/` | 2880x1800 | retina full-screen windows | yes |
-| `public/frames/wide-2880/` | 2880x1440 | wide windows (at least 1.8 times as wide as tall) | yes |
-| `public/frames/lobby/` | 1920, 2880, 3600 | the lobby, both shapes | yes |
-| `public/frames/wide-3600/` | 3600x1800 | wide retina windows (built with `FRAME_SIZES=3600`) | yes |
-| `public/frames/3600/` | 3600x2250 | 16:10, only with `?quality=ultra` | no |
+## Honest notes
+- **Runs locally only.** It is not deployed anywhere.
+- **Trailers only.** NetKahani never hosts or links to full movies. It plays official trailers from YouTube, using the video data TMDB provides.
+- **Original art.** The street, cinema and rooms are our own SVG artwork. Film posters and backdrops come from TMDB.
+- **Built with AI agents.** The owner designed and directed the project, and Claude Code wrote most of the code (Codex built the first data layer). The rules the agents follow are in [`CLAUDE.md`](CLAUDE.md), and the full history is in [`docs/build-log.md`](docs/build-log.md).
+- **Known limitations** (Safari unchecked, slow-computer smoothness, a few small gaps) are listed in [`docs/known-issues.md`](docs/known-issues.md).
 
-Options: `FRAME_SIZES=3600` builds only those widths, `FRAME_QUALITY=90` sets JPEG quality, `FRAME_COUNT=110` the number of camera positions, and `FRAME_FORCE=1` rewrites every file (otherwise files that would not visibly change are left alone, so git does not store the same picture twice; use it after changing JPEG settings). To compare by eye, add `?frames=1920` or `?quality=ultra` to the address, with `?perf=1` for live numbers.
-
-After changing the art: run `npm run frames`, then `FRAME_SIZES=3600 npm run frames`, then `UPDATE_PICTURES=1 npm run test:visual`, and look at `visual/baseline/` before committing.
-
-## Project structure
-See `CLAUDE.md`, section 4.
-
-## Security notes
-- `.env*` files are git-ignored. Only `.env.example` (names, no values) is committed.
-- TMDB is called only from the server. The key must never appear in the browser.
-- Never paste keys into AI prompts. If a key leaks, rotate it in the provider's dashboard.
+## Project layout
+```
+src/app/            routes: home, genres, trailers, new-and-popular, search, title/[id], my-list, sign-in/up
+src/components/     browse (story, rooms, tour, picks), layout, ui
+src/lib/            tmdb, db and auth, the story timeline, tour pace (src/lib/tour/pace.ts)
+public/frames/      the street and lobby pictures
+e2e/ perf/ visual/  browser tests, speed guard, picture guard
+```
 
 ## Attribution
-This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and images are provided by TMDB.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and images are provided by [TMDB](https://www.themoviedb.org/). Trailers play from YouTube.
+
+## License
+[MIT](LICENSE)
