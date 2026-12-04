@@ -8,7 +8,7 @@ Browse trending films and genres, watch official trailers, search, and keep a pe
 
 ![The dusk street at the top of the home page](docs/screenshots/street.jpg)
 
-> Runs locally on your own computer. Plays official YouTube trailers only (never full movies). Built by the owner directing AI agents (Claude Code, with Codex for the early data layer).
+> Runs locally on your own computer. Plays official YouTube trailers only (never full movies). Designed and directed by Muhammad Usman, and built with AI coding agents (Claude Code and OpenAI Codex).
 
 ## One Evening at the Cinema
 
@@ -87,7 +87,7 @@ Get the key from TMDB: Settings → API → "API Key". `.env.local` is git-ignor
 - **Runs locally only.** It is not deployed anywhere.
 - **Trailers only.** NetKahani never hosts or links to full movies. It plays official trailers from YouTube, using the video data TMDB provides.
 - **Original art.** The street, cinema and rooms are our own SVG artwork. Film posters and backdrops come from TMDB.
-- **Built with AI agents.** The owner designed and directed the project, and Claude Code wrote most of the code (Codex built the first data layer). The rules the agents follow are in [`CLAUDE.md`](CLAUDE.md), and the full history is in [`docs/build-log.md`](docs/build-log.md).
+- **Built with AI agents.** Muhammad Usman designed and directed the project. The code was built with AI coding agents: Claude Code wrote most of it, and OpenAI Codex built the first data layer. The rules the agents follow are in [`CLAUDE.md`](CLAUDE.md), and the full history is in [`docs/build-log.md`](docs/build-log.md).
 - **Known limitations** (Safari unchecked, slow-computer smoothness, a few small gaps) are listed in [`docs/known-issues.md`](docs/known-issues.md).
 
 ## Project layout

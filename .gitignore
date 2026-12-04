@@ -44,3 +44,10 @@ playwright-report/
 
 # The 16:10 frames at 3600, only for ?quality=ultra (FRAME_SIZES=3600 npm run frames).
 public/frames/3600/
+
+# Not for publishing: reference frames from other people's videos, agent prompts,
+# agent settings and stray npm output files.
+design/reference/
+prompts/
+.claude/
+netkahani@*
