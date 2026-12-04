@@ -34,6 +34,7 @@ export const metadata: Metadata = {
   },
   description:
     "Browse trending films and series, open any title and watch its official trailer. A desi-themed trailer discovery site.",
+  authors: [{ name: "Muhammad Usman" }],
 };
 
 export const viewport: Viewport = {

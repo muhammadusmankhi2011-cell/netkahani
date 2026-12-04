@@ -6,13 +6,15 @@ const CREDITS: Array<[role: string, name: string]> = [
   ["Trailers", "The studios, on YouTube"],
   ["The streets, the lobby and the kites", "Drawn for NetKahani"],
   ["The word کہانی", "means story"],
+  ["Made by", "Muhammad Usman"],
+  ["Built with", "Claude Code"],
 ];
 
 /**
  * The credits: the evening ends the way a film does. The names roll up the
  * screen as you scroll (desktop with motion; elsewhere they simply stand
  * in a column). The TMDB notice is required by TMDB's terms and keeps its
- * exact wording; the site footer repeats it. No real people are named.
+ * exact wording; the site footer repeats it. The only person named is the maker.
  */
 export function EndCredits() {
   return (

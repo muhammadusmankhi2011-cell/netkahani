@@ -2,6 +2,8 @@
 
 **A desi trailer-discovery site with a Netflix-style interface, told as one evening at an old cinema.**
 
+Made by Muhammad Usman
+
 Browse trending films and genres, watch official trailers, search, and keep a personal My List. The home page is a scroll story: you walk up a dusk street in an old desi town, through the doors of a single-screen cinema, into a lobby of tonight's picks, and on through screening rooms, one per genre.
 
 ![The dusk street at the top of the home page](docs/screenshots/street.jpg)
