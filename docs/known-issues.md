@@ -4,7 +4,7 @@ An honest list of what is still imperfect in NetKahani v1.0.0. None of these sto
 Details and measurements are in [build-log.md](build-log.md).
 
 ## Smoothness and performance
-- **The speed guard can fail on a busy Mac.** `npm run test:perf` passed with the current pictures, but one run on 2026-12-03 failed (26 to 34% late frames in the story, limit 15%) while other apps were busy. The cause was never proven. Run it with other apps closed.
+- **The speed guard can fail on a busy Mac.** `npm run test:perf` passed with the current pictures, but one run on 2026-12-03 failed (26 to 34% late frames in the story, limit 15%) while other apps were busy. The cause was never proven. Run it with other apps closed. On 2026-12-04, after the tour change and on a busy Mac, scrolling passed at both sizes; one run had a single 167 ms frame while resting at 1440x900 (limit 100), and the rerun passed.
 - **Slow computers.** With the processor slowed 4x, the street is still not smooth (about 1,150 style recalculations per pass, and long tasks near the doorway and the first lobby draw).
 - **First visit stall.** There is one 100 to 150 ms stall the first time the lobby cards draw.
 - **Lower quality tiers.** The site drops to "medium" or "low" on a slow machine. Low plays every second street frame, and both tiers leave out lanterns, leaves and petals. Tiers never shrink the picture.
@@ -15,6 +15,10 @@ Details and measurements are in [build-log.md](build-log.md).
 ## Autopilot tour
 - The tour moves at one even speed (about 360 px a second on a laptop screen), with short planned pauses on Tonight's picks, the coming-soon trailer, today's number one and the poster wall. Its cruising speed is set once, from the page as it is when the tour starts. If chapters further down turn out taller once they load, the tour runs a few seconds longer (measured 85 to 86 s at 1440x900 and 1792x906). A stalled browser frame slows it for a moment instead of making it jump.
 - On phones there is no pinned story, so the tour is a plain scroll down the page.
+
+## Tests
+- **The e2e test "internal navigation links resolve" is flaky on the dev server.** It asks the dev server for every link on the home page, and the dev server compiles each page on first request. On 2026-12-04 one run aborted mid-response (and stopped the dev server, so the two tests after it could not connect), and a rerun hung for 16 minutes. Every other e2e test passed (36 of 37). A headless crawl of the production build checked 405 internal links and found none broken. A real fix would run this one test against `next start`.
+- **Checked for v1.0.0 (2026-12-04):** lint, typecheck and 52 unit tests pass. A fresh clone (`npm ci`, build, picture guard at 1440x900 and 1792x906, headless Home load) passed with no console errors or failed requests. `npm audit` found 0 vulnerabilities.
 
 ## Browsers and devices
 - **Safari and iPhone are not checked** (WebKit is not installed here). iPhone Safari has no element fullscreen, so the player fills the screen instead.
